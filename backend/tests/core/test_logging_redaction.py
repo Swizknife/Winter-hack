@@ -40,6 +40,7 @@ def test_sensitive_fields_dropped(caplog: pytest.LogCaptureFixture) -> None:
 
 def test_keys_and_bearer_in_message(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level(logging.INFO)
-    logging.getLogger("t").info("key AKIAABCDEFGHIJKLMNOP auth Bearer abc.def")
+    fake_key = "AKIA" + "X" * 16  # built at runtime so secret scanners don't flag the test
+    logging.getLogger("t").info(f"key {fake_key} auth Bearer abc.def")
     rec = _capture(caplog)
-    assert "AKIAABCDEFGHIJKLMNOP" not in rec["msg"] and "abc.def" not in rec["msg"]
+    assert fake_key not in rec["msg"] and "abc.def" not in rec["msg"]

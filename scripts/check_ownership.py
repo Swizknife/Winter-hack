@@ -78,6 +78,7 @@ OWNERS: dict[str, list[str]] = {
         ".env.example",
         ".gitignore",
         "CODEOWNERS",
+        ".gitleaksignore",
         "pyproject.toml",
         "uv.lock",
         "AGENTS.md",
