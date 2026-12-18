@@ -1,0 +1,54 @@
+# --- Secrets & local config (never commit) ---
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+*.pem
+*.key
+.aws/
+*.tfvars
+!*.tfvars.example
+
+# --- Local AI-agent settings (personal, not shared) ---
+.claude/
+.cursor/
+.vscode/settings.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+e2e/test-results/
+e2e/playwright-report/
+
+# --- Terraform ---
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+.terraform.lock.hcl.bak
+
+# --- Media & user content (never commit videos, frames or transcripts) ---
+*.mp4
+*.mov
+*.MOV
+*.flac
+*.wav
+backend/eval/data/media/
+work/
+tmp/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp

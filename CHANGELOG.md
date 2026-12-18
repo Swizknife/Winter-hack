@@ -1,0 +1,70 @@
+# CHANGELOG.md — Architectural Changes and Decisions
+
+Every change to architecture, contracts, models or significant decisions is logged here. Use this format:
+**Original decision → Limitation → Alternative → Impact → Approval.**
+Newest entries go at the top. Each entry author adds their own entry, and M4 reviews.
+
+---
+
+## [Unreleased] — Planning baseline (2026-12-18)
+
+### D-0. Planning decisions confirmed by the user
+- The four members work in parallel and integrate at the end, governed by `TEAM_INTEGRATION_PLAYBOOK.md`.
+- **Accuracy comes before cost.** The strongest suitable models are used, with dedicated evaluation models (see `docs/MODEL_STRATEGY.md`, `docs/EVALUATION.md`).
+- No calendar deadline. The plan is gate-based.
+- MVP auth: anonymous owner token. Cognito is deferred to P2.
+- Deployment: local Docker Compose demo using real AWS services. Cloud hosting is future work.
+- Status: **approved by the user**. Team sign-off at G0.
+
+### C-1. SQLite locally → DynamoDB API everywhere
+- **Original (PDF p.3):** a single-process worker or local task queue plus SQLite for development.
+- **Limitation:** two persistence implementations (SQLite and DynamoDB) drift. Conditional writes and transactions behave differently, so bugs show up only at integration.
+- **Alternative:** the DynamoDB API everywhere. Tests use `moto` (in-process). The demo uses real DynamoDB on-demand. `QUEUE_MODE=local` stays available for tests and fixture demos.
+- **Impact:** one repository implementation (M2). Terraform creates the table (M4). No SQLite code.
+- **Approval required:** M2, M4. Status: proposed, approved at G0.
+
+### C-2. API mounted under `/api/v1`
+- **Original (PDF p.14):** `/jobs`, `/jobs/{id}/…`.
+- **Limitation:** no version prefix, and it conflicts with frontend routes under same-origin serving.
+- **Alternative:** the same paths under `/api/v1`.
+- **Impact:** frontend base URL `VITE_API_BASE=/api/v1`. Paths are otherwise unchanged.
+- **Approval required:** M1, M2. Status: proposed, approved at G0.
+
+### C-3. Added endpoints (no PDF endpoint removed or changed)
+- **Original:** the 7 endpoints on PDF p.14.
+- **Limitation:** the PDF itself requires an anonymous owner session, a cookbook/drafts list, retry and cancel (PDF p.11), video seeking with private media (PDF p.12) and version management (PDF p.12). None of these has an endpoint.
+- **Alternative:** add `POST /sessions`, `GET /jobs`, `POST /jobs/{id}/retry`, `POST /jobs/{id}/cancel`, `GET /jobs/{id}/media`, `GET /jobs/{id}/recipe/versions`, `/healthz`, `/readyz`.
+- **Impact:** M2 implements them, and M1 consumes them through generated types.
+- **Approval required:** M1, M2. Status: proposed, approved at G0.
+
+### C-4. PDF export rendered by the browser
+- **Original (PDF p.14):** `GET /jobs/{id}/export` returns "Final PDF or JSON".
+- **Limitation:** server-side Python PDF libraries shape Devanagari conjuncts poorly or need heavy native dependencies, and the cook's original words must render correctly.
+- **Alternative:** the server exports **JSON and Markdown**. PDF comes from the frontend print view `/recipes/:id/print` via the browser's "Save as PDF", which renders Devanagari correctly.
+- **Impact:** no PDF dependency in the backend. M1 builds the print stylesheet.
+- **Approval required:** M1, M2. Status: proposed, approved at G0.
+
+### C-5. `stageProgress` added to Job
+- **Original (PDF p.5):** the state machine shows "TRANSCRIBING / EXTRACTING" in parallel.
+- **Limitation:** a single `status` value cannot represent two concurrent stages, and the UI needs real stage updates (PDF p.11).
+- **Alternative:** `status` stays sequential (`TRANSCRIBING → EXTRACTING → …`), and `stageProgress` (a map of stage → state) reports the concurrent sub-stages.
+- **Impact:** a contract field (M2). The worker updates it (M4). The timeline renders it (M1).
+- **Approval required:** M1, M2, M4. Status: proposed, approved at G0.
+
+### C-6. Model selection (accuracy-first)
+- **Original (PDF p.4, p.15):** "an enabled image-capable model and a tool-capable text model", with smaller models for extraction.
+- **Limitation:** the user prioritized accuracy over cost.
+- **Alternative:** Claude Opus 5.5 for all LLM roles, Claude Fable 5.2 as an optional escalation tier, Nova Multimodal Embeddings for runtime similarity, and Cohere Embed v4 plus two judges for evaluation (`docs/MODEL_STRATEGY.md`).
+- **Impact:** higher cost per video (about $2.45 estimated, see `docs/COST_MODEL.md`), capped by budgets. Smaller models can be A/B tested after the baseline.
+- **Approval required:** M3, M4. Status: approved by the user. Model IDs to be recorded at G1.
+
+### Pending decisions (to be logged when made)
+| ID | Decision | Owner | Due |
+|---|---|---|---|
+| P-1 | Member ↔ GitHub handle mapping | Project lead | Before G0 |
+| P-2 | Final region (us-east-1 vs ap-south-1) and exact model IDs | M4 | G1 |
+| P-3 | Model client: Strands `structured_output_model` vs Anthropic Mantle `messages.parse()` vs Converse (forced-tool-choice behaviour on Opus 5.5) | M3 | G1 |
+| P-4 | Branch protection available on the GitHub plan? | M4 | G0 |
+| P-5 | Retention default (30 days proposed) | Team | G5 |
+| P-6 | Metric targets (after the baseline) | M3 + team | G3 |
+| P-7 | Secondary judge model (non-Claude, availability) | M3 | G3 |
