@@ -8,4 +8,4 @@
 | `dlq_inspect.py` | Show / redrive dead-letter messages | M4.8 |
 | `purge_expired.py` | Delete jobs past `RETENTION_DAYS` (`--dry-run`) | M4.8 |
 | `empty_bucket.py` | Empty the dev bucket before `terraform destroy` | M4.8 |
-| `check_bundle_secrets.sh` | Scan the frontend build for secrets | M4.8 |
+| `check_bundle_secrets.sh` | Fails if the frontend build contains anything that looks like a key, token or signed URL. `bash scripts/check_bundle_secrets.sh frontend/dist` | ✅ M4.6 |
