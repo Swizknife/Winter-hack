@@ -50,7 +50,7 @@ open http://localhost:8080
 ```
 
 - Option C (sample AI answers): the default, `PIPELINE_MODE=fixture`.
-- Option B (local AI through Ollama): install Ollama, pull the models M3 names, then start with `PIPELINE_MODE=aws`. The worker reaches Ollama at `OLLAMA_HOST` (default `http://host.docker.internal:11434`).
+- Option B (local AI): install Ollama on the laptop, run `ollama pull qwen2.5vl:3b` and `ollama pull nomic-embed-text`, then add the local-AI file: `docker compose -f docker-compose.yml -f docker-compose.localstack.yml -f docker-compose.localai.yml up -d --build`. It sets `MODEL_CLIENT=ollama` (Strands + Ollama, Whisper; no AWS calls) and keeps the Whisper model in the `whisper-cache` volume. Expect about 20 minutes per minute of video on a 16 GB laptop without a GPU.
 - LocalStack is pinned to `4.12.0`, the last Community image that starts without a LocalStack auth token. The CI `localstack` job runs `fixture_bootstrap.py` and `aws_smoke.py` against it.
 
 ## 4. Containers

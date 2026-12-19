@@ -123,6 +123,7 @@ jobs:
           docker compose -f docker-compose.yml config -q
           docker compose -f docker-compose.yml -f docker-compose.fixture.yml config -q
           docker compose -f docker-compose.yml -f docker-compose.localstack.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.localstack.yml -f docker-compose.localai.yml config -q
       - name: Caddyfile is valid
         run: docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.8-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
