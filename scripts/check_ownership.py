@@ -80,6 +80,7 @@ OWNERS: dict[str, list[str]] = {
         ".gitignore",
         "CODEOWNERS",
         ".gitleaksignore",
+        ".dockerignore",
         "pyproject.toml",
         "uv.lock",
         "AGENTS.md",
