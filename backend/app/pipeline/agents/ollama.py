@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import threading
 from collections.abc import Iterable
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 from botocore.exceptions import ClientError
 
@@ -38,6 +38,9 @@ from backend.app.pipeline.config import (
     LOCAL_TEMPERATURE,
 )
 from backend.app.pipeline.usage import Usage
+
+if TYPE_CHECKING:
+    from strands.types.content import ContentBlock  # type: ignore[import-not-found,unused-ignore]
 
 TOO_LONG = "model_context_window_exceeded"
 IMAGE_TOKENS = 700  # a 768 px frame, rounded up
@@ -124,7 +127,8 @@ class OllamaClient:
             load_tools_from_directory=False,
         )
         try:
-            result = agent(converse_content(question.parts), limits={"turns": 1})
+            blocks = cast("list[ContentBlock]", converse_content(question.parts))
+            result = agent(blocks, limits={"turns": 1})
         except Exception as raised:
             exc = raised.__cause__ if isinstance(raised, EventLoopException) else raised
             if isinstance(exc, MaxTokensReachedException):

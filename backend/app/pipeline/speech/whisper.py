@@ -49,7 +49,7 @@ def whisper(model: str) -> Hear:
         raise missing_package("faster-whisper")
 
     def hear(audio: Path) -> list[Any]:
-        from faster_whisper import (  # type: ignore[import-not-found,unused-ignore]
+        from faster_whisper import (  # type: ignore[import-untyped,import-not-found,unused-ignore]
             WhisperModel,
         )
 
