@@ -1,0 +1,11 @@
+/* ANDAAZ SE design tokens (docs/DESIGN.md). Keep in sync with tailwind.config.js. */
+:root {
+  --parchment: #fbf8f1;
+  --forest: #254c3d;
+  --terracotta: #b34f32;
+  --sage: #e9efe6;
+  --ink: #202f28;
+  --ink-muted: #4a5a52;
+  --line: #dcd6c8;
+  --focus: #1f6feb;
+}
