@@ -31,6 +31,9 @@ _SENSITIVE_KEY = re.compile(
     r"model_?output.*|recipe_?text.*|instruction.*)$",
     re.IGNORECASE,
 )
+# Token *counts* (input_tokens, output_tokens, max_tokens, token_count) are metrics, not secrets.
+# Only numbers pass; a string under such a name is still redacted.
+_TOKEN_COUNT_KEY = re.compile(r"^(.*_)?tokens(_.*)?$|^(.*_)?token_count$", re.IGNORECASE)
 # Patterns removed from any string value / message.
 _PATTERNS = [
     # Any URL query string carrying a signature (SigV4 or legacy) loses the whole query.
@@ -54,6 +57,12 @@ _STD_ATTRS = set(logging.LogRecord("", 0, "", 0, "", (), None).__dict__) | {"mes
 
 
 def redact_value(key: str, value: Any) -> Any:
+    if (
+        _TOKEN_COUNT_KEY.match(key)
+        and isinstance(value, int | float)
+        and not isinstance(value, bool)
+    ):
+        return value
     if _SENSITIVE_KEY.match(key):
         return REDACTED
     return redact(value)
