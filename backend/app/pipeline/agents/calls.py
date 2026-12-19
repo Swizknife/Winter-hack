@@ -1,5 +1,5 @@
 """One text-model call under the job's budget, with the one schema retry the md allows (M3 prompt
-§14).
+§14). The vision stage builds its retry from the same two helpers.
 
 An answer that does not fit the schema is asked for once more, with the errors. If that one does not
 fit either, the stage fails with a retryable ``processing_failed``. Throttling and other errors pass
@@ -20,7 +20,7 @@ M = TypeVar("M", bound=BaseModel)
 _FIELD = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
 
 
-def _errors(exc: ValidationError) -> str:
+def schema_errors(exc: ValidationError) -> str:
     """Where and why, in our own words. No values: they are model output, and would be echoed as
     instructions."""
     lines = []
@@ -30,6 +30,14 @@ def _errors(exc: ValidationError) -> str:
         )
         lines.append(f"- {where or 'answer'}: {e['type']}")
     return "\n".join(lines)
+
+
+def retry_prompt(user: str, problem: str) -> str:
+    """The same question, followed by what was wrong with the last answer."""
+    return (
+        f"{user}\n\nYour previous answer did not match the required format. "
+        f"Answer again in full and fix these fields:\n{problem}"
+    )
 
 
 def ask[M: BaseModel](
@@ -51,20 +59,13 @@ def ask[M: BaseModel](
             if attempt == 0:
                 return None
             break
-        prompt = (
-            user
-            if attempt == 0
-            else (
-                f"{user}\n\nYour previous answer did not match the required format. "
-                f"Answer again in full and fix these fields:\n{problem}"
-            )
-        )
+        prompt = user if attempt == 0 else retry_prompt(user, problem)
         try:
             answer = text_model.structured(
                 role=role, system=system, user=prompt, schema=schema, effort=effort
             )
         except ValidationError as exc:
-            problem = _errors(exc)
+            problem = schema_errors(exc)
             continue
         if isinstance(answer, schema):
             return answer

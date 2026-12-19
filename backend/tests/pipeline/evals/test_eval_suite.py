@@ -236,12 +236,12 @@ def test_clarifications_match_by_target_and_kind() -> None:
 
 def test_cost_is_unknown_until_tokens_are_reported() -> None:
     stages = {
-        "vision": {"latency_s": 2.0, "calls_describe": 3.0},
+        "vision": {"latency_s": 2.0, "calls_describe": 3.0, "calls_schema_retry": 1.0},
         "validate": {"latency_s": 1.0, "calls": 2.0},
     }
     assert ops_metrics({"stages": stages}) == {
         "latency_s": 3.0,
-        "model_calls": 5.0,
+        "model_calls": 6.0,
         "cost_usd": None,
     }
     stages["validate"] |= {"tokens_in": 1e6, "tokens_out": 1e5}

@@ -6,6 +6,10 @@ every window gets its describe call before any window gets a second call, and th
 re-runs come last. What the call budget cannot pay for is recorded, never silently skipped: a window
 without a describe call is ``not_analyzed``.
 
+An answer that does not fit the schema is asked for once more, with the errors, after the other
+calls of its pass (M3 prompt §14). If that one does not fit either, the stage fails with a retryable
+``processing_failed``; a retry the budget cannot pay for leaves the window without that answer.
+
 Everything the model returns is checked by code (vision/checks.py) and anything it cites must be a
 frame it was shown. Observation IDs and times come from code. Logs and metrics carry counts only,
 never what was seen or said. ``vision_windows.json`` is written first and ``observations.json``
@@ -21,7 +25,10 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any, Protocol, TypeVar
 
+from pydantic import ValidationError
+
 from backend.app.contracts.models import VisualObservation
+from backend.app.pipeline.agents.calls import retry_prompt, schema_errors
 from backend.app.pipeline.config import (
     MAX_FRAMES_PER_CALL,
     PROMPT_VERSION,
@@ -73,7 +80,13 @@ class VisionStore(Protocol):
 
 
 T = TypeVar("T")
-Answer = tuple[VisionWindowOutput | None, str | None]  # (output, why there is none)
+
+
+@dataclass(frozen=True)
+class Answer:
+    output: VisionWindowOutput | None = None
+    why: str | None = None  # why there is no output
+    problem: str | None = None  # what did not fit the schema
 
 
 @dataclass
@@ -138,7 +151,7 @@ def _read_inputs(
 # --- calls ---------------------------------------------------------------------------------------
 
 
-def _map[T](fn: Callable[[T], Answer], items: Sequence[T], workers: int) -> list[Answer]:
+def _map[T, R](fn: Callable[[T], R], items: Sequence[T], workers: int) -> list[R]:
     """``fn`` over ``items`` with ``workers`` threads; results in the order of ``items``."""
     if workers <= 1 or len(items) <= 1:
         return [fn(item) for item in items]
@@ -157,22 +170,56 @@ def _ask(vision: VisionModel, window: Window, call: _Call) -> Answer:
     try:
         output = vision.analyze_window(request)
     except VisionRefused:
-        return None, "refused"
+        return Answer(why="refused")
+    except ValidationError as exc:
+        return Answer(why="bad_output:schema", problem=schema_errors(exc))
     if not isinstance(output, VisionWindowOutput):
-        return None, "bad_output:type"
-    return output, None
+        return Answer(why="bad_output:schema", problem="- answer: not a VisionWindowOutput")
+    return Answer(output)
+
+
+def _ask_all(
+    vision: VisionModel,
+    asked: Sequence[tuple[_State, _Call]],
+    budget: CallBudget,
+    concurrency: int,
+    counts: dict[str, float],
+) -> list[Answer]:
+    """The answers to one pass, in order. The caller has taken its calls from the budget; the
+    retries are taken here, in the same order, once every first answer is in."""
+
+    def ask(pair: tuple[_State, _Call]) -> Answer:
+        return _ask(vision, pair[0].window, pair[1])
+
+    answers = _map(ask, asked, concurrency)
+    again: list[tuple[int, tuple[_State, _Call]]] = []
+    for i, ((st, call), answer) in enumerate(zip(asked, answers, strict=True)):
+        if answer.problem is None:
+            continue
+        if not budget.take("vision"):
+            st.flags.append("schema_retry_skipped:call_budget_exhausted")
+            continue
+        retry = dataclasses.replace(call, user=retry_prompt(call.user, answer.problem))
+        again.append((i, (st, retry)))
+    counts["calls_schema_retry"] += float(len(again))
+    second = _map(ask, [pair for _, pair in again], concurrency)
+    for (i, (st, call)), answer in zip(again, second, strict=True):
+        if answer.problem is not None:
+            raise _failure(f"{call.mode}: no valid VisionWindowOutput after a retry")
+        st.flags.append(f"{call.mode}:schema_retry")
+        answers[i] = answer
+    return answers
 
 
 def _check(st: _State, answer: Answer, call: _Call, lexicon: Lexicon, label: str) -> Checked | None:
     """The checked answer, or None (with the reason in ``st.flags``) when there is nothing
     usable."""
-    output, why = answer
-    if output is None:
-        st.flags.append(f"{label}_{why}")
+    if answer.output is None:
+        st.flags.append(f"{label}_{answer.why}")
         return None
     try:
         checked = check_output(
-            output,
+            answer.output,
             window_id=st.window.id,
             frame_ids=[f.id for f in st.window.frames],
             lexicon=lexicon,
@@ -250,6 +297,7 @@ def analyze_job_vision(
         "calls_describe": 0.0,
         "calls_classify": 0.0,
         "calls_self_consistency": 0.0,
+        "calls_schema_retry": 0.0,
     }
 
     windows = build_windows(
@@ -293,9 +341,7 @@ def analyze_job_vision(
             asked.append((st, _Call("describe", system, user, None)))
     counts["calls_describe"] = float(len(asked))
     for (st, call), answer in zip(
-        asked,
-        _map(lambda pair: _ask(vision, pair[0].window, pair[1]), asked, concurrency),
-        strict=True,
+        asked, _ask_all(vision, asked, budget, concurrency, counts), strict=True
     ):
         st.described = _check(st, answer, call, lexicon, "describe")
         if st.described is None:
@@ -333,9 +379,7 @@ def analyze_job_vision(
             )
         counts["calls_classify"] = float(len(second))
         for (st, call), answer in zip(
-            second,
-            _map(lambda pair: _ask(vision, pair[0].window, pair[1]), second, concurrency),
-            strict=True,
+            second, _ask_all(vision, second, budget, concurrency, counts), strict=True
         ):
             checked = _check(st, answer, call, lexicon, "classify")
             if checked is None:
@@ -370,9 +414,7 @@ def analyze_job_vision(
             unsure.append((st, top, st.last_call))
         reruns = [(st, call) for st, _, call in unsure for _ in range(self_consistency_k - 1)]
         counts["calls_self_consistency"] = float(len(reruns))
-        answers = iter(
-            _map(lambda pair: _ask(vision, pair[0].window, pair[1]), reruns, concurrency)
-        )
+        answers = iter(_ask_all(vision, reruns, budget, concurrency, counts))
         for st, top, call in unsure:
             voters: list[VObs | None] = [st.observations[top]]
             for _ in range(self_consistency_k - 1):

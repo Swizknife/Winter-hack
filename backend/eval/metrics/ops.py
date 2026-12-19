@@ -19,6 +19,12 @@ def ops_metrics(metrics: Json) -> Json:
     usd = total("tokens_in") * USD_PER_M_IN + total("tokens_out") * USD_PER_M_OUT
     return {
         "latency_s": total("latency_s"),
-        "model_calls": total("calls", "calls_describe", "calls_classify", "calls_self_consistency"),
+        "model_calls": total(
+            "calls",
+            "calls_describe",
+            "calls_classify",
+            "calls_self_consistency",
+            "calls_schema_retry",
+        ),
         "cost_usd": usd / 1e6 if tokens else None,
     }
