@@ -213,6 +213,7 @@ def align_job_evidence(
     lexicon: Lexicon | None = None,
     mode: AlignMode = "hybrid",
     weights: Weights | None = None,
+    pictures: bool = True,
     pad_s: float = ALIGN_PAD_S,
     min_score: float = ALIGN_MIN_SCORE,
     cancelled: Callable[[], bool] = lambda: False,
@@ -222,7 +223,7 @@ def align_job_evidence(
     without any call.
 
     ``embedding_model_id`` is part of every cache key, so vectors of two models are never
-    compared."""
+    compared. ``pictures``: whether the embedder can read a frame as well as a text."""
     out_key, detail_key = evidence_bundle_key(job_id), alignment_key(job_id)
     if store.exists(out_key):
         done = store.get_json(out_key)
@@ -239,6 +240,8 @@ def align_job_evidence(
         raise ValueError("pad_s and min_score must be positive")
     started = clock()
     weights = weights or load_weights()
+    if not pictures:
+        weights = weights.without_pictures()
     data = _read_inputs(job_id, store, lexicon or default_lexicon())
     candidates = [
         (u, o, t)
@@ -261,7 +264,7 @@ def align_job_evidence(
             texts, "text", embedding_model_id, cache, embedder.embed_texts, save, cancelled
         )
         image_vec, new_images = _embed(
-            [o.frame_key for _, o, _ in candidates],
+            [o.frame_key for _, o, _ in candidates] if pictures else [],
             "image",
             embedding_model_id,
             cache,
