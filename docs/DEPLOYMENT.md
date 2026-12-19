@@ -41,6 +41,18 @@ open http://localhost:8080    # (Windows: start http://localhost:8080)
 
 **Fixture mode** (no AWS, for M1 and CI): `docker compose -f docker-compose.yml -f docker-compose.fixture.yml up` sets `PIPELINE_MODE=fixture` and `QUEUE_MODE=local`, and uses moto-server for S3, DynamoDB and SQS in a sidecar container (no real AWS calls).
 
+**LocalStack mode** (the demo setup: $0, no AWS account or card). LocalStack, an AWS open-source emulator allowed by the Winter Hacks rules, runs S3, SQS and DynamoDB on the laptop:
+
+```bash
+cd frontend && npm ci && npm run build && cd ..
+docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d --build
+open http://localhost:8080
+```
+
+- Option C (sample AI answers): the default, `PIPELINE_MODE=fixture`.
+- Option B (local AI through Ollama): install Ollama, pull the models M3 names, then start with `PIPELINE_MODE=aws`. The worker reaches Ollama at `OLLAMA_HOST` (default `http://host.docker.internal:11434`).
+- LocalStack is pinned to `4.12.0`, the last Community image that starts without a LocalStack auth token. The CI `localstack` job runs `fixture_bootstrap.py` and `aws_smoke.py` against it.
+
 ## 4. Containers
 
 | Service | Image | Notes |
