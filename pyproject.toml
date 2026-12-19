@@ -52,3 +52,8 @@ ignore = ["S101"]  # assert is fine in tests
 python_version = "3.12"
 strict = true
 files = ["backend/app", "scripts"]
+
+# Third-party libraries without type information (no stubs, no py.typed).
+[[tool.mypy.overrides]]
+module = ["faster_whisper", "faster_whisper.*"]
+ignore_missing_imports = true
