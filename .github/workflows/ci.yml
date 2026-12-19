@@ -138,6 +138,9 @@ jobs:
         env:
           SERVICES: s3,sqs,dynamodb,sts
     env:
+      ENV: test
+      PIPELINE_MODE: fixture
+      QUEUE_MODE: sqs
       AWS_ENDPOINT_URL: http://localhost.localstack.cloud:4566
       AWS_ACCESS_KEY_ID: test
       AWS_SECRET_ACCESS_KEY: test
