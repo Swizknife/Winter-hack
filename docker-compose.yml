@@ -1,0 +1,72 @@
+# Local demo against REAL AWS (DEPLOYMENT.md §3). Owner: M4.
+#   cp .env.example .env   # fill from `terraform output`; AWS_PROFILE=andaaz-dev
+#   (cd frontend && npm ci && npm run build)
+#   docker compose up -d --build --scale worker=2
+name: andaaz
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  env_file: .env
+  environment:
+    AWS_PROFILE: ${AWS_PROFILE:-andaaz-dev}
+    AWS_SDK_LOAD_CONFIG: "1"
+  volumes:
+    - ${HOME}/.aws:/home/andaaz/.aws:ro   # SSO profile only; never access keys in .env
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  restart: unless-stopped
+
+services:
+  caddy:
+    image: caddy:2.8-alpine
+    ports:
+      - "8080:8080"
+    environment:
+      CSP_EXTRA_ORIGINS: ${CSP_EXTRA_ORIGINS:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv:ro
+      - caddy_data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: api
+    environment:
+      AWS_PROFILE: ${AWS_PROFILE:-andaaz-dev}
+      AWS_SDK_LOAD_CONFIG: "1"
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+    expose:
+      - "8000"
+
+  worker:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: worker
+    tmpfs:
+      - /tmp
+      - /work:size=2g,mode=1777   # per-job workdir; removed after each job
+    stop_grace_period: 60s        # finish the current stage boundary on `compose stop`
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 3g
+
+volumes:
+  caddy_data:

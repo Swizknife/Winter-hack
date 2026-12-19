@@ -1,0 +1,69 @@
+# Fixture mode: no AWS account needed (M1, CI, E2E). Owner: M4.
+#   docker compose -f docker-compose.yml -f docker-compose.fixture.yml up -d --build
+# moto-server stands in for S3, DynamoDB and SQS. It is reachable as moto.localhost:5000
+# from the containers (network alias) and from the browser (*.localhost → 127.0.0.1),
+# so presigned upload URLs work in both places.
+x-fixture-env: &fixture-env
+  ENV: test
+  PIPELINE_MODE: fixture
+  QUEUE_MODE: sqs                       # API and worker are separate containers
+  AWS_ENDPOINT_URL: http://moto.localhost:5000
+  AWS_ACCESS_KEY_ID: fixture            # moto accepts any value; not a credential
+  AWS_SECRET_ACCESS_KEY: fixture
+  AWS_REGION: us-east-1
+  RECIPE_BUCKET: andaaz-fixture
+  JOBS_TABLE: andaaz-test
+  JOBS_QUEUE_URL: http://moto.localhost:5000/123456789012/andaaz-test-jobs
+  JOBS_DLQ_URL: http://moto.localhost:5000/123456789012/andaaz-test-jobs-dlq
+  APP_ORIGIN: http://localhost:8080
+
+services:
+  moto:
+    image: motoserver/moto:5.0.20
+    ports:
+      - "5000:5000"
+    networks:
+      default:
+        aliases:
+          - moto.localhost
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/moto-api/', timeout=3)"]
+      interval: 5s
+      retries: 10
+
+  fixture-bootstrap:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: worker
+    environment: !override
+      <<: *fixture-env
+    env_file: !reset []
+    volumes: !reset []
+    command: ["python", "scripts/fixture_bootstrap.py"]
+    depends_on:
+      moto:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    env_file: !reset []
+    volumes: !reset []
+    environment: !override
+      <<: *fixture-env
+    depends_on:
+      fixture-bootstrap:
+        condition: service_completed_successfully
+
+  worker:
+    env_file: !reset []
+    volumes: !reset []
+    environment: !override
+      <<: *fixture-env
+    depends_on:
+      fixture-bootstrap:
+        condition: service_completed_successfully
+
+  caddy:
+    environment:
+      CSP_EXTRA_ORIGINS: http://moto.localhost:5000

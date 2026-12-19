@@ -37,23 +37,105 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: check owned paths
+      - name: owned paths only (contract paths only on contract/* branches)
         run: python scripts/check_ownership.py --base "origin/${{ github.base_ref }}" --branch "origin/${{ github.head_ref }}"
 
   backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v3
         with:
           enable-cache: true
+          cache-dependency-glob: uv.lock
       - run: uv python install 3.12
-      - run: uv sync --group dev
+      - run: uv sync --frozen --group dev
       - name: lint
         run: uv run ruff check backend scripts
       - name: types
         run: uv run mypy
-      - name: tests
-        run: uv run pytest -q --cov=backend/app --cov-report=term-missing
-      # Added later (M4.6): OpenAPI drift, frontend, eval-replay, e2e-fixture, audit jobs.
+      - name: security guards (SECURITY §2 rows 4, 5, 7, 15-17, 23)
+        run: uv run python scripts/security_guards.py
+      - name: tests (unit + moto integration)
+        run: uv run pytest -q -m "not aws" --cov=backend/app --cov-report=term-missing
+      - name: OpenAPI drift (once M2's exporter exists)
+        if: hashFiles('backend/scripts/export_openapi.py') != ''
+        run: |
+          uv run python -m backend.scripts.export_openapi > /tmp/openapi.json
+          diff -u contracts/openapi.json /tmp/openapi.json
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - id: has
+        name: frontend present?
+        run: echo "app=$([ -f frontend/package.json ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - if: steps.has.outputs.app == 'yes'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - if: steps.has.outputs.app == 'yes'
+        name: install, lint, types, tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint --if-present
+          npm run typecheck --if-present
+          npm test --if-present -- --run
+      - if: steps.has.outputs.app == 'yes'
+        name: generated API types are current
+        working-directory: frontend
+        run: |
+          npm run gen:api --if-present
+          git diff --exit-code src/api/generated || (echo "run npm run gen:api" && exit 1)
+      - if: steps.has.outputs.app == 'yes'
+        name: build + bundle secret scan
+        run: |
+          (cd frontend && npm run build)
+          bash scripts/check_bundle_secrets.sh frontend/dist
+
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - name: terraform fmt + validate
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false -input=false
+          terraform validate
+      - name: compose files are valid
+        run: |
+          touch .env
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.fixture.yml config -q
+      - name: Caddyfile is valid
+        run: docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.8-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - name: pip-audit (Python dependencies)
+        run: |
+          uv export --frozen --no-hashes --format requirements-txt > /tmp/req.txt
+          uvx pip-audit -r /tmp/req.txt --strict --no-deps --disable-pip
+      - name: npm audit (frontend)
+        if: hashFiles('frontend/package-lock.json') != ''
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+  # Added with M4.7 once the E2E harness exists:
+  # e2e-fixture: docker compose (fixture) up → Playwright + axe
+  # eval-replay: M3's run_eval.py --mode replay guardrails

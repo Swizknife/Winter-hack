@@ -1,0 +1,29 @@
+# Same-origin serving (DEPLOYMENT.md §1, SECURITY.md §5). Owner: M4.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' blob: https://*.amazonaws.com {$CSP_EXTRA_ORIGINS}; media-src 'self' blob: https://*.amazonaws.com {$CSP_EXTRA_ORIGINS}; connect-src 'self' https://*.amazonaws.com {$CSP_EXTRA_ORIGINS}; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	@api path /api/* /healthz /readyz
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
