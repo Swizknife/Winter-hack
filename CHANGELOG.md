@@ -58,6 +58,13 @@ Newest entries go at the top. Each entry author adds their own entry, and M4 rev
 - **Impact:** higher cost per video (about $2.45 estimated, see `docs/COST_MODEL.md`), capped by budgets. Smaller models can be A/B tested after the baseline.
 - **Approval required:** M3, M4. Status: approved by the user. Model IDs to be recorded at G1.
 
+### C-7. No model-level `strict=True` on contract models (proposed by M2, 2026-12-18)
+- **Original (INTEGRATION_CONTRACT 1.0.0-draft §1, §5; M2 prompt §7.1):** `ContractModel` sets `strict=True`.
+- **Limitation:** in Pydantic v2, strict mode rejects enum strings in `model_validate(dict)` (`Input should be an instance of ...`). Only `model_validate_json` accepts them. That breaks FastAPI request bodies, loading M3's JSON fixtures with `json.load`, and reading DynamoDB items. Verified on pydantic installed by `uv sync` (2026-12-18).
+- **Alternative:** keep `extra="forbid"` and the camelCase aliases; drop model-level strict; use strict scalar types (`Num`, `Count`, `Flag`, `Seconds`, `Confidence`) on numeric and bool fields so strings are never coerced to numbers or booleans.
+- **Impact:** wire format unchanged. Enum fields accept their string values from dicts. Consumers (M1 types, M3 fixtures, M4 worker) are unaffected apart from no longer hitting the strict-mode error.
+- **Approval required:** M1, M3, M4 at G0 sign-off (contract §12). Status: approved by the user (acting as M2); other members pending.
+
 ### Pending decisions (to be logged when made)
 | ID | Decision | Owner | Due |
 |---|---|---|---|
