@@ -1,0 +1,45 @@
+{
+  "window_id": "w-08",
+  "frame_ids": [
+    "f-108000",
+    "f-111000",
+    "f-112500",
+    "f-114000"
+  ],
+  "observations": [
+    {
+      "kind": "ingredient",
+      "label": "cardamom powder",
+      "lexicon_id": "cardamom",
+      "description": "A pinch of light-green powder is sprinkled into the pan.",
+      "frame_ids": [
+        "f-111000",
+        "f-112500"
+      ],
+      "confidence": 0.63,
+      "uncertainty": "Identity from the frames alone is uncertain.",
+      "alternatives": [
+        "fennel powder"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "verb": "garnish",
+      "object_lexicon_id": "cardamom",
+      "start_frame_id": "f-111000",
+      "end_frame_id": "f-112500",
+      "description": "A pinch of powder is sprinkled in."
+    }
+  ],
+  "textures": [],
+  "colors": [
+    "light green"
+  ],
+  "visible_labels": [],
+  "not_observable": [
+    "exact weight",
+    "temperature",
+    "smell"
+  ]
+}

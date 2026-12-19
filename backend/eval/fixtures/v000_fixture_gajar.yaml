@@ -1,0 +1,32 @@
+# SYNTHETIC. A label for the hand-made gajar ka halwa fixture (contracts/fixtures), so the harness has something to run
+# in CI. It is not a video, has no consent record, and says nothing about real accuracy.
+videoId: v000_fixture_gajar
+durationS: 136.4
+dish: gajar ka halwa
+transcript:
+  - {startS: 5.1, endS: 8.3, original: "पहले 500 gram गाजर लो और grate कर लो", english: "First take 500 grams of carrots and grate them."}
+  - {startS: 18.2, endS: 19.6, original: "थोड़ा सा घी डाल दो", english: "Add a little ghee."}
+  - {startS: 95.2, endS: 98.4, original: "अब चीनी डालो", english: "Now add the sugar."}
+  - {startS: 110.0, endS: 114.2, original: "थोड़ी इलायची पाउडर डालो", english: "Add a little cardamom powder."}
+ingredients:
+  - {lexiconId: carrot, expectedQuantity: {amount: 500, unit: g, status: observed}, evidence: {spokenAtS: 5.1}}
+  - {lexiconId: ghee, expectedQuantity: {amount: 1, vagueUnit: spoonful, status: estimated}, evidence: {spokenAtS: 18.2, visibleAtS: 18.5}, mustAskClarification: true}
+  - {lexiconId: milk, expectedQuantity: {status: unknown}, evidence: {visibleAtS: 71.0}, visualOnly: true}
+  - {lexiconId: sugar, expectedQuantity: {status: unknown}, evidence: {spokenAtS: 95.2}}
+  - {lexiconId: cardamom, expectedQuantity: {amount: 1, vagueUnit: pinch, status: estimated}, evidence: {spokenAtS: 110.0}}
+steps:
+  - {order: 1, startS: 5.0, endS: 15.0, text: "Take 500 g of carrots and grate them."}
+  - {order: 2, startS: 18.0, endS: 58.0, text: "Heat the ghee, add the carrots and keep stirring for 10 minutes until they look glossy."}
+  - {order: 3, startS: 71.0, endS: 73.0, text: "Pour the milk into the pan."}
+  - {order: 4, startS: 79.0, endS: 92.0, text: "Cook until the milk dries up and the mixture is thick."}
+  - {order: 5, startS: 95.0, endS: 98.0, text: "Add the sugar."}
+  - {order: 6, startS: 110.0, endS: 131.0, text: "Add a little cardamom powder."}
+visualEvents:
+  - {atS: 71.0, kind: pour, object: milk, spoken: false}
+  - {atS: 96.5, kind: add, object: sugar, spoken: true}
+checkpoints:
+  - {atS: 56.5, text: "carrots look glossy"}
+clarificationsExpected:
+  - {target: ghee.quantity, kind: quantity}
+labeler: M3
+reviewer: M2

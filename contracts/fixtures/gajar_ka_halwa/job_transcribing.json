@@ -1,0 +1,79 @@
+{
+  "id": "job_01jfq3x9k2m8r7t6v5w4y3z2a1",
+  "status": "TRANSCRIBING",
+  "stageProgress": {
+    "normalize": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:00:43Z",
+      "finishedAt": "2026-12-18T10:00:55Z",
+      "detail": "Video prepared (02:16)"
+    },
+    "transcribe": {
+      "state": "running",
+      "startedAt": "2026-12-18T10:00:55Z",
+      "finishedAt": null,
+      "detail": null
+    },
+    "frames_coarse": {
+      "state": "running",
+      "startedAt": "2026-12-18T10:00:55Z",
+      "finishedAt": null,
+      "detail": null
+    },
+    "frames_dense": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "speech_normalize": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "vision": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "align": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "synthesize": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "validate": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    }
+  },
+  "error": null,
+  "attempts": 1,
+  "createdAt": "2026-12-18T10:00:00Z",
+  "updatedAt": "2026-12-18T10:01:10Z",
+  "currentRecipeVersion": null,
+  "consent": {
+    "given": true,
+    "at": "2026-12-18T10:00:00Z",
+    "version": "2026-12-v1"
+  },
+  "media": {
+    "filename": "dadi_gajar_halwa.mp4",
+    "contentType": "video/mp4",
+    "sizeBytes": 48234567,
+    "durationS": 136.4,
+    "videoCodec": "h264",
+    "audioCodec": "aac"
+  },
+  "languageHint": "hi-en"
+}

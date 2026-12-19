@@ -1,0 +1,628 @@
+{
+  "jobId": "job_01jfq3x9k2m8r7t6v5w4y3z2a1",
+  "utterances": [
+    {
+      "id": "u-0001",
+      "startS": 1.2,
+      "endS": 4.6,
+      "textOriginal": "आज हम दादी वाला गाजर का हलवा बनाएंगे।",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "आज",
+          "startS": 1.2,
+          "endS": 1.605,
+          "confidence": 0.94
+        },
+        {
+          "w": "हम",
+          "startS": 1.625,
+          "endS": 2.03,
+          "confidence": 0.91
+        },
+        {
+          "w": "दादी",
+          "startS": 2.05,
+          "endS": 2.455,
+          "confidence": 0.96
+        },
+        {
+          "w": "वाला",
+          "startS": 2.475,
+          "endS": 2.88,
+          "confidence": 0.89
+        },
+        {
+          "w": "गाजर",
+          "startS": 2.9,
+          "endS": 3.305,
+          "confidence": 0.93
+        },
+        {
+          "w": "का",
+          "startS": 3.325,
+          "endS": 3.73,
+          "confidence": 0.95
+        },
+        {
+          "w": "हलवा",
+          "startS": 3.75,
+          "endS": 4.155,
+          "confidence": 0.92
+        },
+        {
+          "w": "बनाएंगे।",
+          "startS": 4.175,
+          "endS": 4.6,
+          "confidence": 0.97
+        }
+      ],
+      "confidence": 0.934,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0002",
+      "startS": 5.1,
+      "endS": 8.3,
+      "textOriginal": "पहले 500 gram गाजर लो और grate कर लो",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN",
+        "en-IN"
+      ],
+      "words": [
+        {
+          "w": "पहले",
+          "startS": 5.1,
+          "endS": 5.436,
+          "confidence": 0.91
+        },
+        {
+          "w": "500",
+          "startS": 5.456,
+          "endS": 5.791,
+          "confidence": 0.96
+        },
+        {
+          "w": "gram",
+          "startS": 5.811,
+          "endS": 6.147,
+          "confidence": 0.89
+        },
+        {
+          "w": "गाजर",
+          "startS": 6.167,
+          "endS": 6.502,
+          "confidence": 0.93
+        },
+        {
+          "w": "लो",
+          "startS": 6.522,
+          "endS": 6.858,
+          "confidence": 0.95
+        },
+        {
+          "w": "और",
+          "startS": 6.878,
+          "endS": 7.213,
+          "confidence": 0.92
+        },
+        {
+          "w": "grate",
+          "startS": 7.233,
+          "endS": 7.569,
+          "confidence": 0.97
+        },
+        {
+          "w": "कर",
+          "startS": 7.589,
+          "endS": 7.924,
+          "confidence": 0.94
+        },
+        {
+          "w": "लो",
+          "startS": 7.944,
+          "endS": 8.3,
+          "confidence": 0.91
+        }
+      ],
+      "confidence": 0.931,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0003",
+      "startS": 12.4,
+      "endS": 15.0,
+      "textOriginal": "गाजर को अच्छे से कद्दूकस करना है",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "गाजर",
+          "startS": 12.4,
+          "endS": 12.751,
+          "confidence": 0.96
+        },
+        {
+          "w": "को",
+          "startS": 12.771,
+          "endS": 13.123,
+          "confidence": 0.89
+        },
+        {
+          "w": "अच्छे",
+          "startS": 13.143,
+          "endS": 13.494,
+          "confidence": 0.93
+        },
+        {
+          "w": "से",
+          "startS": 13.514,
+          "endS": 13.866,
+          "confidence": 0.95
+        },
+        {
+          "w": "कद्दूकस",
+          "startS": 13.886,
+          "endS": 14.237,
+          "confidence": 0.92
+        },
+        {
+          "w": "करना",
+          "startS": 14.257,
+          "endS": 14.609,
+          "confidence": 0.97
+        },
+        {
+          "w": "है",
+          "startS": 14.629,
+          "endS": 15.0,
+          "confidence": 0.94
+        }
+      ],
+      "confidence": 0.937,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0004",
+      "startS": 18.2,
+      "endS": 19.6,
+      "textOriginal": "थोड़ा सा घी डाल दो",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "थोड़ा",
+          "startS": 18.2,
+          "endS": 18.46,
+          "confidence": 0.89
+        },
+        {
+          "w": "सा",
+          "startS": 18.48,
+          "endS": 18.74,
+          "confidence": 0.93
+        },
+        {
+          "w": "घी",
+          "startS": 18.76,
+          "endS": 19.02,
+          "confidence": 0.95
+        },
+        {
+          "w": "डाल",
+          "startS": 19.04,
+          "endS": 19.3,
+          "confidence": 0.92
+        },
+        {
+          "w": "दो",
+          "startS": 19.32,
+          "endS": 19.6,
+          "confidence": 0.97
+        }
+      ],
+      "confidence": 0.932,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0005",
+      "startS": 21.0,
+      "endS": 24.8,
+      "textOriginal": "घी गरम होने दो फिर गाजर डालो",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "घी",
+          "startS": 21.0,
+          "endS": 21.523,
+          "confidence": 0.93
+        },
+        {
+          "w": "गरम",
+          "startS": 21.543,
+          "endS": 22.066,
+          "confidence": 0.95
+        },
+        {
+          "w": "होने",
+          "startS": 22.086,
+          "endS": 22.609,
+          "confidence": 0.92
+        },
+        {
+          "w": "दो",
+          "startS": 22.629,
+          "endS": 23.151,
+          "confidence": 0.97
+        },
+        {
+          "w": "फिर",
+          "startS": 23.171,
+          "endS": 23.694,
+          "confidence": 0.94
+        },
+        {
+          "w": "गाजर",
+          "startS": 23.714,
+          "endS": 24.237,
+          "confidence": 0.91
+        },
+        {
+          "w": "डालो",
+          "startS": 24.257,
+          "endS": 24.8,
+          "confidence": 0.96
+        }
+      ],
+      "confidence": 0.94,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0006",
+      "startS": 30.2,
+      "endS": 34.0,
+      "textOriginal": "अब इसे अच्छे से भूनना है",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "अब",
+          "startS": 30.2,
+          "endS": 30.813,
+          "confidence": 0.95
+        },
+        {
+          "w": "इसे",
+          "startS": 30.833,
+          "endS": 31.447,
+          "confidence": 0.92
+        },
+        {
+          "w": "अच्छे",
+          "startS": 31.467,
+          "endS": 32.08,
+          "confidence": 0.97
+        },
+        {
+          "w": "से",
+          "startS": 32.1,
+          "endS": 32.713,
+          "confidence": 0.94
+        },
+        {
+          "w": "भूनना",
+          "startS": 32.733,
+          "endS": 33.347,
+          "confidence": 0.91
+        },
+        {
+          "w": "है",
+          "startS": 33.367,
+          "endS": 34.0,
+          "confidence": 0.96
+        }
+      ],
+      "confidence": 0.942,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0007",
+      "startS": 40.5,
+      "endS": 44.0,
+      "textOriginal": "दस minute तक चलाते रहो",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN",
+        "en-IN"
+      ],
+      "words": [
+        {
+          "w": "दस",
+          "startS": 40.5,
+          "endS": 41.18,
+          "confidence": 0.92
+        },
+        {
+          "w": "minute",
+          "startS": 41.2,
+          "endS": 41.88,
+          "confidence": 0.97
+        },
+        {
+          "w": "तक",
+          "startS": 41.9,
+          "endS": 42.58,
+          "confidence": 0.94
+        },
+        {
+          "w": "चलाते",
+          "startS": 42.6,
+          "endS": 43.28,
+          "confidence": 0.91
+        },
+        {
+          "w": "रहो",
+          "startS": 43.3,
+          "endS": 44.0,
+          "confidence": 0.96
+        }
+      ],
+      "confidence": 0.94,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0008",
+      "startS": 55.0,
+      "endS": 58.6,
+      "textOriginal": "देखो अब रंग बदलने लगा है",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "देखो",
+          "startS": 55.0,
+          "endS": 55.58,
+          "confidence": 0.97
+        },
+        {
+          "w": "अब",
+          "startS": 55.6,
+          "endS": 56.18,
+          "confidence": 0.94
+        },
+        {
+          "w": "रंग",
+          "startS": 56.2,
+          "endS": 56.78,
+          "confidence": 0.91
+        },
+        {
+          "w": "बदलने",
+          "startS": 56.8,
+          "endS": 57.38,
+          "confidence": 0.96
+        },
+        {
+          "w": "लगा",
+          "startS": 57.4,
+          "endS": 57.98,
+          "confidence": 0.89
+        },
+        {
+          "w": "है",
+          "startS": 58.0,
+          "endS": 58.6,
+          "confidence": 0.93
+        }
+      ],
+      "confidence": 0.933,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0009",
+      "startS": 79.0,
+      "endS": 82.5,
+      "textOriginal": "अब इसे पकने दो जब तक सूख न जाए",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "अब",
+          "startS": 79.0,
+          "endS": 79.369,
+          "confidence": 0.94
+        },
+        {
+          "w": "इसे",
+          "startS": 79.389,
+          "endS": 79.758,
+          "confidence": 0.91
+        },
+        {
+          "w": "पकने",
+          "startS": 79.778,
+          "endS": 80.147,
+          "confidence": 0.96
+        },
+        {
+          "w": "दो",
+          "startS": 80.167,
+          "endS": 80.536,
+          "confidence": 0.89
+        },
+        {
+          "w": "जब",
+          "startS": 80.556,
+          "endS": 80.924,
+          "confidence": 0.93
+        },
+        {
+          "w": "तक",
+          "startS": 80.944,
+          "endS": 81.313,
+          "confidence": 0.95
+        },
+        {
+          "w": "सूख",
+          "startS": 81.333,
+          "endS": 81.702,
+          "confidence": 0.92
+        },
+        {
+          "w": "न",
+          "startS": 81.722,
+          "endS": 82.091,
+          "confidence": 0.97
+        },
+        {
+          "w": "जाए",
+          "startS": 82.111,
+          "endS": 82.5,
+          "confidence": 0.94
+        }
+      ],
+      "confidence": 0.934,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0010",
+      "startS": 95.2,
+      "endS": 98.4,
+      "textOriginal": "अब चीनी डालो",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "अब",
+          "startS": 95.2,
+          "endS": 96.247,
+          "confidence": 0.91
+        },
+        {
+          "w": "चीनी",
+          "startS": 96.267,
+          "endS": 97.313,
+          "confidence": 0.96
+        },
+        {
+          "w": "डालो",
+          "startS": 97.333,
+          "endS": 98.4,
+          "confidence": 0.89
+        }
+      ],
+      "confidence": 0.92,
+      "lowConfidenceSpans": []
+    },
+    {
+      "id": "u-0011",
+      "startS": 110.0,
+      "endS": 114.2,
+      "textOriginal": "थोड़ी इलाइची पाउडर डालो",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "थोड़ी",
+          "startS": 110.0,
+          "endS": 111.03,
+          "confidence": 0.96
+        },
+        {
+          "w": "इलाइची",
+          "startS": 111.05,
+          "endS": 112.08,
+          "confidence": 0.52
+        },
+        {
+          "w": "पाउडर",
+          "startS": 112.1,
+          "endS": 113.13,
+          "confidence": 0.93
+        },
+        {
+          "w": "डालो",
+          "startS": 113.15,
+          "endS": 114.2,
+          "confidence": 0.95
+        }
+      ],
+      "confidence": 0.84,
+      "lowConfidenceSpans": [
+        "इलाइची"
+      ]
+    },
+    {
+      "id": "u-0012",
+      "startS": 128.0,
+      "endS": 131.6,
+      "textOriginal": "बस हलवा तैयार है।",
+      "textCorrected": null,
+      "translationEn": null,
+      "languageCodes": [
+        "hi-IN"
+      ],
+      "words": [
+        {
+          "w": "बस",
+          "startS": 128.0,
+          "endS": 128.88,
+          "confidence": 0.89
+        },
+        {
+          "w": "हलवा",
+          "startS": 128.9,
+          "endS": 129.78,
+          "confidence": 0.93
+        },
+        {
+          "w": "तैयार",
+          "startS": 129.8,
+          "endS": 130.68,
+          "confidence": 0.95
+        },
+        {
+          "w": "है।",
+          "startS": 130.7,
+          "endS": 131.6,
+          "confidence": 0.92
+        }
+      ],
+      "confidence": 0.922,
+      "lowConfidenceSpans": []
+    }
+  ],
+  "source": "fixture"
+}

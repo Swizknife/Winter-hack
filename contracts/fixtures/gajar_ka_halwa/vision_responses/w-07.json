@@ -1,0 +1,42 @@
+{
+  "window_id": "w-07",
+  "frame_ids": [
+    "f-096000",
+    "f-096500",
+    "f-097500"
+  ],
+  "observations": [
+    {
+      "kind": "action",
+      "label": "add sugar",
+      "lexicon_id": "sugar",
+      "description": "Sugar is added from a bowl.",
+      "frame_ids": [
+        "f-096500",
+        "f-097500"
+      ],
+      "confidence": 0.84,
+      "uncertainty": "The amount of sugar cannot be measured from the frames.",
+      "alternatives": []
+    }
+  ],
+  "actions": [
+    {
+      "verb": "add",
+      "object_lexicon_id": "sugar",
+      "start_frame_id": "f-096500",
+      "end_frame_id": "f-097500",
+      "description": "Sugar is added from a bowl."
+    }
+  ],
+  "textures": [],
+  "colors": [
+    "white"
+  ],
+  "visible_labels": [],
+  "not_observable": [
+    "exact weight",
+    "temperature",
+    "smell"
+  ]
+}
