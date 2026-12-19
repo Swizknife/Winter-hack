@@ -285,7 +285,7 @@ def test_normalize_coarse_and_dense_together(tmp_path: Path) -> None:
     clip(tmp_path / "source.mp4", duration=45.0, audio=True)
     store, _, out = normalized(tmp_path / "source.mp4", tmp_path)
     coarse(store, tmp_path, motion_sampler=no_motion)
-    store.put_json(transcript_key(JOB), {"jobId": JOB, "source": "aws_transcribe", "utterances": [
+    store.put_json(transcript_key(JOB), {"jobId": JOB, "source": "amazon-transcribe", "utterances": [
         utterance("u-0001", 10.0, 11.0, "दो कप चीनी डालो।"), utterance("u-0002", 30.0, 31.0, "पाँच मिनट तक पकाएं।")]})
     outcome = extract_dense_frames(JOB, store=store, workdir=tmp_path / "dense", lexicon=LEXICON)
 

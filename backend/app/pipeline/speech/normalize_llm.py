@@ -24,10 +24,10 @@ import math
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any
 
-from pydantic import BaseModel
-
+from app.pipeline.agents.calls import ask
+from app.pipeline.agents.ports import TextModel as TextModel
 from app.pipeline.config import MAX_UTTERANCES_PER_CALL, PROMPT_VERSION
 from app.pipeline.context import CallBudget, StageCancelled, StageError, StageOutcome
 from app.pipeline.lexicon.fuzzy import FuzzyIndex, similar
@@ -56,12 +56,6 @@ UNIT_CODES: tuple[str, ...] = tuple(sorted(
 _WORD_EDGE = set("।॥.,;:?!\"'()[]")
 
 FAILED = "Speech processing failed. You can retry."
-
-
-class TextModel(Protocol):
-    """INTEGRATION_CONTRACT §8.1. Replaced by the Protocol in M2's contracts/ports.py when it exists."""
-
-    def structured(self, *, role: str, system: str, user: str, schema: type[BaseModel], effort: str) -> BaseModel: ...
 
 
 def speech_normalized_key(job_id: str) -> str:
@@ -275,18 +269,16 @@ def normalize_job_speech(job_id: str, *, store: JsonStore, text_model: TextModel
     for chunk in _chunks(utterances, max_per_call):
         if cancelled():
             raise StageCancelled()
-        if not budget.take("llm"):
+        system, user = build_prompt(chunk, index)
+        used = budget.used("llm")
+        output = ask(text_model, budget, role=ROLE, system=system, user=user, schema=SpeechNormalizationOutput,
+                     effort=effort, failed=FAILED)
+        if output is None:
             for u in chunk:
                 checked[u["id"]] = _empty(u["id"], "not_analyzed", ["call_budget_exhausted"])
             counts.add("not_analyzed", len(chunk))
             continue
-        system, user = build_prompt(chunk, index)
-        output = text_model.structured(role=ROLE, system=system, user=user, schema=SpeechNormalizationOutput,
-                                       effort=effort)
-        counts.add("calls")
-        if not isinstance(output, SpeechNormalizationOutput):
-            raise StageError("processing_failed", True, FAILED,
-                             log_detail=f"speech_normalize: model returned {type(output).__name__}")
+        counts.add("calls", budget.used("llm") - used)
         checked.update(check_output(chunk, output, lexicon, asr_correction=asr_correction, counts=counts))
 
     merged = copy.deepcopy(dict(transcript))

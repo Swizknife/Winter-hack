@@ -407,7 +407,7 @@ def utterance(uid: str, start: float, end: float, text: str) -> dict[str, Any]:
             "translationEn": None, "languageCodes": ["hi-IN"], "confidence": 0.9, "lowConfidenceSpans": []}
 
 
-TRANSCRIPT = {"jobId": JOB, "source": "aws_transcribe", "utterances": [
+TRANSCRIPT = {"jobId": JOB, "source": "amazon-transcribe", "utterances": [
     utterance("u-0001", 1.0, 2.5, "आज हम हलवा बनाएंगे।"),
     utterance("u-0002", 21.0, 23.0, "अब 500 gram गाजर डालो।"),
     utterance("u-0003", 25.0, 26.0, "इसमें चीनी मिलाओ।"),
@@ -477,7 +477,7 @@ def test_dense_without_mentions_keeps_coarse_frames_and_skips_ffmpeg(tmp_path: P
 
 
 def test_dense_with_an_empty_transcript_from_a_silent_video(tmp_path: Path) -> None:
-    store, _, outcome = dense_run(tmp_path, transcript={"jobId": JOB, "utterances": [], "source": "aws_transcribe"})
+    store, _, outcome = dense_run(tmp_path, transcript={"jobId": JOB, "utterances": [], "source": "amazon-transcribe"})
     assert outcome.metrics["windows"] == 0.0 and store.exists(frames_key(JOB))
 
 

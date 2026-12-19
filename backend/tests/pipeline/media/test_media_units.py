@@ -69,7 +69,8 @@ def test_select_expressions() -> None:
     assert scene_select(0.3) == "gt(scene,0.3)"
     assert times_select([1.5, 20.033333], 0.004) == "lt(abs(t-1.500000),0.004)+lt(abs(t-20.033333),0.004)"
     sel = windows_select([(1.0, 3.0), (10.0, 12.5)], 0.5)
-    assert sel == "(between(t,1.000,3.000)+between(t,10.000,12.500))*(isnan(prev_selected_t)+gte(t-prev_selected_t,0.5))"
+    assert sel == ("(between(t,1.000,3.000)+between(t,10.000,12.500))"
+                   "*(isnan(prev_selected_t)+gte(t-prev_selected_t,0.5))")
     assert evaluate(sel, {"t": 2.0, "prev_selected_t": nan}) == 1.0
     assert evaluate(sel, {"t": 2.2, "prev_selected_t": 2.0}) == 0.0
     assert evaluate(sel, {"t": 5.0, "prev_selected_t": nan}) == 0.0
@@ -90,7 +91,8 @@ def test_extract_cmd_uses_showinfo_and_never_a_frame_rate(tmp_path: Path) -> Non
 
 def test_run_tool_failure_hides_paths() -> None:
     def failing(args: Any, timeout: float) -> ToolResult:
-        return ToolResult(1, "", "some banner\nC:\\Users\\me\\job\\source.mp4: Invalid data found when processing input\n")
+        return ToolResult(1, "", "some banner\nC:\\Users\\me\\job\\source.mp4: "
+                          "Invalid data found when processing input\n")
 
     with pytest.raises(ToolError) as info:
         run_tool(["ffprobe", "x"], 1.0, failing)

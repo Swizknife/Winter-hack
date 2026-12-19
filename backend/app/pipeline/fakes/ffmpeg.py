@@ -6,9 +6,9 @@ scene score. ``FakeFFmpeg`` answers the exact commands the media stages build:
 - ffprobe prints JSON for the source or for the normalized file.
 - ffmpeg with ``select='…'`` evaluates the select expression frame by frame (``t``, ``prev_selected_t``,
   ``scene``; ``+ - * /``, ``isnan gte gt lt abs between if min trunc``), writes each selected frame as a JPEG
-  scaled like the real filter (768 px long edge), and logs ``showinfo`` lines like ffmpeg's: the input time base first, then per
-  frame an integer ``pts`` on that time base and ``pts_time`` printed with ``%.6g``. When no frame is selected it
-  fails, as ffmpeg does.
+  scaled like the real filter (768 px long edge), and logs ``showinfo`` lines like ffmpeg's: the input time base
+  first, then per frame an integer ``pts`` on that time base and ``pts_time`` printed with ``%.6g``. When no frame
+  is selected it fails, as ffmpeg does.
 - ffmpeg to ``.mp4`` (normalize) or ``.flac`` writes a placeholder file.
 
 It is a test double: it checks the commands' shape, not ffmpeg's behaviour. The real-media tests in

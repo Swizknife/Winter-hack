@@ -41,3 +41,18 @@ BLUR_THRESHOLD = 60.0             # variance of the Laplacian below this → blu
 PHASH_MAX_DISTANCE = 6            # Hamming distance ≤ this within DEDUPE_WINDOW_S → near-duplicate
 DEDUPE_WINDOW_S = 1.0
 MAX_FRAMES_TOTAL = 240            # ENVIRONMENT.md
+
+# vision (AI_PIPELINE §2.6, MODEL_STRATEGY §5)
+ALIGN_PAD_S = 3.0                 # a window is [utterance start - pad, utterance end + pad]; also the cluster gap
+WIDEN_PAD_S = 6.0                 # an empty window is widened once, to this pad
+MAX_FRAMES_PER_CALL = 8           # ENVIRONMENT.md default (the stage takes it as a parameter)
+VISION_CONCURRENCY = 3            # ENVIRONMENT.md default
+SELF_CONSISTENCY_K = 3            # ENVIRONMENT.md default: total runs per ambiguous window, the first one included
+SC_THRESHOLD = 0.6                # the top ingredient below this (after calibration) is re-checked by a vote
+MEASURED_UNITS = frozenset({"g", "kg", "ml", "l", "tsp", "tbsp", "cup"})   # a picture cannot show these (rule 4)
+
+# align (AI_PIPELINE §2.7). The weights live in alignment/weights.json, which is versioned.
+ALIGN_MIN_SCORE = 0.35            # a pair scoring below this is not matched
+
+# validate (AI_PIPELINE §2.9)
+REPAIR_THRESHOLD = 0.30           # more than this share of claims removed or weakened → one repair round
