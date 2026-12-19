@@ -1,0 +1,18 @@
+# Copy to dev.tfvars (git-ignored) and fill in. No secrets belong here, but account-specific ARNs stay local.
+env            = "dev"
+region         = "us-east-1"
+aws_profile    = "andaaz-dev"
+app_origin     = "http://localhost:5173"
+retention_days = 30
+budget_usd     = 50
+alert_emails   = ["team-alerts@example.com"]
+
+# From `aws bedrock list-inference-profiles` (M3 confirms which models are used):
+bedrock_model_arns = [
+  # "arn:aws:bedrock:us-east-1::foundation-model/<model-id>",
+  # "arn:aws:bedrock:us-east-1:<account-id>:inference-profile/<profile-id>",
+]
+eval_model_arns = []
+
+# IAM Identity Center roles of the four members:
+sso_principal_arns = []
