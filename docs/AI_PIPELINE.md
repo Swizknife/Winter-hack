@@ -201,7 +201,7 @@ Defined in `pipeline/schemas/`; summarized in [MODEL_STRATEGY.md §3](MODEL_STRA
 
 ## 5. Logging, metrics and privacy
 
-- `ctx.log` emits JSON with the job, the stage, the event, `tokensIn`, `tokensOut`, `tokensCacheRead`, `calls`, `promptVersion` and `modelRole`; the worker adds each stage's latency. It **never** emits utterance text, translations, image bytes, presigned URLs or model output text. An unexpected error is logged by its type only, because its message may quote the video.
+- `ctx.log` emits JSON with the job, the stage, the event, `tokens_in`, `tokens_out`, `tokens_cache_read`, `calls`, `promptVersion` and `modelRole`; the worker adds each stage's latency. It **never** emits utterance text, translations, image bytes, presigned URLs or model output text. An unexpected error is logged by its type only, because its message may quote the video.
 - `metrics.json` records per-stage latency, calls, tokens, frames sampled and kept, windows analyzed and skipped, downgrade counts and clarifications created. The eval harness reads this file, and `python -m backend.eval.cost metrics.json` turns it into an estimate in USD per stage.
 - Videos are not sent anywhere except the configured AWS services, and only after consent (`Job.consent.given`).
 

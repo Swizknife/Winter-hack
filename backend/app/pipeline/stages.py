@@ -126,9 +126,9 @@ def _finish(
             modelRole=role,
             promptVersion=PROMPT_VERSION,
             calls=u.calls,
-            tokensIn=u.tokens_in,
-            tokensOut=u.tokens_out,
-            tokensCacheRead=u.cache_read,
+            tokens_in=u.tokens_in,
+            tokens_out=u.tokens_out,
+            tokens_cache_read=u.cache_read,
         )
     metrics = {**outcome.metrics, **usage_metrics(used)}
     ctx.stage_metrics[stage.value] = metrics

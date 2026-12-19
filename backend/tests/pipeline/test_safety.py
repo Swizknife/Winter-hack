@@ -386,7 +386,7 @@ def test_the_log_of_a_job_holds_no_word_of_the_video_and_no_address(
     assert {line["stage"] for line in ours} >= {"speech_normalize", "vision", "validate"}
     assert set().union(*ours) <= {
         *("ts", "level", "logger", "msg", "job_id", "stage", "modelRole", "promptVersion"),
-        *("calls", "tokensIn", "tokensOut", "tokensCacheRead", "code", "detail", "exc_class"),
+        *("calls", "tokens_in", "tokens_out", "tokens_cache_read", "code", "detail", "exc_class"),
     }
     assert not re.search(r"[\u0900-\u097F]", printed)  # nothing that was said in Hindi
     assert "http" not in printed and "s3://" not in printed and "test-agent" not in printed
