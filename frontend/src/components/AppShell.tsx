@@ -17,19 +17,19 @@ export function AppShell() {
         {t("Skip to content", "Skip to content")}
       </a>
       <header className="sticky top-0 z-30 border-b border-line/80 bg-parchment/92 backdrop-blur">
-        <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-content flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
           <Link to="/" className="flex items-baseline gap-2 text-forest" aria-label="ANDAAZ SE home">
             <span className="font-display text-2xl font-semibold tracking-tight">ANDAAZ</span>
             <span className="rounded-full bg-sage px-2 py-0.5 text-[10px] font-semibold tracking-[0.2em] text-forest/80">SE</span>
           </Link>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <nav aria-label="Primary" className="flex items-center gap-1">
               <NavLink to="/app" end className={navLinkClass}>{t("My cookbook", " ")}</NavLink>
               <NavLink to="/new" className={navLinkClass}>{t("New recipe", " ")}</NavLink>
             </nav>
-            <div className="ml-1 flex items-center rounded-full border border-line bg-white p-0.5 text-xs" aria-label="Language">
-              <button type="button" onClick={() => setLocale("en")} className={`min-h-9 rounded-full px-3 font-medium transition-colors ${locale === "en" ? "bg-forest text-parchment" : "text-ink-muted hover:text-ink"}`} aria-pressed={locale === "en"}>EN</button>
-              <button type="button" onClick={() => setLocale("hi")} className={`min-h-9 rounded-full px-3 font-medium transition-colors ${locale === "hi" ? "bg-forest text-parchment" : "text-ink-muted hover:text-ink"}`} aria-pressed={locale === "hi"}>HI</button>
+            <div className="flex items-center rounded-full border border-line bg-white p-0.5 text-xs" aria-label="Language">
+              <button type="button" onClick={() => setLocale("en")} className={`min-h-9 rounded-full px-2.5 font-medium transition-colors sm:px-3 ${locale === "en" ? "bg-forest text-parchment" : "text-ink-muted hover:text-ink"}`} aria-pressed={locale === "en"}>EN</button>
+              <button type="button" onClick={() => setLocale("hi")} className={`min-h-9 rounded-full px-2.5 font-medium transition-colors sm:px-3 ${locale === "hi" ? "bg-forest text-parchment" : "text-ink-muted hover:text-ink"}`} aria-pressed={locale === "hi"}>HI</button>
             </div>
           </div>
         </div>
