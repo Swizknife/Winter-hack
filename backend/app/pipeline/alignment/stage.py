@@ -38,7 +38,7 @@ from backend.app.pipeline.alignment.score import (
     temporal,
 )
 from backend.app.pipeline.alignment.weights import Weights, load_weights
-from backend.app.pipeline.config import ALIGN_MIN_SCORE, ALIGN_PAD_S
+from backend.app.pipeline.config import ALIGN_MIN_SCORE, ALIGN_PAD_S, EMBED_BATCH
 from backend.app.pipeline.context import StageCancelled, StageError, StageOutcome
 from backend.app.pipeline.embeddings.cache import CacheStore, EmbeddingCache, Vector, entry_key
 from backend.app.pipeline.embeddings.ports import Embedder
@@ -168,9 +168,11 @@ def _embed(
     model_id: str,
     cache: EmbeddingCache,
     call: Callable[[list[str]], list[list[float]]],
+    save: Callable[[], None],
+    cancelled: Callable[[], bool],
 ) -> tuple[dict[str, Vector], int]:
-    """(a vector for each of ``contents``, how many of them were not in the cache). New ones come
-    from one call."""
+    """(a vector for each of ``contents``, how many of them were not in the cache). New ones are
+    asked for in batches, and each batch is stored before the next one is paid for."""
     vectors: dict[str, Vector] = {}
     missing: list[str] = []
     for content in dict.fromkeys(contents):
@@ -179,15 +181,20 @@ def _embed(
             missing.append(content)
         else:
             vectors[content] = known
-    answer = call(missing) if missing else []
-    if len(answer) != len(missing):
-        raise _failure(f"embedder returned {len(answer)} {kind} vectors for {len(missing)}")
-    for content, raw in zip(missing, answer, strict=True):
-        vector = np.asarray(raw, dtype=np.float64)
-        if vector.ndim != 1 or vector.size == 0 or not np.isfinite(vector).all():
-            raise _failure(f"embedder returned an unusable {kind} vector")
-        vectors[content] = vector
-        cache.put(entry_key(model_id, kind, content), vector)
+    for start in range(0, len(missing), EMBED_BATCH):
+        if cancelled():
+            raise StageCancelled()
+        batch = missing[start : start + EMBED_BATCH]
+        answer = call(batch)
+        if len(answer) != len(batch):
+            raise _failure(f"embedder returned {len(answer)} {kind} vectors for {len(batch)}")
+        for content, raw in zip(batch, answer, strict=True):
+            vector = np.asarray(raw, dtype=np.float64)
+            if vector.ndim != 1 or vector.size == 0 or not np.isfinite(vector).all():
+                raise _failure(f"embedder returned an unusable {kind} vector")
+            vectors[content] = vector
+            cache.put(entry_key(model_id, kind, content), vector)
+        save()
     if len({v.size for v in vectors.values()}) > 1:
         raise _failure(f"embedder returned {kind} vectors of different sizes")
     return vectors, len(missing)
@@ -244,22 +251,24 @@ def align_job_evidence(
     image_vec: dict[str, Vector] = {}
     new_texts = new_images = 0
     if mode == "hybrid" and candidates:
-        if cancelled():
-            raise StageCancelled()
         cache = EmbeddingCache.load(store, embeddings_key(job_id), workdir)
+
+        def save() -> None:
+            cache.save(store, embeddings_key(job_id), workdir)
+
         texts = [t for u, o, _ in candidates for t in (u.text, o.description) if t.strip()]
-        text_vec, new_texts = _embed(texts, "text", embedding_model_id, cache, embedder.embed_texts)
-        cache.save(store, embeddings_key(job_id), workdir)
-        if cancelled():
-            raise StageCancelled()
+        text_vec, new_texts = _embed(
+            texts, "text", embedding_model_id, cache, embedder.embed_texts, save, cancelled
+        )
         image_vec, new_images = _embed(
             [o.frame_key for _, o, _ in candidates],
             "image",
             embedding_model_id,
             cache,
             embedder.embed_images,
+            save,
+            cancelled,
         )
-        cache.save(store, embeddings_key(job_id), workdir)
         if len({v.size for v in [*text_vec.values(), *image_vec.values()]}) > 1:
             raise _failure("text and image vectors have different sizes")
 

@@ -19,7 +19,7 @@ SPLITS = ("dev", "test", "fixture")
 
 
 class EvalError(Exception):
-    """The run cannot start. The message says what to do about it."""
+    """The run cannot start, or must stop. The message says what to do about it."""
 
 
 @dataclass(frozen=True)
@@ -40,6 +40,14 @@ def _yaml(path: Path) -> Any:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
+def _merge(base: dict[str, Any], own: dict[str, Any]) -> dict[str, Any]:
+    """``own`` over ``base``. A group of options (``effort``) changes only where it says so."""
+    return {
+        k: {**v, **own.get(k, {})} if isinstance(v, dict) else own.get(k, v)
+        for k, v in base.items()
+    }
+
+
 def load_config(name: str, root: Path = ROOT) -> Config:
     path = root / "configs" / f"{name}.yaml"
     if not name.replace("_", "").isalnum() or not path.is_file():
@@ -50,8 +58,18 @@ def load_config(name: str, root: Path = ROOT) -> Config:
     unknown |= {k for part in base for k in set(own.get(part, {})) - set(base[part])}
     if unknown:
         raise EvalError(f"Config {name} sets unknown options: {', '.join(sorted(unknown))}")
-    merged = {part: {**base[part], **own.get(part, {})} for part in base}
+    merged = {part: _merge(base[part], own.get(part, {})) for part in base}
     return Config(name, merged["pipeline"], merged["thresholds"])
+
+
+def load_consent(video: str, root: Path = ROOT) -> dict[str, Any]:
+    path = root / "consent" / f"{video}.yaml"
+    if not path.is_file():
+        raise EvalError(f"{video} has no consent record. It must not be evaluated.")
+    record: dict[str, Any] = _yaml(path)
+    if record.get("videoId") != video or not {"consentVersion", "date"} <= set(record):
+        raise EvalError(f"{video}: the consent record is incomplete (CONSENT_TEMPLATE.md §3).")
+    return record
 
 
 def load_labels(split: str, root: Path = ROOT) -> list[dict[str, Any]]:
@@ -69,8 +87,7 @@ def load_labels(split: str, root: Path = ROOT) -> list[dict[str, Any]]:
         label_path = root / "labels" / f"{video}.yaml"
         if not label_path.is_file():
             raise EvalError(f"{video} is in the {split} split but has no label file.")
-        if not (root / "consent" / f"{video}.yaml").is_file():
-            raise EvalError(f"{video} has no consent record. It must not be evaluated.")
+        load_consent(video, root)
         label = _yaml(label_path)
         if label["videoId"] != video or label["labeler"] == label["reviewer"]:
             raise EvalError(f"{video}: wrong videoId, or not reviewed by a second member.")

@@ -65,6 +65,11 @@ Newest entries go at the top. Each entry author adds their own entry, and M4 rev
 - **Impact:** wire format unchanged. Enum fields accept their string values from dicts. Consumers (M1 types, M3 fixtures, M4 worker) are unaffected apart from no longer hitting the strict-mode error.
 - **Approval required:** M1, M3, M4 at G0 sign-off (contract §12). Status: approved by the user (acting as M2); other members pending.
 
+### M3 implementation notes (2026-12-19, by M3; review by M4 pending)
+- **Saved model answers.** *Original (AI_PIPELINE §2):* a stage writes only its finished artifact. *Limitation:* the worker runs a failed stage again from the start, so one timeout on the last window paid for all the others twice. *Alternative:* each answer is stored when it arrives, in `jobs/{id}/artifacts/model_answers/`. *Impact:* retries are cheaper. The new objects are deleted with the other artifacts of a job, and no contract changes.
+- **P-3, model client.** All three clients are built and tested without AWS. `converse` needs no extra package and reaches every model, so M3 recommends `MODEL_CLIENT=converse`. Open until `test_model_spike.py` has run on real AWS.
+- **`CALIBRATION` is a yes/no switch** (`true`), as in `Settings`, not `isotonic`.
+
 ### Pending decisions (to be logged when made)
 | ID | Decision | Owner | Due |
 |---|---|---|---|

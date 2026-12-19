@@ -308,6 +308,26 @@ def test_text_vectors_survive_a_failure_of_the_image_call(tmp_path: Path) -> Non
     assert embedder.text_calls == [] and len(embedder.image_calls) == 1
 
 
+def test_vectors_are_stored_batch_by_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    class FailsOnThird(FakeEmbedder):
+        def embed_texts(self, texts: list[str]) -> list[list[float]]:
+            if len(self.text_calls) == 2:
+                raise TimeoutError("read timed out")
+            return super().embed_texts(texts)
+
+    monkeypatch.setattr("backend.app.pipeline.alignment.stage.EMBED_BATCH", 2)
+    store, whole = fixture_store(), FakeEmbedder()
+    with pytest.raises(TimeoutError):
+        run(store, tmp_path, FailsOnThird())
+    outcome = run(store, tmp_path / "again", whole)
+    smooth, alone = fixture_store(), FakeEmbedder()
+    run(smooth, tmp_path / "smooth", alone)
+    assert max(len(c) for c in alone.text_calls + alone.image_calls) == 2
+    n = sum(len(c) for c in alone.text_calls)
+    assert sum(len(c) for c in whole.text_calls) == outcome.metrics["texts_embedded"] == n - 4
+    assert store.get_json(BUNDLE) == smooth.get_json(BUNDLE)
+
+
 def test_another_embedding_model_does_not_reuse_the_vectors(tmp_path: Path) -> None:
     store = simple()
     run(store, tmp_path)

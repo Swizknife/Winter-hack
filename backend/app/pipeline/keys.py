@@ -84,6 +84,11 @@ def validation_key(job_id: str) -> str:
     return artifact_key(job_id, "validation.json")
 
 
+def model_answer_key(job_id: str, digest: str) -> str:
+    """M3-internal: one answer of a model, stored as soon as it arrives (pipeline/answers.py)."""
+    return artifact_key(job_id, f"model_answers/{digest}.json")
+
+
 def metrics_key(job_id: str) -> str:
     """Counts, calls and latency only (INTEGRATION_CONTRACT §9: "no content")."""
     return artifact_key(job_id, "metrics.json")

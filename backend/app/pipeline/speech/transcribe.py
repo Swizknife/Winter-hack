@@ -31,7 +31,12 @@ from typing import Any, Literal, Protocol, runtime_checkable
 from urllib.parse import unquote
 
 from backend.app.contracts.ports import Transcriber
-from backend.app.pipeline.context import StageCancelled, StageError, StageOutcome
+from backend.app.pipeline.context import (
+    StageCancelled,
+    StageError,
+    StageOutcome,
+    require_consent,
+)
 from backend.app.pipeline.keys import audio_key as audio_key
 from backend.app.pipeline.keys import transcribe_prefix as output_prefix
 from backend.app.pipeline.keys import transcript_key as transcript_key
@@ -350,10 +355,7 @@ def transcribe_job_audio(
         return StageOutcome(
             [key], "Transcript already available.", {**_summary(store.get_json(key)), "reused": 1.0}
         )
-    if not consent_given:
-        raise StageError(
-            "invalid_request", False, "Consent is required before the video is processed."
-        )
+    require_consent(consent_given)
     if not has_audio:
         transcript = {"jobId": job_id, "utterances": [], "source": source}
         store.put_json(key, transcript)
@@ -363,6 +365,8 @@ def transcribe_job_audio(
             {**_summary(transcript), "no_audio": 1.0},
         )
 
+    if cancelled():
+        raise StageCancelled
     started = clock()
     name = transcriber.start(job_id, audio_key(job_id), language_hint)
     polls = wait_for_completion(

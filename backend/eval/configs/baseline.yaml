@@ -1,4 +1,15 @@
 # What the pipeline does by default. Every other config names only what it changes (docs/MODEL_STRATEGY.md §4).
-pipeline: {two_pass: true, strip: true, self_consistency_k: 3, split_overflow: false, align_mode: hybrid}
+pipeline:
+  asr_correction: true
+  sampling: event          # event | coarse
+  strip: true
+  two_pass: true
+  self_consistency_k: 3
+  split_overflow: false
+  align_mode: hybrid       # hybrid | temporal
+  calibration: false       # needs a fitted curve: python -m backend.eval.fit_calibration
+  escalation: false        # needs ESCALATION_MODEL_ID
+  effort: {speech: medium, vision: high, synthesis: high, verifier: high}
+  models: {}               # role -> model ID, to try another model than the one in .env
 # Not calibrated yet. EVALUATION.md §4: tune on dev until human-judged matches reach precision 0.95.
 thresholds: {ingredient: 0.80, step: 0.50}

@@ -1,0 +1,2 @@
+# Calibrated vision confidence. Needs a curve fitted on dev: python -m backend.eval.fit_calibration
+pipeline: {calibration: true}

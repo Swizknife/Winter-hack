@@ -250,11 +250,12 @@ def extract_coarse_frames(
     ffprobe: str = "ffprobe",
     timeout_s: float = FFMPEG_TIMEOUT_S,
     blur_threshold: float = BLUR_THRESHOLD,
+    events: bool = True,
     cancelled: Callable[[], bool] = lambda: False,
     clock: Callable[[], float] = time.monotonic,
 ) -> StageOutcome:
     """The whole ``frames_coarse`` stage: coarse, scene and motion candidates, filtered, no cap
-    yet."""
+    yet. Without ``events`` (SAMPLING=coarse, to compare with) only the frames every 2 s."""
     key = frames_coarse_key(job_id)
     if store.exists(key):
         done = CoarseFrames.model_validate(store.get_json(key))
@@ -296,11 +297,11 @@ def extract_coarse_frames(
             "Preparing the video failed. Please try again.",
             log_detail="normalized.mp4 gave no frames",
         )
-    scene = extract(scene_select(SCENE_THRESHOLD), "s", "scene")
+    scene = extract(scene_select(SCENE_THRESHOLD), "s", "scene") if events else []
 
     motion_unavailable = 0.0
     try:
-        peaks = motion_peaks(motion_sampler(video))
+        peaks = motion_peaks(motion_sampler(video)) if events else []
     except MotionUnavailable:
         peaks, motion_unavailable = [], 1.0
     offset = info.video.start_s - info.start_s
@@ -392,11 +393,12 @@ def extract_dense_frames(
     timeout_s: float = FFMPEG_TIMEOUT_S,
     blur_threshold: float = BLUR_THRESHOLD,
     max_frames_total: int = MAX_FRAMES_TOTAL,
+    events: bool = True,
     cancelled: Callable[[], bool] = lambda: False,
     clock: Callable[[], float] = time.monotonic,
 ) -> StageOutcome:
     """The whole ``frames_dense`` stage: utterance-window frames, the shared filters, the cap,
-    ``frames.json``."""
+    ``frames.json``. Without ``events`` (SAMPLING=coarse) it adds no frames of its own."""
     key = frames_key(job_id)
     if store.exists(key):
         done = store.get_json(key)
@@ -417,7 +419,9 @@ def extract_dense_frames(
     if not store.exists(transcript_key(job_id)):
         raise _missing("transcript.json")
     utterances = _utterances(store.get_json(transcript_key(job_id)))
-    windows = mention_windows(utterances, lexicon or load_lexicon(), coarse.duration_s)
+    windows = (
+        mention_windows(utterances, lexicon or load_lexicon(), coarse.duration_s) if events else []
+    )
 
     existing = [
         Candidate(

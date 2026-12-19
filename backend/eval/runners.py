@@ -1,19 +1,19 @@
-"""Where a video's results come from: the fixture pipeline, the cache, or (after G1) a live run.
+"""Where a video's results come from: the pipeline on the synthetic fixture, or what a live run
+recorded (backend/eval/live.py).
 
-``Results`` are the stored artifacts of one run. Live results are cached by (video, config hash,
-prompt version), so a
-configuration that did not change is never paid for twice. The cache holds transcripts of
-consented videos: see
-docs/EVALUATION.md §2 for what withdrawal deletes.
+``Results`` are the stored artifacts of one run. They are recorded by (video, config hash), and the
+hash covers the prompt version, so a configuration that did not change is never paid for twice.
+
+Recordings hold the words of consented people, so git ignores their folder. Everything about one
+video is in one folder, which is what a withdrawal deletes (docs/EVALUATION.md §2).
 """
 
 from __future__ import annotations
 
 import json
-import os
 import tempfile
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -32,24 +32,30 @@ from backend.app.pipeline.schemas.base import wire
 from backend.app.pipeline.speech.normalize_llm import normalize_job_speech
 from backend.app.pipeline.validation.stage import validate_job_recipe
 from backend.app.pipeline.vision.analyze import analyze_job_vision
-from backend.eval.dataset import FIXTURE_VIDEO, ROOT, Config, EvalError
+from backend.eval.dataset import FIXTURE_VIDEO, ROOT, Config, EvalError, load_config
 
 FIXTURE_DIR = ROOT.parents[1] / "contracts" / "fixtures" / "gajar_ka_halwa"
-CACHE = ROOT / "fixtures" / "eval_cache"
+CACHE = Path("fixtures") / "eval_cache"  # below the evaluation's root folder
 JOB = "job_01jfq3x9k2m8r7t6v5w4y3z2a1"
-# docs/COST_MODEL.md §4: pipeline, two judges with about ten batches, embeddings.
-USD_PER_VIDEO, USD_JUDGES_PER_VIDEO = 2.45, 0.21
+LIVE_ONLY = ("sampling", "calibration", "escalation", "effort", "models")
 
 
 @dataclass(frozen=True)
 class Results:
+    """``models``: role → model ID, for a live run."""
+
     recipe: dict[str, Any]
     bundle: dict[str, Any]
     metrics: dict[str, Any]
+    models: dict[str, str] = field(default_factory=dict)
 
 
 class Runner(Protocol):
     def run(self, video: str, config: Config) -> Results: ...
+
+
+class NotRecorded(EvalError):
+    """A replay needs something that no live run recorded."""
 
 
 class FixtureRunner:
@@ -59,6 +65,13 @@ class FixtureRunner:
     def run(self, video: str, config: Config) -> Results:
         if video != FIXTURE_VIDEO:
             raise EvalError(f"{video} is not the fixture")
+        p, default = dict(config.pipeline), load_config("baseline").pipeline
+        hidden = [o for o in LIVE_ONLY if p.pop(o) != default[o]]
+        if hidden:
+            raise EvalError(
+                f"Config {config.name} changes {', '.join(hidden)}. The recorded fixture cannot "
+                "show the effect of that, only a live run can."
+            )
         store, budget, model, recipes = (
             MemoryStore(),
             CallBudget(),
@@ -70,11 +83,10 @@ class FixtureRunner:
             (keys.frames_key(JOB), "frames.json"),
         ):
             store.put_json(key, json.loads((FIXTURE_DIR / name).read_text(encoding="utf-8")))
-        p = dict(config.pipeline)
-        mode = p.pop("align_mode")
+        mode, correct = p.pop("align_mode"), p.pop("asr_correction")
         stages: dict[str, Mapping[str, float]] = {}
         stages["speech_normalize"] = normalize_job_speech(
-            JOB, store=store, text_model=model, budget=budget
+            JOB, store=store, text_model=model, budget=budget, asr_correction=correct
         ).metrics
         stages["vision"] = analyze_job_vision(
             JOB, store=store, vision=FakeVision(), budget=budget, **p
@@ -99,29 +111,37 @@ class FixtureRunner:
             budget=budget,
             stage_metrics=stages,
         )
-        recipe = recipes.get_recipe(JOB)
-        if recipe is None:
-            raise EvalError("the pipeline stored no recipe")
-        return Results(
-            wire(recipe),
-            store.get_json(keys.evidence_bundle_key(JOB)),
-            store.get_json(keys.metrics_key(JOB)),
-        )
+        return results_of(JOB, store, recipes)
+
+
+def results_of(
+    job_id: str, store: Any, recipes: MemoryRecipes, models: Mapping[str, str] | None = None
+) -> Results:
+    """What a finished job left behind."""
+    recipe = recipes.get_recipe(job_id)
+    if recipe is None:
+        raise RuntimeError("the pipeline stored no recipe")
+    return Results(
+        wire(recipe),
+        store.get_json(keys.evidence_bundle_key(job_id)),
+        store.get_json(keys.metrics_key(job_id)),
+        dict(models or {}),
+    )
 
 
 class CachedRunner:
     """Recorded results only. A missing recording is an error, never a live call."""
 
-    def __init__(self, root: Path = CACHE) -> None:
+    def __init__(self, root: Path) -> None:
         self.root = root
 
     def path(self, video: str, config: Config) -> Path:
-        return self.root / config.digest / f"{video}.json"
+        return self.root / video / f"{config.digest}.json"
 
     def run(self, video: str, config: Config) -> Results:
         path = self.path(video, config)
         if not path.is_file():
-            raise EvalError(
+            raise NotRecorded(
                 f"No recorded results for {video} with config {config.name}. Run it live once."
             )
         return Results(**json.loads(path.read_text(encoding="utf-8")))
@@ -130,48 +150,3 @@ class CachedRunner:
         path = self.path(video, config)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(asdict(results), ensure_ascii=False), encoding="utf-8")
-
-
-class LiveRunner:
-    """Wraps a real run with the cache and the spending cap. Stops before the next video once the
-    cap is reached."""
-
-    def __init__(self, inner: Runner, cache: CachedRunner, cap_usd: float) -> None:
-        self.inner, self.cache, self.cap_usd, self.spent = inner, cache, cap_usd, 0.0
-
-    def run(self, video: str, config: Config) -> Results:
-        if self.cache.path(video, config).is_file():
-            return self.cache.run(video, config)
-        if self.spent >= self.cap_usd:
-            raise BudgetReached(
-                f"Spent ${self.spent:.2f} of ${self.cap_usd:.2f}. Stopped before {video}."
-            )
-        results = self.inner.run(video, config)
-        self.cache.save(video, config, results)
-        from backend.eval.metrics.ops import ops_metrics
-
-        cost = ops_metrics(results.metrics)["cost_usd"]
-        self.spent += USD_PER_VIDEO if cost is None else cost
-        return results
-
-
-class BudgetReached(EvalError):
-    pass
-
-
-def check_live(videos: int, env: Mapping[str, str] = os.environ) -> float:
-    """The spending cap, after refusing a live run that would break a rule of EVALUATION.md
-    §5-§7."""
-    runtime, judge = (
-        env.get("EMBEDDING_MODEL_ID"),
-        env.get("EVAL_EMBEDDING_MODEL_ID", "cohere.embed-v4:0"),
-    )
-    if runtime == judge:
-        raise EvalError("EVAL_EMBEDDING_MODEL_ID must differ from EMBEDDING_MODEL_ID.")
-    cap = float(env.get("EVAL_BUDGET_USD", "25"))
-    estimate = videos * (USD_PER_VIDEO + USD_JUDGES_PER_VIDEO)
-    if estimate > cap:
-        raise EvalError(
-            f"Estimated ${estimate:.2f} for {videos} videos, above EVAL_BUDGET_USD={cap:g}."
-        )
-    return cap

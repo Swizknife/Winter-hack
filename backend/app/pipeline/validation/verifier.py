@@ -11,11 +11,14 @@ recipe more careful: nothing is added or made exact because the verifier agreed.
   (blocking).
 - No verdict (the call limit, a refusal, a missing answer): the claim is ``unverified`` and the cook
   is asked to check.
+
+With ESCALATION_ENABLED, the claims that failed are judged once more by the stronger model, just as
+blindly, and its verdict replaces the first one. If it gives none, the first one stands.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,16 +26,20 @@ from backend.app.contracts.enums import QtyStatus
 from backend.app.contracts.models import Quantity
 from backend.app.pipeline.agents.calls import ask
 from backend.app.pipeline.agents.ports import ModelRefused, TextModel
-from backend.app.pipeline.context import CallBudget
+from backend.app.pipeline.answers import SavedAnswers
+from backend.app.pipeline.context import CallBudget, StageCancelled, StageError
 from backend.app.pipeline.prompts import evidence_json, load_prompt
 from backend.app.pipeline.schemas.recipe import IssueCode
 from backend.app.pipeline.schemas.verdicts import ClaimVerdict, ClaimVerdicts, VerdictKind
+from backend.app.pipeline.usage import ESCALATION
 from backend.app.pipeline.validation.evidence import EvidenceIndex
 from backend.app.pipeline.validation.quantity import ASK_SIZE, estimate
 from backend.app.pipeline.validation.rules import rewrite
 from backend.app.pipeline.validation.work import Contradiction, Issue, Work
 
 ROLE = "verifier"  # TextModel role → VERIFIER_MODEL_ID
+ESCALATION_ROLE = ROLE + ESCALATION  # ESCALATION_MODEL_ID
+ESCALATION_EFFORT = "high"
 DEFAULT_EFFORT = "high"  # MODEL_EFFORT_VERIFIER
 MAX_CLAIMS_PER_CALL = 60
 _WORST: dict[VerdictKind, int] = {"supported": 0, "insufficient": 1, "contradicted": 2}
@@ -98,10 +105,54 @@ def verify(
     effort: str,
     failed: str,
     per_call: int = MAX_CLAIMS_PER_CALL,
+    escalate: bool = False,
+    answers: SavedAnswers | None = None,
+    cancelled: Callable[[], bool] = lambda: False,
 ) -> dict[str, ClaimVerdict]:
     """One verdict per claim that got one. The worst wins when the model answers a claim twice."""
+
+    def judged(some: Sequence[Claim], role: str, effort: str) -> dict[str, ClaimVerdict]:
+        return _judge(
+            some,
+            index,
+            text_model,
+            budget,
+            role=role,
+            effort=effort,
+            failed=failed,
+            per_call=per_call,
+            answers=answers,
+            cancelled=cancelled,
+        )
+
+    found = judged(claims, ROLE, effort)
+    if escalate:
+        failed_claims = [c for c in claims if c.ref in found and not _passed(found[c.ref])]
+        found |= judged(failed_claims, ESCALATION_ROLE, ESCALATION_EFFORT)
+    return found
+
+
+def _passed(verdict: ClaimVerdict) -> bool:
+    return verdict.verdict == "supported"
+
+
+def _judge(
+    claims: Sequence[Claim],
+    index: EvidenceIndex,
+    text_model: TextModel,
+    budget: CallBudget,
+    *,
+    role: str,
+    effort: str,
+    failed: str,
+    per_call: int,
+    answers: SavedAnswers | None,
+    cancelled: Callable[[], bool],
+) -> dict[str, ClaimVerdict]:
     found: dict[str, ClaimVerdict] = {}
     for start in range(0, len(claims), per_call):
+        if cancelled():
+            raise StageCancelled()
         chunk = claims[start : start + per_call]
         payload: dict[str, Any] = {
             "claims": [
@@ -118,15 +169,20 @@ def verify(
             answer = ask(
                 text_model,
                 budget,
-                role=ROLE,
+                role=role,
                 system=system,
                 user=user,
                 schema=ClaimVerdicts,
                 effort=effort,
                 failed=failed,
+                answers=answers,
             )
         except ModelRefused:
             continue
+        except StageError:
+            if role != ROLE:
+                continue  # the first verdicts are there, so the extra look may fail
+            raise
         if answer is None:
             break
         given = {c.ref: set(c.evidence_ids) for c in chunk}

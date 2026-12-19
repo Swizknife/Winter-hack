@@ -30,14 +30,7 @@ from backend.eval.metrics.quantities import quantity_metrics, unsupported_exact
 from backend.eval.metrics.steps import match_steps, step_metrics
 from backend.eval.metrics.translation import chrf_pp
 from backend.eval.run_eval import main
-from backend.eval.runners import (
-    BudgetReached,
-    CachedRunner,
-    FixtureRunner,
-    LiveRunner,
-    Results,
-    check_live,
-)
+from backend.eval.runners import FixtureRunner, Results
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -236,12 +229,12 @@ def test_clarifications_match_by_target_and_kind() -> None:
 
 def test_cost_is_unknown_until_tokens_are_reported() -> None:
     stages = {
-        "vision": {"latency_s": 2.0, "calls_describe": 3.0},
+        "vision": {"latency_s": 2.0, "calls_describe": 3.0, "calls_schema_retry": 1.0},
         "validate": {"latency_s": 1.0, "calls": 2.0},
     }
     assert ops_metrics({"stages": stages}) == {
         "latency_s": 3.0,
-        "model_calls": 5.0,
+        "model_calls": 6.0,
         "cost_usd": None,
     }
     stages["validate"] |= {"tokens_in": 1e6, "tokens_out": 1e5}
@@ -292,7 +285,7 @@ def judge(name: str, score: int = 5, **verdicts: str) -> tuple[Judge, FakeTextMo
             fields = ("faithfulness", "completeness", "beginnerClarity", "voicePreservation")
             return {
                 **dict.fromkeys(fields, score),
-                "justifications": {"x": "secret words"},
+                "justifications": dict.fromkeys(fields, "secret words"),
                 "citedEvidenceIds": [],
             }
         if schema.__name__ == "SameIngredient":
@@ -415,32 +408,6 @@ def test_regressions_use_the_tolerance_and_notice_a_metric_that_vanished() -> No
     ]
 
 
-def test_results_are_cached_by_what_the_pipeline_did_and_spending_stops_at_the_cap(
-    tmp_path: Path,
-) -> None:
-    cache = CachedRunner(tmp_path)
-    live = LiveRunner(FixtureRunner(), cache, cap_usd=2.0)
-    video = LABEL["videoId"]
-    with pytest.raises(EvalError, match="No recorded results"):
-        cache.run(video, BASE)
-    first = live.run(video, BASE)
-    assert live.spent == pytest.approx(2.45) and cache.run(video, BASE) == first
-    assert live.run(video, BASE) == first and live.spent == pytest.approx(2.45)  # cached: free
-    with pytest.raises(BudgetReached):
-        evaluate(
-            [LABEL], SPLIT, live, EMBED
-        )  # a spending stop ends the run, it is not a failed video
-    assert BASE.digest != SPLIT.digest
-
-
-def test_live_runs_refuse_to_break_the_rules() -> None:
-    with pytest.raises(EvalError, match="must differ"):
-        check_live(1, {"EMBEDDING_MODEL_ID": "m", "EVAL_EMBEDDING_MODEL_ID": "m"})
-    with pytest.raises(EvalError, match="above EVAL_BUDGET_USD"):
-        check_live(10, {})
-    assert check_live(5, {}) == 25.0 and check_live(10, {"EVAL_BUDGET_USD": "40"}) == 40.0
-
-
 # --- labels, configs and the command ----------------------------------------------------------
 
 
@@ -473,7 +440,12 @@ def test_a_video_needs_a_label_a_consent_record_and_a_second_reviewer(tmp_path: 
     (tmp_path / "labels/v001_x.yaml").write_text("{videoId: v001_x, labeler: M1, reviewer: M1}")
     with pytest.raises(EvalError, match="no consent"):
         load_labels("dev", tmp_path)
-    (tmp_path / "consent/v001_x.yaml").write_text("{}")
+    (tmp_path / "consent/v001_x.yaml").write_text("{videoId: v001_x}")
+    with pytest.raises(EvalError, match="incomplete"):
+        load_labels("dev", tmp_path)
+    (tmp_path / "consent/v001_x.yaml").write_text(
+        "{videoId: v001_x, consentVersion: eval-2026-12-v1, date: 2026-12-20}"
+    )
     with pytest.raises(EvalError, match="second member"):
         load_labels("dev", tmp_path)
     (tmp_path / "labels/v001_x.yaml").write_text("{videoId: v001_x, labeler: M1, reviewer: M2}")
@@ -500,7 +472,8 @@ def test_the_command_writes_a_report_marked_synthetic_without_any_words_from_the
     capsys.readouterr()
     for args, reason in (
         (["--split", "dev"], "no videos yet"),
-        (["--split", "fixture", "--mode", "live"], "G1"),
+        (["--split", "fixture", "--mode", "live"], "no video"),
+        (["--split", "fixture", "--config", "sampling_coarse"], "only a live run can"),
         (["--config", "nope"], "No config"),
     ):
         assert main(args, out=tmp_path) == 2 and reason in capsys.readouterr().err

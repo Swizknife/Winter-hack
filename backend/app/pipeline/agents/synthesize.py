@@ -20,6 +20,7 @@ from typing import Any, Protocol
 from backend.app.contracts.models import ValidationIssue
 from backend.app.pipeline.agents.calls import ask
 from backend.app.pipeline.agents.ports import ModelRefused, TextModel
+from backend.app.pipeline.answers import SavedAnswers
 from backend.app.pipeline.config import PROMPT_VERSION
 from backend.app.pipeline.context import CallBudget, StageCancelled, StageError, StageOutcome
 from backend.app.pipeline.keys import evidence_bundle_key, recipe_draft_key
@@ -184,6 +185,7 @@ def write_draft(
     *,
     previous: Mapping[str, Any] | None = None,
     problems: Sequence[Mapping[str, Any]] = (),
+    answers: SavedAnswers | None = None,
 ) -> NumberedDraft | None:
     """One synthesis call, or the one repair call when ``previous`` is given. None when the budget
     allows no call."""
@@ -202,6 +204,7 @@ def write_draft(
         schema=RecipeDraft,
         effort=effort,
         failed=FAILED,
+        answers=answers,
     )
     return None if draft is None else number_draft(job_id, draft, index)
 
@@ -214,6 +217,7 @@ def synthesize_job_recipe(
     budget: CallBudget,
     lexicon: Lexicon | None = None,
     effort: str = DEFAULT_EFFORT,
+    answers: SavedAnswers | None = None,
     cancelled: Callable[[], bool] = lambda: False,
     clock: Callable[[], float] = time.monotonic,
 ) -> StageOutcome:
@@ -236,9 +240,10 @@ def synthesize_job_recipe(
     if cancelled():
         raise StageCancelled()
     used = budget.used("llm")
+    answers = answers or SavedAnswers(store, job_id)
     if index.items:
         try:
-            draft = write_draft(job_id, index, text_model, budget, effort)
+            draft = write_draft(job_id, index, text_model, budget, effort, answers=answers)
         except ModelRefused as exc:
             raise StageError(
                 "processing_failed",
@@ -276,6 +281,7 @@ def synthesize_job_recipe(
             "calls": float(budget.used("llm") - used),
             "unknown_citations": float(len(draft.issues)),
             "evidence_items": float(len(index.items)),
+            **answers.metrics(),
             "latency_s": round(clock() - started, 3),
         },
     )

@@ -452,6 +452,30 @@ def test_scene_cuts_are_candidates_and_collide_with_coarse_frames(tmp_path: Path
     assert outcome.metrics["dropped_collision"] >= 3  # 10, 20, 30 s are coarse frames too
 
 
+def test_coarse_sampling_takes_one_frame_every_two_seconds_and_nothing_else(
+    tmp_path: Path,
+) -> None:
+    """SAMPLING=coarse, the baseline that event sampling is compared with."""
+    s, runner = normalized_store(cooking_video(), tmp_path)
+
+    def sampler(path: Path) -> list[tuple[float, float]]:
+        raise AssertionError("motion is not measured")
+
+    done = extract_coarse_frames(
+        JOB, store=s, workdir=tmp_path, runner=runner, motion_sampler=sampler, events=False
+    )
+    record = CoarseFrames.model_validate(s.get_json(frames_coarse_key(JOB)))
+    assert record.frames and {f.sampling for f in record.frames} == {"coarse"}
+    assert done.metrics["candidates_scene"] == done.metrics["candidates_motion"] == 0.0
+    s.put_json(
+        transcript_key(JOB), {"utterances": [utterance("u-0001", 11.0, 13.0, "थोड़ा सा घी डाल दो")]}
+    )
+    before = len(runner.calls)
+    extract_dense_frames(JOB, store=s, workdir=tmp_path, runner=runner, events=False)
+    assert {f["sampling"] for f in s.get_json(frames_key(JOB))} == {"coarse"}
+    assert len(runner.calls) == before
+
+
 def test_coarse_uploads_jpegs_then_writes_the_json_last(tmp_path: Path) -> None:
     store, _, outcome = coarse_run(tmp_path)
     data = store.get_json(frames_coarse_key(JOB))

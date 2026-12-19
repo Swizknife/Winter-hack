@@ -1,19 +1,22 @@
 """One judge: a text model plus a rubric. The judge never learns which config produced what it is
 reading.
 
-Its rationales stay in memory for the human-review file and are never written to a report.
+Its rationales are kept only with the recordings of the video (backend/eval/recordings.py), which
+git ignores, and are never written to a report.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TypeVar
 
 from pydantic import BaseModel, Field
 
 from backend.app.pipeline.agents.calls import ask
-from backend.app.pipeline.agents.ports import TextModel
-from backend.app.pipeline.context import CallBudget
+from backend.app.pipeline.agents.ports import ModelRefused, TextModel
+from backend.app.pipeline.answers import SavedAnswers
+from backend.app.pipeline.context import CallBudget, StageError
 from backend.app.pipeline.prompts import EVIDENCE_PREAMBLE, evidence_json
 from backend.app.pipeline.schemas.base import SchemaModel
 from backend.app.pipeline.schemas.verdicts import ClaimVerdicts
@@ -22,7 +25,17 @@ from backend.eval.metrics.common import Json, ratio
 RUBRICS = Path(__file__).with_name("rubrics")
 HOLISTIC = ("faithfulness", "completeness", "beginner_clarity", "voice_preservation")
 DISAGREE_BY = 2
+ROLE = "judge"
 M = TypeVar("M", bound=BaseModel)
+
+
+class Reasons(SchemaModel):
+    """One short reason per score."""
+
+    faithfulness: str
+    completeness: str
+    beginner_clarity: str
+    voice_preservation: str
 
 
 class JudgeScores(SchemaModel):
@@ -32,7 +45,7 @@ class JudgeScores(SchemaModel):
     completeness: int = Field(ge=1, le=5)
     beginner_clarity: int = Field(ge=1, le=5)
     voice_preservation: int = Field(ge=1, le=5)
-    justifications: dict[str, str]
+    justifications: Reasons
     cited_evidence_ids: list[str]
 
 
@@ -75,24 +88,49 @@ def claims_of(recipe: Json) -> list[tuple[str, str, list[str]]]:
 
 
 class Judge:
+    """``budget`` is for one video. ``saved`` gives the place of a video's recorded answers.
+    ``unanswered`` counts the questions that got no usable answer: what they were to measure is then
+    missing from the report instead of failing the video."""
+
     def __init__(
-        self, name: str, model: TextModel, budget: CallBudget, effort: str = "high"
+        self,
+        name: str,
+        model: TextModel,
+        budget: CallBudget,
+        effort: str = "high",
+        *,
+        saved: Callable[[str], SavedAnswers] | None = None,
     ) -> None:
         self.name, self._model, self._budget, self._effort = name, model, budget, effort
+        self._saved, self.unanswered = saved, 0
+        self._answers: SavedAnswers | None = None
+
+    def for_video(self, video: str) -> Judge:
+        """The same judge with a fresh budget, reading and writing this video's answers."""
+        budget = CallBudget(max_llm_calls=self._budget.limits["llm"])
+        judge = Judge(self.name, self._model, budget, self._effort, saved=self._saved)
+        judge._answers = self._saved(video) if self._saved else None
+        return judge
 
     def _ask(self, rubric: str, data: Any, schema: type[M]) -> M | None:
         system = (RUBRICS / f"{rubric}.md").read_text(encoding="utf-8").strip()
         user = f"{EVIDENCE_PREAMBLE}\n\n<evidence>\n{evidence_json(data)}\n</evidence>"
-        return ask(
-            self._model,
-            self._budget,
-            role="judge",
-            system=system,
-            user=user,
-            schema=schema,
-            effort=self._effort,
-            failed="The judge gave no usable answer.",
-        )
+        try:
+            answer = ask(
+                self._model,
+                self._budget,
+                role=ROLE,
+                system=system,
+                user=user,
+                schema=schema,
+                effort=self._effort,
+                failed="The judge gave no usable answer.",
+                answers=self._answers,
+            )
+        except (ModelRefused, StageError):
+            answer = None
+        self.unanswered += answer is None
+        return answer
 
     def holistic(self, label: Json, recipe: Json, bundle: Json) -> JudgeScores | None:
         reference = {
