@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from backend.app.core.settings import PipelineMode, QueueMode, Settings
+from backend.app.core.settings import ModelClient, PipelineMode, QueueMode, Settings
 
 MODELS = {
     "speech_model_id": "m",
@@ -53,3 +53,23 @@ def test_bad_bounds_fail() -> None:
         local(min_duration_s=300, max_duration_s=30)
     with pytest.raises(ValidationError):
         local(heartbeat_s=400, lease_s=300)
+
+
+def test_local_ai_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    for k, v in {
+        "PIPELINE_MODE": "aws",
+        "MODEL_CLIENT": "ollama",
+        "OLLAMA_HOST": "http://host.docker.internal:11434",
+        "WHISPER_MODEL": "small",
+        "SPEECH_MODEL_ID": "qwen2.5vl:3b",
+        "VISION_MODEL_ID": "qwen2.5vl:3b",
+        "AGENT_MODEL_ID": "qwen2.5vl:3b",
+        "VERIFIER_MODEL_ID": "qwen2.5vl:3b",
+        "EMBEDDING_MODEL_ID": "nomic-embed-text",
+        "QUEUE_MODE": "local",
+    }.items():
+        monkeypatch.setenv(k, v)
+    s = Settings(_env_file=None)  # type: ignore[call-arg]
+    assert s.model_client is ModelClient.OLLAMA
+    assert s.ollama_host == "http://host.docker.internal:11434"
+    assert s.whisper_model == "small"

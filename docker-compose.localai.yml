@@ -1,0 +1,43 @@
+# Option B: real local AI (Strands + Ollama, Whisper) on top of LocalStack. $0, no AWS account.
+#   ollama pull qwen2.5vl:3b && ollama pull nomic-embed-text      # once, on the demo laptop
+#   docker compose -f docker-compose.yml -f docker-compose.localstack.yml \
+#                  -f docker-compose.localai.yml up -d --build
+# Ollama runs on the laptop (not in Docker) so it can use all of its memory; containers reach it
+# at host.docker.internal. One model for all four roles on purpose: two big models do not fit
+# in 16 GB together (M3). Remove this file from the command to fall back to fixture answers.
+x-local-ai-env: &local-ai-env
+  PIPELINE_MODE: aws                  # "not the recorded answers"; MODEL_CLIENT=ollama makes no AWS calls
+  MODEL_CLIENT: ollama
+  OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+  WHISPER_MODEL: ${WHISPER_MODEL:-small}
+  SPEECH_MODEL_ID: ${LOCAL_MODEL:-qwen2.5vl:3b}
+  VISION_MODEL_ID: ${LOCAL_MODEL:-qwen2.5vl:3b}
+  AGENT_MODEL_ID: ${LOCAL_MODEL:-qwen2.5vl:3b}
+  VERIFIER_MODEL_ID: ${LOCAL_MODEL:-qwen2.5vl:3b}
+  EMBEDDING_MODEL_ID: ${LOCAL_EMBEDDING_MODEL:-nomic-embed-text}
+  MODEL_TIMEOUT_S: "900"
+  TRANSCRIBE_TIMEOUT_S: "1800"
+  VISION_CONCURRENCY: "1"
+  SELF_CONSISTENCY_K: "1"
+  MAX_FRAMES_PER_CALL: "2"
+  MAX_VISION_CALLS_PER_JOB: "12"
+  MAX_OUTPUT_TOKENS: "4000"
+  HF_HOME: /cache/hf                  # Whisper model (~0.5 GB), downloaded on first use, kept
+
+services:
+  api:
+    environment:
+      <<: *local-ai-env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  worker:
+    environment:
+      <<: *local-ai-env
+    volumes:
+      - whisper-cache:/cache
+    # the slow local model needs longer per job than the default lease/visibility assume
+    stop_grace_period: 120s
+
+volumes:
+  whisper-cache:
