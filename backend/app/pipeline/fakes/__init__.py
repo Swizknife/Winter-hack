@@ -2,6 +2,7 @@
 
 from backend.app.pipeline.fakes.embedder import FakeEmbedder
 from backend.app.pipeline.fakes.ffmpeg import FakeFFmpeg, FakeFrame, FakeVideo
+from backend.app.pipeline.fakes.media import FixtureFrames
 from backend.app.pipeline.fakes.repository import MemoryRecipes
 from backend.app.pipeline.fakes.store import MemoryStore
 from backend.app.pipeline.fakes.text_model import FakeTextModel
@@ -16,6 +17,7 @@ __all__ = [
     "FakeTranscriber",
     "FakeVideo",
     "FakeVision",
+    "FixtureFrames",
     "MemoryRecipes",
     "MemoryStore",
 ]
