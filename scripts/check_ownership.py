@@ -33,6 +33,7 @@ OWNERS: dict[str, list[str]] = {
     ],
     "backend": [
         "backend/app/main.py",
+        "backend/m2-work.md",
         "backend/app/api/**",
         "backend/app/services/**",
         "backend/app/repositories/**",
@@ -78,6 +79,8 @@ OWNERS: dict[str, list[str]] = {
         ".env.example",
         ".gitignore",
         "CODEOWNERS",
+        ".gitleaksignore",
+        ".dockerignore",
         "pyproject.toml",
         "uv.lock",
         "AGENTS.md",
@@ -122,7 +125,7 @@ def owner_for_branch(branch: str) -> str | None:
         return "contract"
     for prefix in ("feature/", "fix/"):
         if name.startswith(prefix):
-            rest = name[len(prefix):]
+            rest = name[len(prefix) :]
             for owner in OWNERS:
                 if rest == owner or rest.startswith(owner + "-"):
                     return owner
