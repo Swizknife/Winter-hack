@@ -1,4 +1,4 @@
-"""Jobs routes: create, start, list, get (API.md §2.2-§2.5). Owner: M2."""
+"""Jobs routes: create, start, list, get, media, retry, cancel (API.md §2.2-§2.8). Owner: M2."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from backend.app.contracts.models import (
     ErrorResponse,
     Job,
     JobList,
+    MediaUrls,
 )
 from backend.app.services.jobs import JobService
 
@@ -80,3 +81,35 @@ def list_jobs(
 def get_job(job: OwnedJob, response: Response) -> Job:
     response.headers["Cache-Control"] = "no-store"
     return job
+
+
+@router.get(
+    "/{job_id}/media",
+    response_model=MediaUrls,
+    summary="Short-lived playback URLs for the video and the frames the recipe shows",
+    responses=_errors(401, 404),
+)
+def get_media(job: OwnedJob, svc: Service, response: Response) -> MediaUrls:
+    response.headers["Cache-Control"] = "no-store"
+    return svc.media(job)
+
+
+@router.post(
+    "/{job_id}/retry",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=Job,
+    summary="Retry a failed job (when its error is retryable and attempts remain)",
+    responses=_errors(401, 403, 404, 409, 503),
+)
+def retry_job(job: OwnedJob, svc: Service) -> Job:
+    return svc.retry(job)
+
+
+@router.post(
+    "/{job_id}/cancel",
+    response_model=Job,
+    summary="Cancel a job that is not finished",
+    responses=_errors(401, 403, 404, 409),
+)
+def cancel_job(job: OwnedJob, svc: Service) -> Job:
+    return svc.cancel(job)
