@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { ArrowRight, ChevronDown, Upload, ScanSearch, FileCheck2, BadgeCheck, Play, Eye, Quote, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Upload, ScanSearch, FileCheck2, BadgeCheck, Play, Eye, Quote, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
 import { IngredientExplodedView } from "../components/ingredients/IngredientExplodedView";
 import { GAJAR_HALWA_HERO, resolveIngredientImage } from "../services/ingredientImages";
 
@@ -44,43 +44,65 @@ const stackCards: StackCard[] = [
 ];
 
 function StackCardItem({ card, index, total, progress, reduce }: { card: StackCard; index: number; total: number; progress: MotionValue<number>; reduce: boolean }) {
-  // Scroll is divided into equal segments. Each card uses most of its segment to enter,
-  // then remains while the next card covers it. All values are scrubbed to scroll progress.
-  const segment = 1 / total;
-  const enterStart = clamp01(index * segment);
-  const enterEnd = clamp01(index * segment + segment * 0.82);
-  const coverStart = clamp01((index + 1) * segment);
-  const coverEnd = clamp01((index + 1) * segment + segment * 0.82);
-  const enterMid = clamp01(enterStart + segment * 0.12);
-  const safeEnterEnd = Math.min(1, Math.max(enterStart + 0.001, enterEnd));
-  const safeEnterMid = Math.min(safeEnterEnd, Math.max(enterStart + 0.001, enterMid));
-  const safeCoverStart = Math.min(0.999, coverStart);
-  const safeCoverEnd = Math.min(1, Math.max(safeCoverStart + 0.001, coverEnd));
+  // N cards => N-1 transitions. Each transition gets an equal slice of scroll progress.
+  // Transition i (bringing card i+1 over card i) runs from tStart(i) to tEnd(i).
+  // No dead zone at start: first transition begins at progress 0.
+  const steps = Math.max(1, total - 1);
+  const tStart = (i: number) => i / steps;       // when card i+1 starts entering
+  const tEnd = (i: number) => (i + 1) / steps;   // when card i+1 is fully settled
 
-  // Incoming card: waits below, rises gradually, scales 0.78 -> 1 over the full entrance.
+  const enterStart = index === 0 ? 0 : tStart(index - 1);
+  const enterEnd = index === 0 ? 0 : tEnd(index - 1);
+  const coverStart = index < total - 1 ? tStart(index) : 1;
+  const coverEnd = index < total - 1 ? tEnd(index) : 1;
+
+  const enterP = (v: number) => clamp01((v - enterStart) / Math.max(0.0001, enterEnd - enterStart));
+  const coverP = (v: number) => clamp01((v - coverStart) / Math.max(0.0001, coverEnd - coverStart));
+
+  // Card 1 peeks in from below at progress 0 so motion starts immediately (no dead scroll).
+  const initialY = index === 0 ? 0 : index === 1 ? 380 : 520;
+  const initialScale = index === 0 ? 1 : index === 1 ? 0.84 : 0.78;
+  const initialOpacity = index === 0 ? 1 : index === 1 ? 0.72 : 0.2;
+
   const y = useTransform(progress, (v) => {
     if (index === 0) {
-      // first card settles back slightly when second covers it
-      const cover = clamp01((v - safeCoverStart) / Math.max(0.0001, safeCoverEnd - safeCoverStart));
-      return index === total - 1 ? 0 : -18 * cover;
+      return index === total - 1 ? 0 : -22 * coverP(v);
     }
-    const enter = clamp01((v - enterStart) / Math.max(0.0001, safeEnterEnd - enterStart));
-    const enterY = 520 * (1 - enter);
-    if (v <= safeEnterEnd) return enterY;
-    const cover = clamp01((v - safeCoverStart) / Math.max(0.0001, safeCoverEnd - safeCoverStart));
-    return -18 * cover;
+    const ep = enterP(v);
+    const enterY = initialY * (1 - ep);
+    if (v <= enterEnd) return enterY;
+    if (index === total - 1) return 0;
+    return -22 * coverP(v);
   });
-  // Scale: enter 0.78 -> 1, then settle 1 -> 0.90 when covered by next card.
+
   const scale = useTransform(progress, (v) => {
-    const a = index === 0 ? 1 : 0.78 + (1 - 0.78) * clamp01((v - enterStart) / Math.max(0.0001, safeEnterEnd - enterStart));
-    const b = index === total - 1 ? 1 : 1 - (1 - 0.90) * clamp01((v - safeCoverStart) / Math.max(0.0001, safeCoverEnd - safeCoverStart));
-    if (v <= safeEnterEnd) return a;
-    return b;
+    const a = index === 0 ? 1 : initialScale + (1 - initialScale) * enterP(v);
+    if (v <= enterEnd || index === total - 1) return a;
+    return 1 - (1 - 0.9) * coverP(v);
   });
-  const opacity = useTransform(progress, [enterStart, safeEnterMid], [index === 0 ? 1 : 0.25, 1]);
-  const overlay = useTransform(progress, [safeCoverStart, safeCoverEnd], [0, index === total - 1 ? 0 : 0.42]);
-  const imageScale = useTransform(progress, [enterStart, safeEnterEnd], [index === 0 ? 1 : 1.06, 1]);
-  const contentY = useTransform(progress, [enterStart, safeEnterEnd], [index === 0 ? 0 : 40, 0]);
+
+  // Opacity ramps in during the first 35% of entrance.
+  const opacity = useTransform(progress, (v) => {
+    if (index === 0) return 1;
+    const ep = enterP(v);
+    if (ep <= 0) return initialOpacity;
+    if (ep >= 0.35) return 1;
+    return initialOpacity + (1 - initialOpacity) * (ep / 0.35);
+  });
+
+  const overlay = useTransform(progress, (v) => {
+    if (index === total - 1) return 0;
+    return 0.42 * coverP(v);
+  });
+
+  const imageScale = useTransform(progress, (v) => {
+    if (index === 0) return 1;
+    return 1.06 - 0.06 * enterP(v);
+  });
+  const contentY = useTransform(progress, (v) => {
+    if (index === 0) return 0;
+    return 36 * (1 - enterP(v));
+  });
 
   if (reduce) {
     return (
@@ -132,7 +154,7 @@ function StickyStackSection() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const pin = !reduce && isDesktop;
   return (
-    <section ref={ref} className="relative bg-[#f4efe5]" style={pin ? { height: `${stackCards.length * 120 + 40}vh` } : undefined} aria-label="Story cards">
+    <section ref={ref} className="relative bg-[#f4efe5]" style={pin ? { height: `${(stackCards.length - 1) * 100 + 100}vh` } : undefined} aria-label="Story cards">
       {!pin ? (
         <div className="mx-auto max-w-[1400px] px-5 py-20 sm:px-8 lg:px-10">
           <div className="mb-10"><SectionLabel>The story</SectionLabel><h2 className="mt-6 font-display text-[clamp(2.2rem,5vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-forest">A recipe is more <span className="text-terracotta">than numbers.</span></h2></div>
@@ -348,14 +370,14 @@ export function LandingPage() {
             </div>
           </motion.div>
         </motion.div>
-        <a href="#story" className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-parchment/60 transition-colors hover:text-parchment/90 sm:flex" aria-label="Scroll to content">
-          <span>Scroll</span>
-          <motion.span animate={reduce ? undefined : { y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}><ChevronDown className="h-4 w-4" /></motion.span>
-        </a>
+
       </section>
 
       {/* Sticky stacking cinematic sequence */}
-      <div id="story"><StickyStackSection /></div>
+      <div id="story" className="relative">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-[#141f19]/18 to-transparent" aria-hidden="true" />
+        <StickyStackSection />
+      </div>
 
       {/* How it works */}
       <section id="how-it-works" className="bg-[#1a2a22] px-5 py-20 sm:px-8 sm:py-28 lg:px-10">
