@@ -4,9 +4,19 @@ import { MemoryRouter } from "react-router-dom";
 import { App } from "../app/App";
 
 describe("App shell", () => {
-  it("renders the cookbook home route", () => {
+  it("renders the landing page route", () => {
     render(
       <MemoryRouter initialEntries={["/"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("heading", { name: /turn a cooking video/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /try andaaz se/i }).length).toBeGreaterThan(0);
+  });
+
+  it("renders the cookbook app route", () => {
+    render(
+      <MemoryRouter initialEntries={["/app"]}>
         <App />
       </MemoryRouter>,
     );

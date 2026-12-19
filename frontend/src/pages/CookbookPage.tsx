@@ -63,7 +63,7 @@ export function CookbookPage() {
           <motion.section initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.15 }} className="overflow-hidden rounded-[24px] border border-forest/10 bg-forest p-6 text-parchment shadow-card">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sage/80">The ANDAAZ promise</p>
             <h2 className="mt-3 font-display text-3xl font-semibold leading-tight text-balance">Preserve the voice. <span className="text-[#d8c9a7]">Prove the recipe.</span></h2>
-            <p className="mt-4 text-sm leading-7 text-sage/85">When a cook says <span lang="hi" className="font-devanagari text-parchment">?????? ?? ???</span>, we don't guess grams. We keep the moment, show the evidence, and ask you to confirm.</p>
+            <p className="mt-4 text-sm leading-7 text-sage/85">When a cook says <span lang="hi" className="font-devanagari text-parchment">"thoda sa ghee"</span>, we don't guess grams. We keep the moment, show the evidence, and ask you to confirm.</p>
             <div className="mt-6 flex items-center gap-3 rounded-2xl bg-white/10 p-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-parchment/15"><Play className="h-4 w-4 fill-current" aria-hidden="true" /></div>
               <div><p className="text-sm font-medium">Evidence, not guesswork</p><p className="text-xs text-sage/75">Every claim links back to the video.</p></div>
