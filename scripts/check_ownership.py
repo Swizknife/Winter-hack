@@ -33,6 +33,7 @@ OWNERS: dict[str, list[str]] = {
     ],
     "backend": [
         "backend/app/main.py",
+        "backend/m2-work.md",
         "backend/app/api/**",
         "backend/app/services/**",
         "backend/app/repositories/**",
@@ -78,6 +79,7 @@ OWNERS: dict[str, list[str]] = {
         ".env.example",
         ".gitignore",
         "CODEOWNERS",
+        ".gitleaksignore",
         "pyproject.toml",
         "uv.lock",
         "AGENTS.md",
