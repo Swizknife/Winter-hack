@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowRight, ChevronDown, Upload, ScanSearch, FileCheck2, BadgeCheck, Play, Eye, Quote, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
 import { IngredientExplodedView } from "../components/ingredients/IngredientExplodedView";
 import { GAJAR_HALWA_HERO, resolveIngredientImage } from "../services/ingredientImages";
@@ -44,15 +44,43 @@ const stackCards: StackCard[] = [
 ];
 
 function StackCardItem({ card, index, total, progress, reduce }: { card: StackCard; index: number; total: number; progress: MotionValue<number>; reduce: boolean }) {
-  const start = index / total;
-  const enterStart = Math.max(0, start - 0.06);
-  const enterEnd = start + 0.04;
-  const coverStart = (index + 0.7) / total;
-  const coverEnd = Math.min(1, (index + 1.15) / total);
-  const y = useTransform(progress, [enterStart, enterEnd], [index === 0 ? 0 : 140, 0]);
-  const scale = useTransform(progress, [coverStart, coverEnd], [1, index === total - 1 ? 1 : 0.94]);
-  const opacity = useTransform(progress, [enterStart, enterEnd], [index === 0 ? 1 : 0, 1]);
-  const overlay = useTransform(progress, [coverStart, coverEnd], [0, index === total - 1 ? 0 : 0.32]);
+  // Scroll is divided into equal segments. Each card uses most of its segment to enter,
+  // then remains while the next card covers it. All values are scrubbed to scroll progress.
+  const segment = 1 / total;
+  const enterStart = clamp01(index * segment);
+  const enterEnd = clamp01(index * segment + segment * 0.82);
+  const coverStart = clamp01((index + 1) * segment);
+  const coverEnd = clamp01((index + 1) * segment + segment * 0.82);
+  const enterMid = clamp01(enterStart + segment * 0.12);
+  const safeEnterEnd = Math.min(1, Math.max(enterStart + 0.001, enterEnd));
+  const safeEnterMid = Math.min(safeEnterEnd, Math.max(enterStart + 0.001, enterMid));
+  const safeCoverStart = Math.min(0.999, coverStart);
+  const safeCoverEnd = Math.min(1, Math.max(safeCoverStart + 0.001, coverEnd));
+
+  // Incoming card: waits below, rises gradually, scales 0.78 -> 1 over the full entrance.
+  const y = useTransform(progress, (v) => {
+    if (index === 0) {
+      // first card settles back slightly when second covers it
+      const cover = clamp01((v - safeCoverStart) / Math.max(0.0001, safeCoverEnd - safeCoverStart));
+      return index === total - 1 ? 0 : -18 * cover;
+    }
+    const enter = clamp01((v - enterStart) / Math.max(0.0001, safeEnterEnd - enterStart));
+    const enterY = 520 * (1 - enter);
+    if (v <= safeEnterEnd) return enterY;
+    const cover = clamp01((v - safeCoverStart) / Math.max(0.0001, safeCoverEnd - safeCoverStart));
+    return -18 * cover;
+  });
+  // Scale: enter 0.78 -> 1, then settle 1 -> 0.90 when covered by next card.
+  const scale = useTransform(progress, (v) => {
+    const a = index === 0 ? 1 : 0.78 + (1 - 0.78) * clamp01((v - enterStart) / Math.max(0.0001, safeEnterEnd - enterStart));
+    const b = index === total - 1 ? 1 : 1 - (1 - 0.90) * clamp01((v - safeCoverStart) / Math.max(0.0001, safeCoverEnd - safeCoverStart));
+    if (v <= safeEnterEnd) return a;
+    return b;
+  });
+  const opacity = useTransform(progress, [enterStart, safeEnterMid], [index === 0 ? 1 : 0.25, 1]);
+  const overlay = useTransform(progress, [safeCoverStart, safeCoverEnd], [0, index === total - 1 ? 0 : 0.42]);
+  const imageScale = useTransform(progress, [enterStart, safeEnterEnd], [index === 0 ? 1 : 1.06, 1]);
+  const contentY = useTransform(progress, [enterStart, safeEnterEnd], [index === 0 ? 0 : 40, 0]);
 
   if (reduce) {
     return (
@@ -69,16 +97,18 @@ function StackCardItem({ card, index, total, progress, reduce }: { card: StackCa
   }
 
   return (
-    <motion.div className="absolute inset-0 will-change-transform" style={{ y, scale, opacity, zIndex: index + 1, transformOrigin: "top center" }}>
-      <div className={`relative grid h-full w-full overflow-hidden rounded-[32px] border border-black/5 shadow-[0_20px_80px_rgba(20,31,25,0.18)] md:grid-cols-2 ${card.tone}`}>
-        <div className="relative flex flex-col justify-end p-7 sm:p-10 lg:p-14">
-          <p className={`text-[11px] font-semibold uppercase tracking-[0.28em] ${card.tone.includes("text-parchment") ? "text-sage/70" : "text-forest/60"}`}>{card.kicker}</p>
-          <h3 className="mt-5 font-display text-[clamp(2.2rem,5vw,4.8rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-balance">{card.title}<span className={`block ${card.accent}`}>{card.titleAccent}</span></h3>
-          <p className={`mt-6 max-w-xl text-base leading-8 sm:text-lg ${card.tone.includes("text-parchment") ? "text-sage/80" : "text-ink-muted"}`}>{card.body}</p>
-          <div className="mt-8 flex items-center gap-3 text-xs uppercase tracking-[0.2em] opacity-60"><span>0{index + 1}</span><span className="h-px w-10 bg-current" /><span>0{total}</span></div>
+    <motion.div className="absolute inset-0 will-change-transform" style={{ y, scale, opacity, zIndex: index + 1, transformOrigin: "center bottom" }}>
+      <div className={`relative grid h-full w-full overflow-hidden rounded-[32px] border border-black/5 shadow-[0_24px_90px_rgba(20,31,25,0.22)] md:grid-cols-2 ${card.tone}`}>
+        <div className="relative flex flex-col justify-end p-7 sm:p-10 lg:p-14 overflow-hidden">
+          <motion.div style={{ y: contentY }}>
+            <p className={`text-[11px] font-semibold uppercase tracking-[0.28em] ${card.tone.includes("text-parchment") ? "text-sage/70" : "text-forest/60"}`}>{card.kicker}</p>
+            <h3 className="mt-5 font-display text-[clamp(2.2rem,5vw,4.8rem)] font-semibold leading-[0.94] tracking-[-0.03em] text-balance">{card.title}<span className={`block ${card.accent}`}>{card.titleAccent}</span></h3>
+            <p className={`mt-6 max-w-xl text-base leading-8 sm:text-lg ${card.tone.includes("text-parchment") ? "text-sage/80" : "text-ink-muted"}`}>{card.body}</p>
+            <div className="mt-8 flex items-center gap-3 text-xs uppercase tracking-[0.2em] opacity-60"><span>0{index + 1}</span><span className="h-px w-10 bg-current" /><span>0{total}</span></div>
+          </motion.div>
         </div>
-        <div className="relative min-h-[280px] md:min-h-0">
-          <img src={card.image} alt={card.alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+        <div className="relative min-h-[280px] overflow-hidden md:min-h-0">
+          <motion.img src={card.image} alt={card.alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" style={{ scale: imageScale }} />
           <div className={`absolute inset-0 ${card.tone.includes("text-parchment") ? "bg-gradient-to-t from-black/25 to-transparent md:bg-gradient-to-r md:from-black/15 md:to-transparent" : "bg-gradient-to-t from-black/10 to-transparent md:bg-gradient-to-r md:from-black/5 md:to-transparent"}`} />
         </div>
         <motion.div className="pointer-events-none absolute inset-0 bg-[#141f19]" style={{ opacity: overlay }} />
@@ -87,13 +117,23 @@ function StackCardItem({ card, index, total, progress, reduce }: { card: StackCa
   );
 }
 
+function clamp01(v: number) { return Math.min(1, Math.max(0, v)); }
+
 function StickyStackSection() {
   const reduce = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
+  const [isDesktop, setIsDesktop] = useState(typeof window !== "undefined" ? window.innerWidth >= 768 : true);
+  useLayoutEffect(() => {
+    const onResize = () => setIsDesktop(window.innerWidth >= 768);
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const pin = !reduce && isDesktop;
   return (
-    <section ref={ref} className="relative bg-[#f4efe5]" style={reduce ? undefined : { height: `${stackCards.length * 100}vh` }} aria-label="Story cards">
-      {reduce ? (
+    <section ref={ref} className="relative bg-[#f4efe5]" style={pin ? { height: `${stackCards.length * 120 + 40}vh` } : undefined} aria-label="Story cards">
+      {!pin ? (
         <div className="mx-auto max-w-[1400px] px-5 py-20 sm:px-8 lg:px-10">
           <div className="mb-10"><SectionLabel>The story</SectionLabel><h2 className="mt-6 font-display text-[clamp(2.2rem,5vw,4.5rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-forest">A recipe is more <span className="text-terracotta">than numbers.</span></h2></div>
           <div className="space-y-6">{stackCards.map((card, i) => <StackCardItem key={i} card={card} index={i} total={stackCards.length} progress={scrollYProgress} reduce={reduce} />)}</div>
@@ -103,7 +143,6 @@ function StickyStackSection() {
           <div className="mx-auto w-full max-w-[1400px]">
             <div className="mb-5 flex items-end justify-between gap-4 px-1">
               <div><SectionLabel>The story</SectionLabel><h2 className="mt-4 font-display text-[clamp(1.8rem,3.5vw,3.2rem)] font-semibold leading-[0.98] tracking-[-0.02em] text-forest">A recipe is more <span className="text-terracotta">than numbers.</span></h2></div>
-              <p className="hidden text-sm text-ink-muted md:block">Scroll to unfold</p>
             </div>
             <div className="relative h-[min(72svh,760px)]">
               {stackCards.map((card, i) => <StackCardItem key={i} card={card} index={i} total={stackCards.length} progress={scrollYProgress} reduce={reduce} />)}
@@ -125,31 +164,50 @@ const panels: Panel[] = [
 ];
 
 function HorizontalShowcase() {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [maxX, setMaxX] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [viewportW, setViewportW] = useState(typeof window !== "undefined" ? window.innerWidth : 1200);
 
   useLayoutEffect(() => {
     const measure = () => {
       const vw = window.innerWidth;
-      const desktop = vw >= 768;
-      setIsDesktop(desktop);
-      if (trackRef.current) {
-        const overflow = Math.max(0, trackRef.current.scrollWidth - vw);
-        setMaxX(overflow);
+      setViewportW(vw);
+      const track = trackRef.current;
+      if (track) {
+        const overflow = Math.max(0, Math.round(track.scrollWidth - vw));
+        setMaxX((prev) => (prev === overflow ? prev : overflow));
       }
     };
     measure();
+    const raf1 = requestAnimationFrame(measure);
+    const raf2 = requestAnimationFrame(() => requestAnimationFrame(measure));
+    const t1 = window.setTimeout(measure, 200);
+    const t2 = window.setTimeout(measure, 1000);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => measure()) : null;
+    if (ro && trackRef.current) ro.observe(trackRef.current);
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener("resize", measure);
+      ro?.disconnect();
+    };
+  }); // re-run so measurement happens after pinned branch mounts
 
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -maxX]);
+  const maxXMv = useMotionValue(0);
+  useEffect(() => { maxXMv.set(maxX); }, [maxX, maxXMv]);
+  const x = useTransform([scrollYProgress, maxXMv], ([v, mx]: number[]) => -((v ?? 0) * (mx ?? 0)));
+  const isDesktop = viewportW >= 768;
+  // Pin when desktop + not reduced-motion. maxX may be 0 on first render; we still render
+  // the pinned structure so trackRef mounts and can be measured.
+  const canPin = isDesktop && !reduce;
 
-  if (reduce || !isDesktop) {
+  if (!canPin) {
     return (
       <section id="cinematic" className="bg-[#141f19] px-5 py-20 text-parchment sm:px-8" aria-label="Cinematic showcase">
         <div className="mx-auto max-w-[1400px]">
@@ -168,42 +226,44 @@ function HorizontalShowcase() {
     );
   }
 
-  // height gives scroll room: one viewport per panel step plus one screen
-  const sectionHeight = `max(220vh, calc(100vh + ${Math.max(maxX, 800)}px))`;
+  // Scroll distance = viewport height + horizontal overflow distance (1px vertical -> 1px horizontal travel)
+  const sectionHeight = "calc(100svh + " + maxX + "px)";
 
   return (
     <section ref={sectionRef} id="cinematic" className="relative bg-[#141f19] text-parchment" style={{ height: sectionHeight }} aria-label="Cinematic showcase">
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
-        <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-10">
-          <div className="mb-8 flex items-end justify-between gap-6">
-            <div>
-              <SectionLabel light>The showcase</SectionLabel>
-              <h2 className="mt-5 font-display text-[clamp(2rem,4.5vw,4.2rem)] font-semibold leading-[0.95] tracking-[-0.03em]">A dish told <span className="text-[#e7d6b8]">in layers.</span></h2>
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div className="flex h-full flex-col justify-center">
+          <div className="mx-auto mb-8 w-full max-w-[1400px] px-5 sm:px-8 lg:px-10">
+            <div className="flex items-end justify-between gap-6">
+              <div>
+                <SectionLabel light>The showcase</SectionLabel>
+                <h2 className="mt-5 font-display text-[clamp(2rem,4.5vw,4.2rem)] font-semibold leading-[0.95] tracking-[-0.03em]">A dish told <span className="text-[#e7d6b8]">in layers.</span></h2>
+              </div>
             </div>
-            <p className="hidden max-w-xs text-right text-sm leading-7 text-sage/65 lg:block">Scroll down to move through the story. Scroll up to rewind it.</p>
+          </div>
+          <div className="overflow-hidden">
+            <motion.div ref={trackRef} style={{ x }} className="flex w-max gap-6 pl-5 pr-10 sm:pl-8 sm:pr-16 lg:pl-[max(2.5rem,calc((100vw-1400px)/2+2.5rem))] lg:pr-24">
+              {panels.map((p, i) => (
+                <article key={i} className={"relative flex min-h-[58svh] w-[min(76vw,900px)] shrink-0 overflow-hidden rounded-[32px] border border-white/10 " + (p.dark ? "bg-[#1a2a22]" : "bg-[#f3eee4] text-ink")}>
+                  <div className="absolute inset-0">
+                    <img src={p.image} alt={p.alt} className="h-full w-full object-cover" loading="lazy" />
+                    <div className={"absolute inset-0 " + (p.dark ? "bg-gradient-to-t from-[#141f19]/90 via-[#141f19]/25 to-[#141f19]/10" : "bg-gradient-to-t from-[#141f19]/75 via-[#141f19]/10 to-transparent")} />
+                  </div>
+                  <div className="relative z-10 flex max-w-xl flex-col justify-end p-8 sm:p-10 lg:p-12">
+                    <p className={"text-[11px] font-semibold uppercase tracking-[0.26em] " + (p.dark ? "text-[#e7d6b8]/80" : "text-[#f3e6c8]/90")}>{p.kicker}</p>
+                    <h3 className="mt-4 font-display text-[clamp(2rem,4vw,4rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-parchment">{p.title}</h3>
+                    <p className="mt-4 max-w-md text-base leading-8 text-sage/85">{p.body}</p>
+                    <div className="mt-8 text-xs uppercase tracking-[0.2em] text-sage/55">0{i + 1} / 0{panels.length}</div>
+                  </div>
+                </article>
+              ))}
+            </motion.div>
           </div>
         </div>
-        <motion.div ref={trackRef} style={{ x }} className="flex gap-6 pl-5 pr-5 sm:pl-8 sm:pr-8 lg:pl-[max(2.5rem,calc((100vw-1400px)/2+2.5rem))]">
-          {panels.map((p, i) => (
-            <article key={i} className={`relative flex min-h-[62svh] w-[min(78vw,920px)] shrink-0 overflow-hidden rounded-[32px] border border-white/10 ${p.dark ? "bg-[#1a2a22]" : "bg-[#f3eee4] text-ink"}`}>
-              <div className="absolute inset-0">
-                <img src={p.image} alt={p.alt} className="h-full w-full object-cover" loading="lazy" />
-                <div className={`absolute inset-0 ${p.dark ? "bg-gradient-to-t from-[#141f19]/90 via-[#141f19]/25 to-[#141f19]/10" : "bg-gradient-to-t from-[#141f19]/75 via-[#141f19]/10 to-transparent"}`} />
-              </div>
-              <div className="relative z-10 flex max-w-xl flex-col justify-end p-8 sm:p-10 lg:p-12">
-                <p className={`text-[11px] font-semibold uppercase tracking-[0.26em] ${p.dark ? "text-[#e7d6b8]/80" : "text-[#f3e6c8]/90"}`}>{p.kicker}</p>
-                <h3 className="mt-4 font-display text-[clamp(2rem,4vw,4rem)] font-semibold leading-[0.95] tracking-[-0.03em] text-parchment">{p.title}</h3>
-                <p className="mt-4 max-w-md text-base leading-8 text-sage/85">{p.body}</p>
-                <div className="mt-8 text-xs uppercase tracking-[0.2em] text-sage/55">0{i + 1} / 0{panels.length}</div>
-              </div>
-            </article>
-          ))}
-        </motion.div>
       </div>
     </section>
   );
 }
-
 
 export function LandingPage() {
   const reduce = useReducedMotion() ?? false;
