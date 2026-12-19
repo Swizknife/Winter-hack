@@ -41,3 +41,8 @@ def test_contract_paths_only_on_contract_branch() -> None:
     assert co.violations("contract", ["frontend/src/a.ts"]) == ["frontend/src/a.ts"]
     # fixtures stay with M3, not contract branches
     assert co.violations("contract", ["contracts/fixtures/a.json"]) == ["contracts/fixtures/a.json"]
+
+
+def test_m2_work_log_allowed_for_backend() -> None:
+    assert co.violations("backend", ["backend/m2-work.md"]) == []
+    assert co.violations("ai", ["backend/m2-work.md"]) == ["backend/m2-work.md"]
