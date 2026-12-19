@@ -46,9 +46,13 @@ class FakeRepo:
     def claim(self, job_id: str, worker_id: str, lease_s: int) -> Job | None:
         with self.lock:
             row = self.rows[job_id]
-            if row.lease_owner not in (None, worker_id) and row.lease_expires_at > time.time():
+            # Same as M2's repository (DATABASE.md A6): nobody, not even the holder,
+            # re-claims a live lease; claim moves QUEUED to TRANSCRIBING with the lease.
+            if row.lease_owner is not None and row.lease_expires_at > time.time():
                 return None
             row.lease_owner, row.lease_expires_at = worker_id, time.time() + lease_s
+            if row.job.status is JobStatus.QUEUED:
+                row.job = row.job.model_copy(update={"status": JobStatus.TRANSCRIBING})
             return row.job.model_copy(deep=True)
 
     def renew_lease(self, job_id: str, worker_id: str, lease_s: int) -> bool:
