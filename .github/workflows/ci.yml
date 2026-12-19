@@ -91,6 +91,10 @@ jobs:
         name: generated API types are current
         working-directory: frontend
         run: |
+          if [ ! -f ../contracts/openapi.json ]; then
+            echo "::notice::contracts/openapi.json not in this branch yet (M2); skipping gen:api check"
+            exit 0
+          fi
           npm run gen:api --if-present
           git diff --exit-code src/api/generated || (echo "run npm run gen:api" && exit 1)
       - if: steps.has.outputs.app == 'yes'
