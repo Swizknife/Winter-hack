@@ -1,0 +1,4 @@
+/* Print stylesheet placeholder (M1.6). */
+@media print {
+  body { background: #fff; }
+}

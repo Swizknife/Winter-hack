@@ -93,3 +93,35 @@
 1. A leaked credential is suspected: deactivate it in IAM, rotate it, run `gitleaks` on the history, and if it was committed, rewrite history with the repo owner and force-push (team agreement required).
 2. A cost spike: budget alarm → stop the workers (`docker compose stop worker`), purge the queue, inspect the DLQ and `metrics.json`.
 3. A data exposure: delete the affected job, review the presigned-URL TTL and logs, and write a postmortem in `docs/postmortems/` (template in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)).
+
+## 7. Evidence log (M4.9)
+
+Status: **verified** = a test or check passes and is linked. **partial** = M4's half is verified, and another member's half is pending. **pending** = waiting on another member's code or on a real AWS run. G5 needs all 25 rows at verified.
+
+| # | Status | Evidence so far | Still needed |
+|---|---|---|---|
+| 1 | pending | `scripts/check_bundle_secrets.sh` is wired into CI and catches a planted key | M1 `frontend/dist` build |
+| 2 | verified | CI `secrets` job (gitleaks 8.21.2) is green on PR #1. `.gitignore` covers `.env`, `*.pem`, `.aws/` | – |
+| 3 | pending | – | M2 `tests/api/test_ownership.py` |
+| 4 | partial | `security_guards.py` #4 checks all 4 BPA flags, SSE, the TLS-only deny and BucketOwnerEnforced. `terraform validate` passes | `aws_smoke.py` against dev after `terraform apply` |
+| 5 | partial | `security_guards.py` #5: S3 CORS = `[var.app_origin]`, PUT/GET/HEAD, no wildcard | M2 test: no ACAO header on the API |
+| 6 | pending | – | M2 validation tests |
+| 7 | partial | `security_guards.py` #7: no `shell=True` or `os.system` in `backend/app` or `scripts` | M3 `test_injection.py` |
+| 8 | pending | – | M2 `test_start_validation.py` |
+| 9 | partial | Compose worker limits: 2 CPU, 3 GB, read-only root, tmpfs `/work` | M2/M3 media tests |
+| 10 | pending | – | M1/M2 size-limit tests |
+| 11 | pending | – | M2 `test_rate_limits.py` |
+| 12 | partial | IAM `bedrock:InvokeModel*` is limited to `var.bedrock_model_arns` (`iam.tf`) | M3 `test_budget.py`, IAM negative test on dev |
+| 13 | partial | AWS Budgets alerts at 50/80/100 % (`budgets.tf`) | M3 token-cap test, budget alert check on dev |
+| 14 | partial | Worker lease claim and checkpoint-skip tests (`backend/tests/workers/test_runner.py`) | M2 `test_duplicate_start.py` |
+| 15 | partial | `security_guards.py` #15/16: connect 5 s, bounded read timeout | M2/M3 slow-dependency tests, frontend AbortController |
+| 16 | verified | `security_guards.py` #15/16 (max_attempts 3, maxReceiveCount 3). Stage retry cap and poison guard tests in `backend/tests/workers/` | – |
+| 17 | partial | `security_guards.py` #17: DynamoDB clients only under `backend/app/repositories/` | Code review once M2 lands |
+| 18 | partial | Lease-lost and heartbeat tests (`test_runner.py`, `test_retry_heartbeat.py`) | M2 concurrency tests |
+| 19 | pending | Worker writes a typed `JobError` with no stack trace (`test_runner.py`) | M2 global handler test |
+| 20 | partial | CI runs pytest with a coverage report | Coverage ≥ 80 % once every package lands |
+| 21 | verified | CI `ownership` job (`scripts/check_ownership.py` plus tests) is green on PR #1. CODEOWNERS present | Real GitHub handles in CODEOWNERS |
+| 22 | partial | `Settings` refuses aws mode without model IDs or a queue URL (`test_settings.py`) | Fixture watermark / `source: "fixture"` check (M3) |
+| 23 | partial | `security_guards.py` #23: no account ARNs, bucket names or queue URLs in `backend/app` | Review once M2/M3 land |
+| 24 | partial | Cancel removes derived prefixes and keeps `source/` (`test_runner.py`). S3 lifecycle expiry | M2 `test_delete_removes_everything.py`, `purge_expired.py` |
+| 25 | partial | `test_logging_redaction.py` (presigned URLs, keys, tokens, text fields) | E2E log grep for `X-Amz-Signature` |

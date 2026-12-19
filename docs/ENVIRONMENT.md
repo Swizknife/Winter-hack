@@ -18,7 +18,7 @@
 | Node.js | 22 LTS | M1 (and OpenAPI type generation) |
 | npm | ≥ 10 | M1 |
 | FFmpeg + ffprobe | ≥ 6.0 (built with libx264) | M2 (probe), M3, worker image |
-| Docker Desktop / Engine + Compose v2 | ≥ 24 / ≥ 2.20 | M4, demo |
+| Docker Desktop / Engine + Compose v2 | ≥ 24 / ≥ 2.24 (needs `!reset`/`!override`) | M4, demo |
 | AWS CLI v2 | ≥ 2.15 | M3, M4 |
 | Terraform | ≥ 1.7 | M4 |
 | gh CLI | ≥ 2.40 | All (PRs) |
@@ -43,7 +43,7 @@
 | `ESCALATION_MODEL_ID` | no | n/a | Claude Fable 5.2 Bedrock ID (`global.`/`us.` prefix) | M3/M4 |
 | `ESCALATION_ENABLED` | no | `false` | Turn on only after an A/B gain | M3 |
 | `EMBEDDING_MODEL_ID` | aws mode | n/a | `amazon.nova-2-multimodal-embeddings-v1:0` | M3/M4 |
-| `MODEL_CLIENT` | no | `strands` | `strands`, `mantle` or `converse`. Set by the G1 spike result | M3 |
+| `MODEL_CLIENT` | no | `converse` | `strands`, `mantle` or `converse`. M3 chose `converse` (model IDs need a `us.` or `global.` prefix) | M3 |
 | `MODEL_EFFORT_SPEECH` | no | `medium` | Effort per role | M3 |
 | `MODEL_EFFORT_VISION` | no | `high` | | M3 |
 | `MODEL_EFFORT_SYNTHESIS` | no | `high` | | M3 |

@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --parchment: #fbf8f1;
+  --forest: #254c3d;
+  --terracotta: #b34f32;
+  --sage: #e9efe6;
+  --ink: #202f28;
+  --ink-muted: #4a5a52;
+  --line: #dcd6c8;
+  --focus: #1f6feb;
+  color: var(--ink);
+  background: var(--parchment);
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: var(--parchment); overflow-x: hidden; }
+img, video { display: block; max-width: 100%; }
+button { font: inherit; }
+
+::selection { background: #dbe7df; color: var(--forest); }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@layer utilities {
+  .font-devanagari { font-family: "Noto Sans Devanagari", "Inter", system-ui, sans-serif; }
+  .text-balance { text-wrap: balance; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
