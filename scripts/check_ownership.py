@@ -125,7 +125,7 @@ def owner_for_branch(branch: str) -> str | None:
         return "contract"
     for prefix in ("feature/", "fix/"):
         if name.startswith(prefix):
-            rest = name[len(prefix):]
+            rest = name[len(prefix) :]
             for owner in OWNERS:
                 if rest == owner or rest.startswith(owner + "-"):
                     return owner
