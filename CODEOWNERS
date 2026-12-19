@@ -1,0 +1,42 @@
+# Replace @M1_HANDLE … @M4_HANDLE with real GitHub handles (see TEAM_INTEGRATION_PLAYBOOK.md §1).
+# Last matching rule wins.
+
+*                                   @M4_HANDLE
+
+# M1 Frontend
+/frontend/                          @M1_HANDLE
+/e2e/specs/ui/                      @M1_HANDLE
+
+# M2 Backend
+/backend/app/main.py                @M2_HANDLE
+/backend/app/api/                   @M2_HANDLE
+/backend/app/services/              @M2_HANDLE
+/backend/app/repositories/          @M2_HANDLE
+/backend/app/auth/                  @M2_HANDLE
+/backend/app/export/                @M2_HANDLE
+/backend/scripts/export_openapi.py  @M2_HANDLE
+/backend/tests/api/                 @M2_HANDLE
+/backend/tests/services/            @M2_HANDLE
+/backend/tests/repositories/        @M2_HANDLE
+/backend/tests/contracts/           @M2_HANDLE
+
+# Shared contracts: schema owner + integrator
+/backend/app/contracts/             @M2_HANDLE @M4_HANDLE
+/contracts/                         @M2_HANDLE @M4_HANDLE
+/docs/INTEGRATION_CONTRACT.md       @M2_HANDLE @M4_HANDLE
+
+# M3 AI
+/backend/app/pipeline/              @M3_HANDLE
+/backend/eval/                      @M3_HANDLE
+/backend/tests/pipeline/            @M3_HANDLE
+/contracts/fixtures/                @M3_HANDLE
+/scripts/build_vocabulary.py        @M3_HANDLE
+
+# M4 Infra (explicit)
+/backend/app/workers/               @M4_HANDLE
+/backend/app/adapters/              @M4_HANDLE
+/backend/app/core/                  @M4_HANDLE
+/infra/                             @M4_HANDLE
+/.github/                           @M4_HANDLE
+/CODEOWNERS                         @M4_HANDLE
+/AGENTS.md                          @M4_HANDLE
