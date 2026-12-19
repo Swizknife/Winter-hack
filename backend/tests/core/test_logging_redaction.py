@@ -3,7 +3,7 @@ import logging
 
 import pytest
 
-from backend.app.core.logging import REDACTED, JobLogger, JsonFormatter, redact
+from backend.app.core.logging import REDACTED, JobLogger, JsonFormatter, redact, redact_value
 
 
 def _capture(caplog: pytest.LogCaptureFixture) -> dict:  # type: ignore[type-arg]
@@ -44,3 +44,22 @@ def test_keys_and_bearer_in_message(caplog: pytest.LogCaptureFixture) -> None:
     logging.getLogger("t").info(f"key {fake_key} auth Bearer abc.def")
     rec = _capture(caplog)
     assert fake_key not in rec["msg"] and "abc.def" not in rec["msg"]
+
+
+@pytest.mark.parametrize(
+    "key", ["input_tokens", "output_tokens", "total_tokens", "max_tokens", "token_count", "tokens"]
+)
+def test_token_counts_are_kept(key: str) -> None:
+    assert redact_value(key, 1234) == 1234
+
+
+@pytest.mark.parametrize(
+    "key", ["token", "access_token", "session_token", "owner_token", "refresh_token", "id_token"]
+)
+def test_credential_tokens_still_redacted(key: str) -> None:
+    assert redact_value(key, "abc123") == REDACTED
+    assert redact_value(key, 99) == REDACTED
+
+
+def test_token_count_name_with_string_value_is_redacted() -> None:
+    assert redact_value("output_tokens", "sk-secret") == REDACTED

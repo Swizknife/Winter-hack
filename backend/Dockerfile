@@ -16,6 +16,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY backend ./backend
 COPY scripts ./scripts
+COPY contracts ./contracts
 RUN useradd --system --uid 10001 --create-home --home-dir /home/andaaz andaaz
 USER andaaz
 

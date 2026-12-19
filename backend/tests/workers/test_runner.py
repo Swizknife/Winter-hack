@@ -4,7 +4,7 @@ from typing import Any
 import pytest
 
 from backend.app.adapters.queue import QueueMessage
-from backend.app.workers.deps import ErrorCode, JobStatus, StageInfo, StageName, StageState
+from backend.app.workers.deps import ErrorCode, JobStatus, StageName, StageState
 from backend.app.workers.runner import Outcome, Runner
 from backend.tests.workers.fakes import (
     FakeQueue,
@@ -12,6 +12,7 @@ from backend.tests.workers.fakes import (
     FakeStages,
     FakeStore,
     denied,
+    done_info,
     stage_error,
     throttle,
 )
@@ -98,7 +99,7 @@ def test_expired_lease_is_reclaimed() -> None:
 
 def test_crash_after_vision_resumes_without_repeating_vision() -> None:
     repo, stages = FakeRepo(), FakeStages()
-    done = StageInfo(state=StageState.DONE)
+    done = done_info()
     finished = [
         StageName.NORMALIZE,
         StageName.TRANSCRIBE,
@@ -217,3 +218,49 @@ def test_drain_leaves_job_for_another_worker() -> None:
     assert runner.handle(msg()) is Outcome.INTERRUPTED
     assert queue.acked == []
     assert repo.get(JOB).status is JobStatus.TRANSCRIBING  # type: ignore[union-attr]
+
+
+class M3StageError(Exception):
+    """Same shape as backend.app.pipeline.context.StageError (code given as a string)."""
+
+    def __init__(self, code: str, retryable: bool, message: str) -> None:
+        super().__init__(message)
+        self.code, self.retryable, self.message = code, retryable, message
+
+
+def test_m3_stage_error_fails_job_with_its_code() -> None:
+    repo, stages = FakeRepo(), FakeStages()
+    repo.add(JOB)
+    stages.fail[StageName.VISION] = [M3StageError("processing_failed", False, "No frames.")]
+    runner, queue = make(repo, stages)
+    assert runner.handle(msg()) is Outcome.FAILED
+    job = repo.get(JOB)
+    assert job and job.status is JobStatus.FAILED and job.error
+    assert job.error.code.value == "processing_failed" and job.error.message == "No frames."
+    assert queue.acked == ["h1"]
+
+
+def test_cancel_inside_a_stage_still_removes_audio_and_transcript() -> None:
+    """M3's StageCancelled is raised mid-stage; cleanup must still run (not only at a boundary)."""
+    repo, stages = FakeRepo(), FakeStages()
+    repo.add(JOB)
+    store = FakeStore(
+        {
+            f"jobs/{JOB}/source/original.mp4",
+            f"jobs/{JOB}/media/audio.flac",
+            f"jobs/{JOB}/transcribe/raw.json",
+            f"jobs/{JOB}/artifacts/transcript.json",
+        }
+    )
+
+    def cancel() -> None:
+        repo.rows[JOB].job = repo.rows[JOB].job.model_copy(update={"status": JobStatus.CANCELLED})
+
+    stages.on_call[StageName.TRANSCRIBE] = cancel
+    stages.fail[StageName.TRANSCRIBE] = [M3StageError("processing_failed", False, "Cancelled.")]
+    runner, queue = make(repo, stages, store=store)
+    assert runner.handle(msg()) is Outcome.CANCELLED
+    assert store.keys == {f"jobs/{JOB}/source/original.mp4"}
+    job = repo.get(JOB)
+    assert job and job.status is JobStatus.CANCELLED and job.error is None
+    assert queue.acked == ["h1"]

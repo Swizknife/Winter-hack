@@ -34,10 +34,19 @@ _DENIED = {
 }
 
 
+def _looks_like_stage_error(exc: BaseException) -> bool:
+    return all(hasattr(exc, a) for a in ("code", "retryable", "message")) and isinstance(
+        getattr(exc, "retryable", None), bool
+    )
+
+
 def classify(exc: BaseException) -> StageError:
     """Turn any exception into a StageError with a user-safe message (no internals)."""
     if isinstance(exc, StageError):
         return exc
+    if _looks_like_stage_error(exc):  # M3's pipeline.context.StageError (and StageCancelled)
+        m3_code = ErrorCode(str(exc.code))  # type: ignore[attr-defined]
+        return StageError(m3_code, bool(exc.retryable), str(exc.message))  # type: ignore[attr-defined]
     if isinstance(exc, ClientError):
         code = exc.response.get("Error", {}).get("Code", "")
         if code in _THROTTLE:

@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     escalation_model_id: str | None = None
     escalation_enabled: bool = False
     embedding_model_id: str | None = None
-    model_client: ModelClient = ModelClient.STRANDS
+    model_client: ModelClient = ModelClient.CONVERSE
     model_effort_speech: Effort = Effort.MEDIUM
     model_effort_vision: Effort = Effort.HIGH
     model_effort_synthesis: Effort = Effort.HIGH
