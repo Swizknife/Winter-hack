@@ -1,0 +1,151 @@
+[
+  {
+    "id": "v-0001",
+    "frameIds": [
+      "f-006000",
+      "f-007500",
+      "f-009000"
+    ],
+    "startS": 6.0,
+    "endS": 9.0,
+    "kind": "action",
+    "label": "grate carrots",
+    "lexiconId": "carrot",
+    "description": "Carrots are being grated into a steel bowl.",
+    "confidence": 0.91,
+    "uncertainty": null
+  },
+  {
+    "id": "v-0002",
+    "frameIds": [
+      "f-012000"
+    ],
+    "startS": 12.0,
+    "endS": 12.0,
+    "kind": "ingredient",
+    "label": "carrot",
+    "lexiconId": "carrot",
+    "description": "A bowl of grated orange carrots.",
+    "confidence": 0.88,
+    "uncertainty": null
+  },
+  {
+    "id": "v-0003",
+    "frameIds": [
+      "f-018500"
+    ],
+    "startS": 18.5,
+    "endS": 18.5,
+    "kind": "utensil",
+    "label": "spoon",
+    "lexiconId": null,
+    "description": "A steel spoon is held over the pan.",
+    "confidence": 0.86,
+    "uncertainty": null
+  },
+  {
+    "id": "v-0004",
+    "frameIds": [
+      "f-018500",
+      "f-019000"
+    ],
+    "startS": 18.5,
+    "endS": 19.0,
+    "kind": "ingredient",
+    "label": "ghee",
+    "lexiconId": "ghee",
+    "description": "Golden ghee is added from the spoon into the pan.",
+    "confidence": 0.74,
+    "uncertainty": "The spoon's size cannot be judged from the frames."
+  },
+  {
+    "id": "v-0005",
+    "frameIds": [
+      "f-030000",
+      "f-032500",
+      "f-041000"
+    ],
+    "startS": 30.0,
+    "endS": 41.0,
+    "kind": "action",
+    "label": "stir carrots",
+    "lexiconId": "carrot",
+    "description": "Grated carrots are stirred in the pan with a spatula.",
+    "confidence": 0.89,
+    "uncertainty": null
+  },
+  {
+    "id": "v-0006",
+    "frameIds": [
+      "f-056500"
+    ],
+    "startS": 56.5,
+    "endS": 56.5,
+    "kind": "texture",
+    "label": "glossy carrots",
+    "lexiconId": "carrot",
+    "description": "The carrots look glossy and slightly darker.",
+    "confidence": 0.8,
+    "uncertainty": null
+  },
+  {
+    "id": "v-0007",
+    "frameIds": [
+      "f-071000",
+      "f-072000",
+      "f-073000"
+    ],
+    "startS": 71.0,
+    "endS": 73.0,
+    "kind": "action",
+    "label": "pour milk",
+    "lexiconId": "milk",
+    "description": "Milk is poured from a steel container into the pan.",
+    "confidence": 0.9,
+    "uncertainty": "The amount of milk is not visible."
+  },
+  {
+    "id": "v-0008",
+    "frameIds": [
+      "f-092000"
+    ],
+    "startS": 92.0,
+    "endS": 92.0,
+    "kind": "texture",
+    "label": "thick mixture",
+    "lexiconId": null,
+    "description": "The mixture looks thick; most of the milk has evaporated.",
+    "confidence": 0.78,
+    "uncertainty": null
+  },
+  {
+    "id": "v-0009",
+    "frameIds": [
+      "f-096500",
+      "f-097500"
+    ],
+    "startS": 96.5,
+    "endS": 97.5,
+    "kind": "action",
+    "label": "add sugar",
+    "lexiconId": "sugar",
+    "description": "Sugar is added from a bowl.",
+    "confidence": 0.84,
+    "uncertainty": "The amount of sugar cannot be measured from the frames."
+  },
+  {
+    "id": "v-0010",
+    "frameIds": [
+      "f-111000",
+      "f-112500"
+    ],
+    "startS": 111.0,
+    "endS": 112.5,
+    "kind": "ingredient",
+    "label": "cardamom powder",
+    "lexiconId": "cardamom",
+    "description": "A pinch of light-green powder is sprinkled into the pan.",
+    "confidence": 0.63,
+    "uncertainty": "Identity from the frames alone is uncertain."
+  }
+]

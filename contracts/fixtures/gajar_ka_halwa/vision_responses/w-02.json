@@ -1,0 +1,56 @@
+{
+  "window_id": "w-02",
+  "frame_ids": [
+    "f-017500",
+    "f-018000",
+    "f-018500",
+    "f-019000",
+    "f-020000"
+  ],
+  "observations": [
+    {
+      "kind": "utensil",
+      "label": "spoon",
+      "lexicon_id": null,
+      "description": "A steel spoon is held over the pan.",
+      "frame_ids": [
+        "f-018500"
+      ],
+      "confidence": 0.86,
+      "uncertainty": null,
+      "alternatives": []
+    },
+    {
+      "kind": "ingredient",
+      "label": "ghee",
+      "lexicon_id": "ghee",
+      "description": "Golden ghee is added from the spoon into the pan.",
+      "frame_ids": [
+        "f-018500",
+        "f-019000"
+      ],
+      "confidence": 0.74,
+      "uncertainty": "The spoon's size cannot be judged from the frames.",
+      "alternatives": []
+    }
+  ],
+  "actions": [
+    {
+      "verb": "add",
+      "object_lexicon_id": "ghee",
+      "start_frame_id": "f-018500",
+      "end_frame_id": "f-019000",
+      "description": "Ghee is added from a spoon."
+    }
+  ],
+  "textures": [],
+  "colors": [
+    "golden"
+  ],
+  "visible_labels": [],
+  "not_observable": [
+    "exact weight",
+    "temperature",
+    "smell"
+  ]
+}

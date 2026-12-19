@@ -1,0 +1,1748 @@
+{
+  "jobId": "job_01jfq3x9k2m8r7t6v5w4y3z2a1",
+  "transcript": {
+    "jobId": "job_01jfq3x9k2m8r7t6v5w4y3z2a1",
+    "utterances": [
+      {
+        "id": "u-0001",
+        "startS": 1.2,
+        "endS": 4.6,
+        "textOriginal": "आज हम दादी वाला गाजर का हलवा बनाएंगे।",
+        "textCorrected": null,
+        "translationEn": "Today we will make Grandma's carrot halwa.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "आज",
+            "startS": 1.2,
+            "endS": 1.605,
+            "confidence": 0.94
+          },
+          {
+            "w": "हम",
+            "startS": 1.625,
+            "endS": 2.03,
+            "confidence": 0.91
+          },
+          {
+            "w": "दादी",
+            "startS": 2.05,
+            "endS": 2.455,
+            "confidence": 0.96
+          },
+          {
+            "w": "वाला",
+            "startS": 2.475,
+            "endS": 2.88,
+            "confidence": 0.89
+          },
+          {
+            "w": "गाजर",
+            "startS": 2.9,
+            "endS": 3.305,
+            "confidence": 0.93
+          },
+          {
+            "w": "का",
+            "startS": 3.325,
+            "endS": 3.73,
+            "confidence": 0.95
+          },
+          {
+            "w": "हलवा",
+            "startS": 3.75,
+            "endS": 4.155,
+            "confidence": 0.92
+          },
+          {
+            "w": "बनाएंगे।",
+            "startS": 4.175,
+            "endS": 4.6,
+            "confidence": 0.97
+          }
+        ],
+        "confidence": 0.934,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0002",
+        "startS": 5.1,
+        "endS": 8.3,
+        "textOriginal": "पहले 500 gram गाजर लो और grate कर लो",
+        "textCorrected": null,
+        "translationEn": "First take 500 grams of carrots and grate them.",
+        "languageCodes": [
+          "hi-IN",
+          "en-IN"
+        ],
+        "words": [
+          {
+            "w": "पहले",
+            "startS": 5.1,
+            "endS": 5.436,
+            "confidence": 0.91
+          },
+          {
+            "w": "500",
+            "startS": 5.456,
+            "endS": 5.791,
+            "confidence": 0.96
+          },
+          {
+            "w": "gram",
+            "startS": 5.811,
+            "endS": 6.147,
+            "confidence": 0.89
+          },
+          {
+            "w": "गाजर",
+            "startS": 6.167,
+            "endS": 6.502,
+            "confidence": 0.93
+          },
+          {
+            "w": "लो",
+            "startS": 6.522,
+            "endS": 6.858,
+            "confidence": 0.95
+          },
+          {
+            "w": "और",
+            "startS": 6.878,
+            "endS": 7.213,
+            "confidence": 0.92
+          },
+          {
+            "w": "grate",
+            "startS": 7.233,
+            "endS": 7.569,
+            "confidence": 0.97
+          },
+          {
+            "w": "कर",
+            "startS": 7.589,
+            "endS": 7.924,
+            "confidence": 0.94
+          },
+          {
+            "w": "लो",
+            "startS": 7.944,
+            "endS": 8.3,
+            "confidence": 0.91
+          }
+        ],
+        "confidence": 0.931,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0003",
+        "startS": 12.4,
+        "endS": 15.0,
+        "textOriginal": "गाजर को अच्छे से कद्दूकस करना है",
+        "textCorrected": null,
+        "translationEn": "Grate the carrots well.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "गाजर",
+            "startS": 12.4,
+            "endS": 12.751,
+            "confidence": 0.96
+          },
+          {
+            "w": "को",
+            "startS": 12.771,
+            "endS": 13.123,
+            "confidence": 0.89
+          },
+          {
+            "w": "अच्छे",
+            "startS": 13.143,
+            "endS": 13.494,
+            "confidence": 0.93
+          },
+          {
+            "w": "से",
+            "startS": 13.514,
+            "endS": 13.866,
+            "confidence": 0.95
+          },
+          {
+            "w": "कद्दूकस",
+            "startS": 13.886,
+            "endS": 14.237,
+            "confidence": 0.92
+          },
+          {
+            "w": "करना",
+            "startS": 14.257,
+            "endS": 14.609,
+            "confidence": 0.97
+          },
+          {
+            "w": "है",
+            "startS": 14.629,
+            "endS": 15.0,
+            "confidence": 0.94
+          }
+        ],
+        "confidence": 0.937,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0004",
+        "startS": 18.2,
+        "endS": 19.6,
+        "textOriginal": "थोड़ा सा घी डाल दो",
+        "textCorrected": null,
+        "translationEn": "Add a little ghee.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "थोड़ा",
+            "startS": 18.2,
+            "endS": 18.46,
+            "confidence": 0.89
+          },
+          {
+            "w": "सा",
+            "startS": 18.48,
+            "endS": 18.74,
+            "confidence": 0.93
+          },
+          {
+            "w": "घी",
+            "startS": 18.76,
+            "endS": 19.02,
+            "confidence": 0.95
+          },
+          {
+            "w": "डाल",
+            "startS": 19.04,
+            "endS": 19.3,
+            "confidence": 0.92
+          },
+          {
+            "w": "दो",
+            "startS": 19.32,
+            "endS": 19.6,
+            "confidence": 0.97
+          }
+        ],
+        "confidence": 0.932,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0005",
+        "startS": 21.0,
+        "endS": 24.8,
+        "textOriginal": "घी गरम होने दो फिर गाजर डालो",
+        "textCorrected": null,
+        "translationEn": "Let the ghee heat up, then add the carrots.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "घी",
+            "startS": 21.0,
+            "endS": 21.523,
+            "confidence": 0.93
+          },
+          {
+            "w": "गरम",
+            "startS": 21.543,
+            "endS": 22.066,
+            "confidence": 0.95
+          },
+          {
+            "w": "होने",
+            "startS": 22.086,
+            "endS": 22.609,
+            "confidence": 0.92
+          },
+          {
+            "w": "दो",
+            "startS": 22.629,
+            "endS": 23.151,
+            "confidence": 0.97
+          },
+          {
+            "w": "फिर",
+            "startS": 23.171,
+            "endS": 23.694,
+            "confidence": 0.94
+          },
+          {
+            "w": "गाजर",
+            "startS": 23.714,
+            "endS": 24.237,
+            "confidence": 0.91
+          },
+          {
+            "w": "डालो",
+            "startS": 24.257,
+            "endS": 24.8,
+            "confidence": 0.96
+          }
+        ],
+        "confidence": 0.94,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0006",
+        "startS": 30.2,
+        "endS": 34.0,
+        "textOriginal": "अब इसे अच्छे से भूनना है",
+        "textCorrected": null,
+        "translationEn": "Now sauté it well.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "अब",
+            "startS": 30.2,
+            "endS": 30.813,
+            "confidence": 0.95
+          },
+          {
+            "w": "इसे",
+            "startS": 30.833,
+            "endS": 31.447,
+            "confidence": 0.92
+          },
+          {
+            "w": "अच्छे",
+            "startS": 31.467,
+            "endS": 32.08,
+            "confidence": 0.97
+          },
+          {
+            "w": "से",
+            "startS": 32.1,
+            "endS": 32.713,
+            "confidence": 0.94
+          },
+          {
+            "w": "भूनना",
+            "startS": 32.733,
+            "endS": 33.347,
+            "confidence": 0.91
+          },
+          {
+            "w": "है",
+            "startS": 33.367,
+            "endS": 34.0,
+            "confidence": 0.96
+          }
+        ],
+        "confidence": 0.942,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0007",
+        "startS": 40.5,
+        "endS": 44.0,
+        "textOriginal": "दस minute तक चलाते रहो",
+        "textCorrected": null,
+        "translationEn": "Keep stirring for ten minutes.",
+        "languageCodes": [
+          "hi-IN",
+          "en-IN"
+        ],
+        "words": [
+          {
+            "w": "दस",
+            "startS": 40.5,
+            "endS": 41.18,
+            "confidence": 0.92
+          },
+          {
+            "w": "minute",
+            "startS": 41.2,
+            "endS": 41.88,
+            "confidence": 0.97
+          },
+          {
+            "w": "तक",
+            "startS": 41.9,
+            "endS": 42.58,
+            "confidence": 0.94
+          },
+          {
+            "w": "चलाते",
+            "startS": 42.6,
+            "endS": 43.28,
+            "confidence": 0.91
+          },
+          {
+            "w": "रहो",
+            "startS": 43.3,
+            "endS": 44.0,
+            "confidence": 0.96
+          }
+        ],
+        "confidence": 0.94,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0008",
+        "startS": 55.0,
+        "endS": 58.6,
+        "textOriginal": "देखो अब रंग बदलने लगा है",
+        "textCorrected": null,
+        "translationEn": "Look, the colour has started to change.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "देखो",
+            "startS": 55.0,
+            "endS": 55.58,
+            "confidence": 0.97
+          },
+          {
+            "w": "अब",
+            "startS": 55.6,
+            "endS": 56.18,
+            "confidence": 0.94
+          },
+          {
+            "w": "रंग",
+            "startS": 56.2,
+            "endS": 56.78,
+            "confidence": 0.91
+          },
+          {
+            "w": "बदलने",
+            "startS": 56.8,
+            "endS": 57.38,
+            "confidence": 0.96
+          },
+          {
+            "w": "लगा",
+            "startS": 57.4,
+            "endS": 57.98,
+            "confidence": 0.89
+          },
+          {
+            "w": "है",
+            "startS": 58.0,
+            "endS": 58.6,
+            "confidence": 0.93
+          }
+        ],
+        "confidence": 0.933,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0009",
+        "startS": 79.0,
+        "endS": 82.5,
+        "textOriginal": "अब इसे पकने दो जब तक सूख न जाए",
+        "textCorrected": null,
+        "translationEn": "Now let it cook until it dries.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "अब",
+            "startS": 79.0,
+            "endS": 79.369,
+            "confidence": 0.94
+          },
+          {
+            "w": "इसे",
+            "startS": 79.389,
+            "endS": 79.758,
+            "confidence": 0.91
+          },
+          {
+            "w": "पकने",
+            "startS": 79.778,
+            "endS": 80.147,
+            "confidence": 0.96
+          },
+          {
+            "w": "दो",
+            "startS": 80.167,
+            "endS": 80.536,
+            "confidence": 0.89
+          },
+          {
+            "w": "जब",
+            "startS": 80.556,
+            "endS": 80.924,
+            "confidence": 0.93
+          },
+          {
+            "w": "तक",
+            "startS": 80.944,
+            "endS": 81.313,
+            "confidence": 0.95
+          },
+          {
+            "w": "सूख",
+            "startS": 81.333,
+            "endS": 81.702,
+            "confidence": 0.92
+          },
+          {
+            "w": "न",
+            "startS": 81.722,
+            "endS": 82.091,
+            "confidence": 0.97
+          },
+          {
+            "w": "जाए",
+            "startS": 82.111,
+            "endS": 82.5,
+            "confidence": 0.94
+          }
+        ],
+        "confidence": 0.934,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0010",
+        "startS": 95.2,
+        "endS": 98.4,
+        "textOriginal": "अब चीनी डालो",
+        "textCorrected": null,
+        "translationEn": "Now add the sugar.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "अब",
+            "startS": 95.2,
+            "endS": 96.247,
+            "confidence": 0.91
+          },
+          {
+            "w": "चीनी",
+            "startS": 96.267,
+            "endS": 97.313,
+            "confidence": 0.96
+          },
+          {
+            "w": "डालो",
+            "startS": 97.333,
+            "endS": 98.4,
+            "confidence": 0.89
+          }
+        ],
+        "confidence": 0.92,
+        "lowConfidenceSpans": []
+      },
+      {
+        "id": "u-0011",
+        "startS": 110.0,
+        "endS": 114.2,
+        "textOriginal": "थोड़ी इलाइची पाउडर डालो",
+        "textCorrected": "थोड़ी इलायची पाउडर डालो",
+        "translationEn": "Add a little cardamom powder.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "थोड़ी",
+            "startS": 110.0,
+            "endS": 111.03,
+            "confidence": 0.96
+          },
+          {
+            "w": "इलाइची",
+            "startS": 111.05,
+            "endS": 112.08,
+            "confidence": 0.52
+          },
+          {
+            "w": "पाउडर",
+            "startS": 112.1,
+            "endS": 113.13,
+            "confidence": 0.93
+          },
+          {
+            "w": "डालो",
+            "startS": 113.15,
+            "endS": 114.2,
+            "confidence": 0.95
+          }
+        ],
+        "confidence": 0.84,
+        "lowConfidenceSpans": [
+          "इलाइची"
+        ]
+      },
+      {
+        "id": "u-0012",
+        "startS": 128.0,
+        "endS": 131.6,
+        "textOriginal": "बस हलवा तैयार है।",
+        "textCorrected": null,
+        "translationEn": "That's it, the halwa is ready.",
+        "languageCodes": [
+          "hi-IN"
+        ],
+        "words": [
+          {
+            "w": "बस",
+            "startS": 128.0,
+            "endS": 128.88,
+            "confidence": 0.89
+          },
+          {
+            "w": "हलवा",
+            "startS": 128.9,
+            "endS": 129.78,
+            "confidence": 0.93
+          },
+          {
+            "w": "तैयार",
+            "startS": 129.8,
+            "endS": 130.68,
+            "confidence": 0.95
+          },
+          {
+            "w": "है।",
+            "startS": 130.7,
+            "endS": 131.6,
+            "confidence": 0.92
+          }
+        ],
+        "confidence": 0.922,
+        "lowConfidenceSpans": []
+      }
+    ],
+    "source": "fixture"
+  },
+  "frames": [
+    {
+      "id": "f-000000",
+      "tS": 0.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-000000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 95.0
+    },
+    {
+      "id": "f-006000",
+      "tS": 6.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-006000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 132.0
+    },
+    {
+      "id": "f-007500",
+      "tS": 7.5,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-007500.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 169.0
+    },
+    {
+      "id": "f-009000",
+      "tS": 9.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-009000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 206.0
+    },
+    {
+      "id": "f-012000",
+      "tS": 12.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-012000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 123.0
+    },
+    {
+      "id": "f-017500",
+      "tS": 17.5,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-017500.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 160.0
+    },
+    {
+      "id": "f-018000",
+      "tS": 18.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-018000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 197.0
+    },
+    {
+      "id": "f-018500",
+      "tS": 18.5,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-018500.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 114.0
+    },
+    {
+      "id": "f-019000",
+      "tS": 19.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-019000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 151.0
+    },
+    {
+      "id": "f-020000",
+      "tS": 20.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-020000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 188.0
+    },
+    {
+      "id": "f-024000",
+      "tS": 24.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-024000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 105.0
+    },
+    {
+      "id": "f-030000",
+      "tS": 30.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-030000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 142.0
+    },
+    {
+      "id": "f-032500",
+      "tS": 32.5,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-032500.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 179.0
+    },
+    {
+      "id": "f-036000",
+      "tS": 36.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-036000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 96.0
+    },
+    {
+      "id": "f-041000",
+      "tS": 41.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-041000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 133.0
+    },
+    {
+      "id": "f-042000",
+      "tS": 42.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-042000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 170.0
+    },
+    {
+      "id": "f-048000",
+      "tS": 48.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-048000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 207.0
+    },
+    {
+      "id": "f-054000",
+      "tS": 54.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-054000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 124.0
+    },
+    {
+      "id": "f-056500",
+      "tS": 56.5,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-056500.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "scene",
+      "sharpness": 161.0
+    },
+    {
+      "id": "f-060000",
+      "tS": 60.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-060000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 198.0
+    },
+    {
+      "id": "f-066000",
+      "tS": 66.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-066000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 115.0
+    },
+    {
+      "id": "f-071000",
+      "tS": 71.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-071000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "motion",
+      "sharpness": 152.0
+    },
+    {
+      "id": "f-072000",
+      "tS": 72.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-072000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 189.0
+    },
+    {
+      "id": "f-073000",
+      "tS": 73.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-073000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "motion",
+      "sharpness": 106.0
+    },
+    {
+      "id": "f-078000",
+      "tS": 78.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-078000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 143.0
+    },
+    {
+      "id": "f-084000",
+      "tS": 84.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-084000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 180.0
+    },
+    {
+      "id": "f-090000",
+      "tS": 90.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-090000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 97.0
+    },
+    {
+      "id": "f-092000",
+      "tS": 92.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-092000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "scene",
+      "sharpness": 134.0
+    },
+    {
+      "id": "f-096000",
+      "tS": 96.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-096000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 171.0
+    },
+    {
+      "id": "f-096500",
+      "tS": 96.5,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-096500.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 208.0
+    },
+    {
+      "id": "f-097500",
+      "tS": 97.5,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-097500.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 125.0
+    },
+    {
+      "id": "f-102000",
+      "tS": 102.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-102000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 162.0
+    },
+    {
+      "id": "f-108000",
+      "tS": 108.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-108000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 199.0
+    },
+    {
+      "id": "f-111000",
+      "tS": 111.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-111000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 116.0
+    },
+    {
+      "id": "f-112500",
+      "tS": 112.5,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-112500.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "dense",
+      "sharpness": 153.0
+    },
+    {
+      "id": "f-114000",
+      "tS": 114.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-114000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 190.0
+    },
+    {
+      "id": "f-120000",
+      "tS": 120.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-120000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 107.0
+    },
+    {
+      "id": "f-126000",
+      "tS": 126.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-126000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 144.0
+    },
+    {
+      "id": "f-132000",
+      "tS": 132.0,
+      "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-132000.jpg",
+      "width": 768,
+      "height": 432,
+      "sampling": "coarse",
+      "sharpness": 181.0
+    }
+  ],
+  "observations": [
+    {
+      "id": "v-0001",
+      "frameIds": [
+        "f-006000",
+        "f-007500",
+        "f-009000"
+      ],
+      "startS": 6.0,
+      "endS": 9.0,
+      "kind": "action",
+      "label": "grate carrots",
+      "lexiconId": "carrot",
+      "description": "Carrots are being grated into a steel bowl.",
+      "confidence": 0.91,
+      "uncertainty": null
+    },
+    {
+      "id": "v-0002",
+      "frameIds": [
+        "f-012000"
+      ],
+      "startS": 12.0,
+      "endS": 12.0,
+      "kind": "ingredient",
+      "label": "carrot",
+      "lexiconId": "carrot",
+      "description": "A bowl of grated orange carrots.",
+      "confidence": 0.88,
+      "uncertainty": null
+    },
+    {
+      "id": "v-0003",
+      "frameIds": [
+        "f-018500"
+      ],
+      "startS": 18.5,
+      "endS": 18.5,
+      "kind": "utensil",
+      "label": "spoon",
+      "lexiconId": null,
+      "description": "A steel spoon is held over the pan.",
+      "confidence": 0.86,
+      "uncertainty": null
+    },
+    {
+      "id": "v-0004",
+      "frameIds": [
+        "f-018500",
+        "f-019000"
+      ],
+      "startS": 18.5,
+      "endS": 19.0,
+      "kind": "ingredient",
+      "label": "ghee",
+      "lexiconId": "ghee",
+      "description": "Golden ghee is added from the spoon into the pan.",
+      "confidence": 0.74,
+      "uncertainty": "The spoon's size cannot be judged from the frames."
+    },
+    {
+      "id": "v-0005",
+      "frameIds": [
+        "f-030000",
+        "f-032500",
+        "f-041000"
+      ],
+      "startS": 30.0,
+      "endS": 41.0,
+      "kind": "action",
+      "label": "stir carrots",
+      "lexiconId": "carrot",
+      "description": "Grated carrots are stirred in the pan with a spatula.",
+      "confidence": 0.89,
+      "uncertainty": null
+    },
+    {
+      "id": "v-0006",
+      "frameIds": [
+        "f-056500"
+      ],
+      "startS": 56.5,
+      "endS": 56.5,
+      "kind": "texture",
+      "label": "glossy carrots",
+      "lexiconId": "carrot",
+      "description": "The carrots look glossy and slightly darker.",
+      "confidence": 0.8,
+      "uncertainty": null
+    },
+    {
+      "id": "v-0007",
+      "frameIds": [
+        "f-071000",
+        "f-072000",
+        "f-073000"
+      ],
+      "startS": 71.0,
+      "endS": 73.0,
+      "kind": "action",
+      "label": "pour milk",
+      "lexiconId": "milk",
+      "description": "Milk is poured from a steel container into the pan.",
+      "confidence": 0.9,
+      "uncertainty": "The amount of milk is not visible."
+    },
+    {
+      "id": "v-0008",
+      "frameIds": [
+        "f-092000"
+      ],
+      "startS": 92.0,
+      "endS": 92.0,
+      "kind": "texture",
+      "label": "thick mixture",
+      "lexiconId": null,
+      "description": "The mixture looks thick; most of the milk has evaporated.",
+      "confidence": 0.78,
+      "uncertainty": null
+    },
+    {
+      "id": "v-0009",
+      "frameIds": [
+        "f-096500",
+        "f-097500"
+      ],
+      "startS": 96.5,
+      "endS": 97.5,
+      "kind": "action",
+      "label": "add sugar",
+      "lexiconId": "sugar",
+      "description": "Sugar is added from a bowl.",
+      "confidence": 0.84,
+      "uncertainty": "The amount of sugar cannot be measured from the frames."
+    },
+    {
+      "id": "v-0010",
+      "frameIds": [
+        "f-111000",
+        "f-112500"
+      ],
+      "startS": 111.0,
+      "endS": 112.5,
+      "kind": "ingredient",
+      "label": "cardamom powder",
+      "lexiconId": "cardamom",
+      "description": "A pinch of light-green powder is sprinkled into the pan.",
+      "confidence": 0.63,
+      "uncertainty": "Identity from the frames alone is uncertain."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e-0001",
+      "kind": "speech",
+      "startS": 1.2,
+      "endS": 4.6,
+      "utteranceId": "u-0001",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "आज हम दादी वाला गाजर का हलवा बनाएंगे।",
+      "translationEn": "Today we will make Grandma's carrot halwa.",
+      "observation": null,
+      "confidence": 0.934,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0002",
+      "kind": "speech",
+      "startS": 5.1,
+      "endS": 8.3,
+      "utteranceId": "u-0002",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "पहले 500 gram गाजर लो और grate कर लो",
+      "translationEn": "First take 500 grams of carrots and grate them.",
+      "observation": null,
+      "confidence": 0.931,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0003",
+      "kind": "speech",
+      "startS": 12.4,
+      "endS": 15.0,
+      "utteranceId": "u-0003",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "गाजर को अच्छे से कद्दूकस करना है",
+      "translationEn": "Grate the carrots well.",
+      "observation": null,
+      "confidence": 0.937,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0004",
+      "kind": "speech",
+      "startS": 18.2,
+      "endS": 19.6,
+      "utteranceId": "u-0004",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "थोड़ा सा घी डाल दो",
+      "translationEn": "Add a little ghee.",
+      "observation": null,
+      "confidence": 0.932,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0005",
+      "kind": "speech",
+      "startS": 21.0,
+      "endS": 24.8,
+      "utteranceId": "u-0005",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "घी गरम होने दो फिर गाजर डालो",
+      "translationEn": "Let the ghee heat up, then add the carrots.",
+      "observation": null,
+      "confidence": 0.94,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0006",
+      "kind": "speech",
+      "startS": 30.2,
+      "endS": 34.0,
+      "utteranceId": "u-0006",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "अब इसे अच्छे से भूनना है",
+      "translationEn": "Now sauté it well.",
+      "observation": null,
+      "confidence": 0.942,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0007",
+      "kind": "speech",
+      "startS": 40.5,
+      "endS": 44.0,
+      "utteranceId": "u-0007",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "दस minute तक चलाते रहो",
+      "translationEn": "Keep stirring for ten minutes.",
+      "observation": null,
+      "confidence": 0.94,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0008",
+      "kind": "speech",
+      "startS": 55.0,
+      "endS": 58.6,
+      "utteranceId": "u-0008",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "देखो अब रंग बदलने लगा है",
+      "translationEn": "Look, the colour has started to change.",
+      "observation": null,
+      "confidence": 0.933,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0009",
+      "kind": "speech",
+      "startS": 79.0,
+      "endS": 82.5,
+      "utteranceId": "u-0009",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "अब इसे पकने दो जब तक सूख न जाए",
+      "translationEn": "Now let it cook until it dries.",
+      "observation": null,
+      "confidence": 0.934,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0010",
+      "kind": "speech",
+      "startS": 95.2,
+      "endS": 98.4,
+      "utteranceId": "u-0010",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "अब चीनी डालो",
+      "translationEn": "Now add the sugar.",
+      "observation": null,
+      "confidence": 0.92,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0011",
+      "kind": "speech",
+      "startS": 110.0,
+      "endS": 114.2,
+      "utteranceId": "u-0011",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "थोड़ी इलाइची पाउडर डालो",
+      "translationEn": "Add a little cardamom powder.",
+      "observation": null,
+      "confidence": 0.84,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0012",
+      "kind": "speech",
+      "startS": 128.0,
+      "endS": 131.6,
+      "utteranceId": "u-0012",
+      "frameId": null,
+      "observationId": null,
+      "textOriginal": "बस हलवा तैयार है।",
+      "translationEn": "That's it, the halwa is ready.",
+      "observation": null,
+      "confidence": 0.922,
+      "provenance": "spoken"
+    },
+    {
+      "id": "e-0013",
+      "kind": "frame",
+      "startS": 7.5,
+      "endS": 7.5,
+      "utteranceId": null,
+      "frameId": "f-007500",
+      "observationId": null,
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": null,
+      "confidence": null,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0014",
+      "kind": "frame",
+      "startS": 18.5,
+      "endS": 18.5,
+      "utteranceId": null,
+      "frameId": "f-018500",
+      "observationId": null,
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": null,
+      "confidence": null,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0015",
+      "kind": "frame",
+      "startS": 56.5,
+      "endS": 56.5,
+      "utteranceId": null,
+      "frameId": "f-056500",
+      "observationId": null,
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": null,
+      "confidence": null,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0016",
+      "kind": "frame",
+      "startS": 71.0,
+      "endS": 71.0,
+      "utteranceId": null,
+      "frameId": "f-071000",
+      "observationId": null,
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": null,
+      "confidence": null,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0017",
+      "kind": "frame",
+      "startS": 92.0,
+      "endS": 92.0,
+      "utteranceId": null,
+      "frameId": "f-092000",
+      "observationId": null,
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": null,
+      "confidence": null,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0018",
+      "kind": "frame",
+      "startS": 96.5,
+      "endS": 96.5,
+      "utteranceId": null,
+      "frameId": "f-096500",
+      "observationId": null,
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": null,
+      "confidence": null,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0019",
+      "kind": "frame",
+      "startS": 111.0,
+      "endS": 111.0,
+      "utteranceId": null,
+      "frameId": "f-111000",
+      "observationId": null,
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": null,
+      "confidence": null,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0020",
+      "kind": "visual_observation",
+      "startS": 6.0,
+      "endS": 9.0,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0001",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "Carrots are being grated into a steel bowl.",
+      "confidence": 0.91,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0021",
+      "kind": "visual_observation",
+      "startS": 12.0,
+      "endS": 12.0,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0002",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "A bowl of grated orange carrots.",
+      "confidence": 0.88,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0022",
+      "kind": "visual_observation",
+      "startS": 18.5,
+      "endS": 18.5,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0003",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "A steel spoon is held over the pan.",
+      "confidence": 0.86,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0023",
+      "kind": "visual_observation",
+      "startS": 18.5,
+      "endS": 19.0,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0004",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "Golden ghee is added from the spoon into the pan.",
+      "confidence": 0.74,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0024",
+      "kind": "visual_observation",
+      "startS": 30.0,
+      "endS": 41.0,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0005",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "Grated carrots are stirred in the pan with a spatula.",
+      "confidence": 0.89,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0025",
+      "kind": "visual_observation",
+      "startS": 56.5,
+      "endS": 56.5,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0006",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "The carrots look glossy and slightly darker.",
+      "confidence": 0.8,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0026",
+      "kind": "visual_observation",
+      "startS": 71.0,
+      "endS": 73.0,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0007",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "Milk is poured from a steel container into the pan.",
+      "confidence": 0.9,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0027",
+      "kind": "visual_observation",
+      "startS": 92.0,
+      "endS": 92.0,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0008",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "The mixture looks thick; most of the milk has evaporated.",
+      "confidence": 0.78,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0028",
+      "kind": "visual_observation",
+      "startS": 96.5,
+      "endS": 97.5,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0009",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "Sugar is added from a bowl.",
+      "confidence": 0.84,
+      "provenance": "visual"
+    },
+    {
+      "id": "e-0029",
+      "kind": "visual_observation",
+      "startS": 111.0,
+      "endS": 112.5,
+      "utteranceId": null,
+      "frameId": null,
+      "observationId": "v-0010",
+      "textOriginal": null,
+      "translationEn": null,
+      "observation": "A pinch of light-green powder is sprinkled into the pan.",
+      "confidence": 0.63,
+      "provenance": "visual"
+    }
+  ],
+  "alignment": [
+    {
+      "id": "ev-0001",
+      "startS": 1.2,
+      "endS": 4.6,
+      "utteranceIds": [
+        "u-0001"
+      ],
+      "observationIds": [],
+      "evidenceIds": [
+        "e-0001"
+      ],
+      "provenance": "spoken",
+      "alignmentScore": 0.0
+    },
+    {
+      "id": "ev-0002",
+      "startS": 5.1,
+      "endS": 9.0,
+      "utteranceIds": [
+        "u-0002"
+      ],
+      "observationIds": [
+        "v-0001"
+      ],
+      "evidenceIds": [
+        "e-0002",
+        "e-0013",
+        "e-0020"
+      ],
+      "provenance": "spoken_and_visual",
+      "alignmentScore": 0.82
+    },
+    {
+      "id": "ev-0003",
+      "startS": 12.0,
+      "endS": 15.0,
+      "utteranceIds": [
+        "u-0003"
+      ],
+      "observationIds": [
+        "v-0002"
+      ],
+      "evidenceIds": [
+        "e-0003",
+        "e-0021"
+      ],
+      "provenance": "spoken_and_visual",
+      "alignmentScore": 0.71
+    },
+    {
+      "id": "ev-0004",
+      "startS": 18.2,
+      "endS": 19.6,
+      "utteranceIds": [
+        "u-0004"
+      ],
+      "observationIds": [
+        "v-0003",
+        "v-0004"
+      ],
+      "evidenceIds": [
+        "e-0004",
+        "e-0014",
+        "e-0022",
+        "e-0023"
+      ],
+      "provenance": "spoken_and_visual",
+      "alignmentScore": 0.88
+    },
+    {
+      "id": "ev-0005",
+      "startS": 21.0,
+      "endS": 24.8,
+      "utteranceIds": [
+        "u-0005"
+      ],
+      "observationIds": [],
+      "evidenceIds": [
+        "e-0005"
+      ],
+      "provenance": "spoken",
+      "alignmentScore": 0.0
+    },
+    {
+      "id": "ev-0006",
+      "startS": 30.0,
+      "endS": 44.0,
+      "utteranceIds": [
+        "u-0006",
+        "u-0007"
+      ],
+      "observationIds": [
+        "v-0005"
+      ],
+      "evidenceIds": [
+        "e-0006",
+        "e-0007",
+        "e-0024"
+      ],
+      "provenance": "spoken_and_visual",
+      "alignmentScore": 0.79
+    },
+    {
+      "id": "ev-0007",
+      "startS": 55.0,
+      "endS": 58.6,
+      "utteranceIds": [
+        "u-0008"
+      ],
+      "observationIds": [
+        "v-0006"
+      ],
+      "evidenceIds": [
+        "e-0008",
+        "e-0015",
+        "e-0025"
+      ],
+      "provenance": "spoken_and_visual",
+      "alignmentScore": 0.84
+    },
+    {
+      "id": "ev-0008",
+      "startS": 71.0,
+      "endS": 73.0,
+      "utteranceIds": [],
+      "observationIds": [
+        "v-0007"
+      ],
+      "evidenceIds": [
+        "e-0016",
+        "e-0026"
+      ],
+      "provenance": "visual",
+      "alignmentScore": 0.0
+    },
+    {
+      "id": "ev-0009",
+      "startS": 79.0,
+      "endS": 92.0,
+      "utteranceIds": [
+        "u-0009"
+      ],
+      "observationIds": [
+        "v-0008"
+      ],
+      "evidenceIds": [
+        "e-0009",
+        "e-0017",
+        "e-0027"
+      ],
+      "provenance": "spoken_and_visual",
+      "alignmentScore": 0.66
+    },
+    {
+      "id": "ev-0010",
+      "startS": 95.2,
+      "endS": 98.4,
+      "utteranceIds": [
+        "u-0010"
+      ],
+      "observationIds": [
+        "v-0009"
+      ],
+      "evidenceIds": [
+        "e-0010",
+        "e-0018",
+        "e-0028"
+      ],
+      "provenance": "spoken_and_visual",
+      "alignmentScore": 0.86
+    },
+    {
+      "id": "ev-0011",
+      "startS": 110.0,
+      "endS": 114.2,
+      "utteranceIds": [
+        "u-0011"
+      ],
+      "observationIds": [
+        "v-0010"
+      ],
+      "evidenceIds": [
+        "e-0011",
+        "e-0019",
+        "e-0029"
+      ],
+      "provenance": "spoken_and_visual",
+      "alignmentScore": 0.69
+    },
+    {
+      "id": "ev-0012",
+      "startS": 128.0,
+      "endS": 131.6,
+      "utteranceIds": [
+        "u-0012"
+      ],
+      "observationIds": [],
+      "evidenceIds": [
+        "e-0012"
+      ],
+      "provenance": "spoken",
+      "alignmentScore": 0.0
+    }
+  ]
+}

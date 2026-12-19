@@ -1,0 +1,14 @@
+{
+  "expectedVersion": 1,
+  "answers": [
+    {
+      "clarificationId": "c-01",
+      "choice": "option",
+      "optionId": "opt-2",
+      "customQuantity": null,
+      "text": null
+    }
+  ],
+  "edits": [],
+  "finalize": false
+}

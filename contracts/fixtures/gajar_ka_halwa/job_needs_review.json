@@ -1,0 +1,79 @@
+{
+  "id": "job_01jfq3x9k2m8r7t6v5w4y3z2a1",
+  "status": "NEEDS_REVIEW",
+  "stageProgress": {
+    "normalize": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:00:43Z",
+      "finishedAt": "2026-12-18T10:00:55Z",
+      "detail": "Video prepared (02:16)"
+    },
+    "transcribe": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:00:55Z",
+      "finishedAt": "2026-12-18T10:02:30Z",
+      "detail": "12 sentences transcribed"
+    },
+    "frames_coarse": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:00:55Z",
+      "finishedAt": "2026-12-18T10:01:40Z",
+      "detail": "27 frames sampled"
+    },
+    "frames_dense": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:02:30Z",
+      "finishedAt": "2026-12-18T10:02:50Z",
+      "detail": "39 frames kept"
+    },
+    "speech_normalize": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:02:50Z",
+      "finishedAt": "2026-12-18T10:03:20Z",
+      "detail": "12 sentences translated"
+    },
+    "vision": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:03:20Z",
+      "finishedAt": "2026-12-18T10:05:00Z",
+      "detail": "8 of 8 video moments analysed"
+    },
+    "align": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:05:00Z",
+      "finishedAt": "2026-12-18T10:05:15Z",
+      "detail": "12 moments matched"
+    },
+    "synthesize": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:05:15Z",
+      "finishedAt": "2026-12-18T10:06:00Z",
+      "detail": "6 steps and 5 ingredients drafted"
+    },
+    "validate": {
+      "state": "done",
+      "startedAt": "2026-12-18T10:06:00Z",
+      "finishedAt": "2026-12-18T10:06:40Z",
+      "detail": "1 question for you"
+    }
+  },
+  "error": null,
+  "attempts": 1,
+  "createdAt": "2026-12-18T10:00:00Z",
+  "updatedAt": "2026-12-18T10:06:40Z",
+  "currentRecipeVersion": 1,
+  "consent": {
+    "given": true,
+    "at": "2026-12-18T10:00:00Z",
+    "version": "2026-12-v1"
+  },
+  "media": {
+    "filename": "dadi_gajar_halwa.mp4",
+    "contentType": "video/mp4",
+    "sizeBytes": 48234567,
+    "durationS": 136.4,
+    "videoCodec": "h264",
+    "audioCodec": "aac"
+  },
+  "languageHint": "hi-en"
+}

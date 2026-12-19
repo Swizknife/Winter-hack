@@ -1,0 +1,379 @@
+{
+  "recipeId": "rcp_01jfq3x9k2m8r7t6v5w4y3z2a1",
+  "jobId": "job_01jfq3x9k2m8r7t6v5w4y3z2a1",
+  "version": 1,
+  "parentVersion": null,
+  "title": "Dadi's Gajar Ka Halwa",
+  "titleOriginal": "दादी वाला गाजर का हलवा",
+  "description": "Grandma's carrot halwa, cooked in ghee and milk.",
+  "servings": null,
+  "ingredients": [
+    {
+      "id": "i-01",
+      "name": "Carrots",
+      "nameOriginal": "गाजर",
+      "lexiconId": "carrot",
+      "quantity": {
+        "amount": 500.0,
+        "unit": "g",
+        "vagueUnit": null,
+        "descriptorOriginal": "500 gram",
+        "status": "observed",
+        "evidenceIds": [
+          "e-0002"
+        ],
+        "clarificationId": null
+      },
+      "evidenceIds": [
+        "e-0002",
+        "e-0020",
+        "e-0021"
+      ],
+      "provenance": "spoken_and_visual",
+      "notes": null
+    },
+    {
+      "id": "i-02",
+      "name": "Ghee",
+      "nameOriginal": "घी",
+      "lexiconId": "ghee",
+      "quantity": {
+        "amount": 1.0,
+        "unit": null,
+        "vagueUnit": "spoonful",
+        "descriptorOriginal": "थोड़ा सा",
+        "status": "estimated",
+        "evidenceIds": [
+          "e-0004",
+          "e-0014",
+          "e-0023"
+        ],
+        "clarificationId": "c-01"
+      },
+      "evidenceIds": [
+        "e-0004",
+        "e-0014",
+        "e-0022",
+        "e-0023"
+      ],
+      "provenance": "spoken_and_visual",
+      "notes": "Spoon size not confirmed."
+    },
+    {
+      "id": "i-03",
+      "name": "Milk",
+      "nameOriginal": null,
+      "lexiconId": "milk",
+      "quantity": {
+        "amount": null,
+        "unit": null,
+        "vagueUnit": null,
+        "descriptorOriginal": null,
+        "status": "unknown",
+        "evidenceIds": [
+          "e-0016",
+          "e-0026"
+        ],
+        "clarificationId": null
+      },
+      "evidenceIds": [
+        "e-0016",
+        "e-0026"
+      ],
+      "provenance": "visual",
+      "notes": "Seen being poured at 01:11. The cook did not mention it."
+    },
+    {
+      "id": "i-04",
+      "name": "Sugar",
+      "nameOriginal": "चीनी",
+      "lexiconId": "sugar",
+      "quantity": {
+        "amount": null,
+        "unit": null,
+        "vagueUnit": null,
+        "descriptorOriginal": null,
+        "status": "unknown",
+        "evidenceIds": [
+          "e-0010",
+          "e-0028"
+        ],
+        "clarificationId": null
+      },
+      "evidenceIds": [
+        "e-0010",
+        "e-0018",
+        "e-0028"
+      ],
+      "provenance": "spoken_and_visual",
+      "notes": "The amount was not said or shown."
+    },
+    {
+      "id": "i-05",
+      "name": "Cardamom powder",
+      "nameOriginal": "इलायची पाउडर",
+      "lexiconId": "cardamom",
+      "quantity": {
+        "amount": 1.0,
+        "unit": null,
+        "vagueUnit": "pinch",
+        "descriptorOriginal": "थोड़ी",
+        "status": "estimated",
+        "evidenceIds": [
+          "e-0011",
+          "e-0029"
+        ],
+        "clarificationId": null
+      },
+      "evidenceIds": [
+        "e-0011",
+        "e-0019",
+        "e-0029"
+      ],
+      "provenance": "spoken_and_visual",
+      "notes": null
+    }
+  ],
+  "steps": [
+    {
+      "id": "s-01",
+      "order": 1,
+      "instructionEn": "Take 500 g of carrots and grate them.",
+      "instructionOriginal": "पहले 500 gram गाजर लो और grate कर लो",
+      "sourceUtteranceIds": [
+        "u-0002",
+        "u-0003"
+      ],
+      "evidenceIds": [
+        "e-0002",
+        "e-0003",
+        "e-0013",
+        "e-0020",
+        "e-0021"
+      ],
+      "startS": 5.1,
+      "endS": 15.0,
+      "provenance": "spoken_and_visual",
+      "visualCheckpoints": [],
+      "ingredientIds": [
+        "i-01"
+      ],
+      "statedDuration": null
+    },
+    {
+      "id": "s-02",
+      "order": 2,
+      "instructionEn": "Heat the ghee in a pan, add the grated carrots and sauté them well. Keep stirring for about 10 minutes, until the carrots look glossy.",
+      "instructionOriginal": "थोड़ा सा घी डाल दो … घी गरम होने दो फिर गाजर डालो … अब इसे अच्छे से भूनना है",
+      "sourceUtteranceIds": [
+        "u-0004",
+        "u-0005",
+        "u-0006",
+        "u-0007",
+        "u-0008"
+      ],
+      "evidenceIds": [
+        "e-0004",
+        "e-0005",
+        "e-0006",
+        "e-0007",
+        "e-0008",
+        "e-0014",
+        "e-0015",
+        "e-0022",
+        "e-0023",
+        "e-0024",
+        "e-0025"
+      ],
+      "startS": 18.2,
+      "endS": 58.6,
+      "provenance": "spoken_and_visual",
+      "visualCheckpoints": [
+        {
+          "description": "Carrots look glossy and slightly darker",
+          "frameId": "f-056500",
+          "tS": 56.5,
+          "evidenceIds": [
+            "e-0015",
+            "e-0025"
+          ]
+        }
+      ],
+      "ingredientIds": [
+        "i-02",
+        "i-01"
+      ],
+      "statedDuration": "दस minute"
+    },
+    {
+      "id": "s-03",
+      "order": 3,
+      "instructionEn": "Pour the milk into the pan.",
+      "instructionOriginal": null,
+      "sourceUtteranceIds": [],
+      "evidenceIds": [
+        "e-0016",
+        "e-0026"
+      ],
+      "startS": 71.0,
+      "endS": 73.0,
+      "provenance": "visual",
+      "visualCheckpoints": [],
+      "ingredientIds": [
+        "i-03"
+      ],
+      "statedDuration": null
+    },
+    {
+      "id": "s-04",
+      "order": 4,
+      "instructionEn": "Let it cook until the milk dries up and the mixture is thick.",
+      "instructionOriginal": "अब इसे पकने दो जब तक सूख न जाए",
+      "sourceUtteranceIds": [
+        "u-0009"
+      ],
+      "evidenceIds": [
+        "e-0009",
+        "e-0017",
+        "e-0027"
+      ],
+      "startS": 79.0,
+      "endS": 92.0,
+      "provenance": "spoken_and_visual",
+      "visualCheckpoints": [
+        {
+          "description": "The mixture looks thick and most of the milk has evaporated",
+          "frameId": "f-092000",
+          "tS": 92.0,
+          "evidenceIds": [
+            "e-0017",
+            "e-0027"
+          ]
+        }
+      ],
+      "ingredientIds": [],
+      "statedDuration": null
+    },
+    {
+      "id": "s-05",
+      "order": 5,
+      "instructionEn": "Add the sugar.",
+      "instructionOriginal": "अब चीनी डालो",
+      "sourceUtteranceIds": [
+        "u-0010"
+      ],
+      "evidenceIds": [
+        "e-0010",
+        "e-0018",
+        "e-0028"
+      ],
+      "startS": 95.2,
+      "endS": 98.4,
+      "provenance": "spoken_and_visual",
+      "visualCheckpoints": [],
+      "ingredientIds": [
+        "i-04"
+      ],
+      "statedDuration": null
+    },
+    {
+      "id": "s-06",
+      "order": 6,
+      "instructionEn": "Add a little cardamom powder. The halwa is ready.",
+      "instructionOriginal": "थोड़ी इलायची पाउडर डालो … बस हलवा तैयार है।",
+      "sourceUtteranceIds": [
+        "u-0011",
+        "u-0012"
+      ],
+      "evidenceIds": [
+        "e-0011",
+        "e-0012",
+        "e-0019",
+        "e-0029"
+      ],
+      "startS": 110.0,
+      "endS": 131.6,
+      "provenance": "spoken_and_visual",
+      "visualCheckpoints": [],
+      "ingredientIds": [
+        "i-05"
+      ],
+      "statedDuration": null
+    }
+  ],
+  "clarifications": [
+    {
+      "id": "c-01",
+      "kind": "quantity",
+      "target": {
+        "type": "ingredient",
+        "id": "i-02",
+        "field": "quantity"
+      },
+      "question": "At 00:18, the cook added a little ghee. Was it a teaspoon, tablespoon, another amount, or should we leave it as one spoonful?",
+      "atS": 18.2,
+      "evidenceIds": [
+        "e-0004",
+        "e-0014",
+        "e-0023"
+      ],
+      "options": [
+        {
+          "id": "opt-1",
+          "label": "Teaspoon",
+          "quantity": {
+            "amount": 1.0,
+            "unit": "tsp",
+            "vagueUnit": null,
+            "descriptorOriginal": "थोड़ा सा",
+            "status": "confirmed",
+            "evidenceIds": [
+              "e-0004",
+              "e-0014",
+              "e-0023"
+            ],
+            "clarificationId": "c-01"
+          }
+        },
+        {
+          "id": "opt-2",
+          "label": "Tablespoon",
+          "quantity": {
+            "amount": 1.0,
+            "unit": "tbsp",
+            "vagueUnit": null,
+            "descriptorOriginal": "थोड़ा सा",
+            "status": "confirmed",
+            "evidenceIds": [
+              "e-0004",
+              "e-0014",
+              "e-0023"
+            ],
+            "clarificationId": "c-01"
+          }
+        }
+      ],
+      "allowCustom": true,
+      "allowKeepApproximate": true,
+      "allowUnknown": false,
+      "blocking": true,
+      "status": "open",
+      "answer": null
+    }
+  ],
+  "validation": {
+    "status": "needs_review",
+    "issues": [
+      {
+        "code": "unsupported_exact_quantity",
+        "targetRef": "i-02.quantity",
+        "message": "The draft gave ghee as 1 tbsp, but no speech or label evidence contains that measurement. Downgraded to an estimated spoonful and asked the cook (c-01).",
+        "resolvedBy": "clarification"
+      }
+    ],
+    "validatorVersion": "validator-1.0+prompts-v1"
+  },
+  "createdBy": "pipeline",
+  "changeSummary": null,
+  "createdAt": "2026-12-18T10:06:40Z"
+}
