@@ -13,6 +13,7 @@ from backend.app.adapters.aws.clients import client
 from backend.app.api.deps import get_settings
 from backend.app.core.logging import get_logger
 from backend.app.core.settings import QueueMode, Settings
+from backend.app.repositories.health import table_check
 
 router = APIRouter(tags=["health"])
 log = get_logger("andaaz.health")
@@ -28,10 +29,9 @@ async def healthz() -> dict[str, str]:
 def _build_checks(settings: Settings) -> dict[str, Callable[[], Any]]:
     """Clients are created here, on the event-loop thread (boto3 sessions are not thread-safe
     to build from); the blocking calls themselves run in worker threads."""
-    ddb = client("dynamodb", settings)
     s3 = client("s3", settings)
     checks: dict[str, Callable[[], Any]] = {
-        "dynamodb": lambda: ddb.describe_table(TableName=settings.table_name),
+        "dynamodb": table_check(settings),
         "s3": lambda: s3.head_bucket(Bucket=settings.recipe_bucket),
     }
     if settings.queue_mode is QueueMode.SQS:
