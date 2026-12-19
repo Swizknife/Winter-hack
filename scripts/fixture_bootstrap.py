@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from botocore.exceptions import ClientError  # noqa: E402
 
 from backend.app.adapters.aws.clients import client  # noqa: E402
-from backend.app.core.settings import Settings  # noqa: E402
+from backend.app.core.settings import PipelineMode, Settings  # noqa: E402
 
 
 def queue_name(url: str) -> str:
@@ -94,4 +94,5 @@ def bootstrap(s: Settings) -> None:
 
 
 if __name__ == "__main__":
-    bootstrap(Settings())
+    # Only bucket/table/queue names are needed here, so AI model settings never block it.
+    bootstrap(Settings(pipeline_mode=PipelineMode.FIXTURE))
