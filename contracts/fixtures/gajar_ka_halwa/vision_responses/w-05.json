@@ -1,0 +1,45 @@
+{
+  "window_id": "w-05",
+  "frame_ids": [
+    "f-066000",
+    "f-071000",
+    "f-072000",
+    "f-073000",
+    "f-078000"
+  ],
+  "observations": [
+    {
+      "kind": "action",
+      "label": "pour milk",
+      "lexicon_id": "milk",
+      "description": "Milk is poured from a steel container into the pan.",
+      "frame_ids": [
+        "f-071000",
+        "f-072000",
+        "f-073000"
+      ],
+      "confidence": 0.9,
+      "uncertainty": "The amount of milk is not visible.",
+      "alternatives": []
+    }
+  ],
+  "actions": [
+    {
+      "verb": "pour",
+      "object_lexicon_id": "milk",
+      "start_frame_id": "f-071000",
+      "end_frame_id": "f-073000",
+      "description": "Milk is poured into the pan."
+    }
+  ],
+  "textures": [],
+  "colors": [
+    "white"
+  ],
+  "visible_labels": [],
+  "not_observable": [
+    "exact weight",
+    "temperature",
+    "smell"
+  ]
+}

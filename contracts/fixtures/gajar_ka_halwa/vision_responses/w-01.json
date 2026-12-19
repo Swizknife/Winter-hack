@@ -1,0 +1,43 @@
+{
+  "window_id": "w-01",
+  "frame_ids": [
+    "f-006000",
+    "f-007500",
+    "f-009000"
+  ],
+  "observations": [
+    {
+      "kind": "action",
+      "label": "grate carrots",
+      "lexicon_id": "carrot",
+      "description": "Carrots are being grated into a steel bowl.",
+      "frame_ids": [
+        "f-006000",
+        "f-007500",
+        "f-009000"
+      ],
+      "confidence": 0.91,
+      "uncertainty": null,
+      "alternatives": []
+    }
+  ],
+  "actions": [
+    {
+      "verb": "grate",
+      "object_lexicon_id": "carrot",
+      "start_frame_id": "f-006000",
+      "end_frame_id": "f-009000",
+      "description": "Carrots are grated into a bowl."
+    }
+  ],
+  "textures": [],
+  "colors": [
+    "orange"
+  ],
+  "visible_labels": [],
+  "not_observable": [
+    "exact weight",
+    "temperature",
+    "smell"
+  ]
+}

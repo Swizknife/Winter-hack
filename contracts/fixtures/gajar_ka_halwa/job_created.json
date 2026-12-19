@@ -1,0 +1,79 @@
+{
+  "id": "job_01jfq3x9k2m8r7t6v5w4y3z2a1",
+  "status": "CREATED",
+  "stageProgress": {
+    "normalize": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "transcribe": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "frames_coarse": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "frames_dense": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "speech_normalize": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "vision": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "align": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "synthesize": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "validate": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    }
+  },
+  "error": null,
+  "attempts": 0,
+  "createdAt": "2026-12-18T10:00:00Z",
+  "updatedAt": "2026-12-18T10:00:00Z",
+  "currentRecipeVersion": null,
+  "consent": {
+    "given": true,
+    "at": "2026-12-18T10:00:00Z",
+    "version": "2026-12-v1"
+  },
+  "media": {
+    "filename": "dadi_gajar_halwa.mp4",
+    "contentType": "video/mp4",
+    "sizeBytes": 48234567,
+    "durationS": null,
+    "videoCodec": null,
+    "audioCodec": null
+  },
+  "languageHint": "hi-en"
+}

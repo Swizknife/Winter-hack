@@ -1,0 +1,36 @@
+{
+  "window_id": "w-06",
+  "frame_ids": [
+    "f-078000",
+    "f-084000",
+    "f-090000",
+    "f-092000"
+  ],
+  "observations": [
+    {
+      "kind": "texture",
+      "label": "thick mixture",
+      "lexicon_id": null,
+      "description": "The mixture looks thick; most of the milk has evaporated.",
+      "frame_ids": [
+        "f-092000"
+      ],
+      "confidence": 0.78,
+      "uncertainty": null,
+      "alternatives": []
+    }
+  ],
+  "actions": [],
+  "textures": [
+    "thick"
+  ],
+  "colors": [
+    "deep orange"
+  ],
+  "visible_labels": [],
+  "not_observable": [
+    "exact weight",
+    "temperature",
+    "smell"
+  ]
+}

@@ -1,0 +1,353 @@
+[
+  {
+    "id": "f-000000",
+    "tS": 0.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-000000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 95.0
+  },
+  {
+    "id": "f-006000",
+    "tS": 6.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-006000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 132.0
+  },
+  {
+    "id": "f-007500",
+    "tS": 7.5,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-007500.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 169.0
+  },
+  {
+    "id": "f-009000",
+    "tS": 9.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-009000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 206.0
+  },
+  {
+    "id": "f-012000",
+    "tS": 12.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-012000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 123.0
+  },
+  {
+    "id": "f-017500",
+    "tS": 17.5,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-017500.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 160.0
+  },
+  {
+    "id": "f-018000",
+    "tS": 18.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-018000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 197.0
+  },
+  {
+    "id": "f-018500",
+    "tS": 18.5,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-018500.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 114.0
+  },
+  {
+    "id": "f-019000",
+    "tS": 19.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-019000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 151.0
+  },
+  {
+    "id": "f-020000",
+    "tS": 20.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-020000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 188.0
+  },
+  {
+    "id": "f-024000",
+    "tS": 24.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-024000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 105.0
+  },
+  {
+    "id": "f-030000",
+    "tS": 30.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-030000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 142.0
+  },
+  {
+    "id": "f-032500",
+    "tS": 32.5,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-032500.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 179.0
+  },
+  {
+    "id": "f-036000",
+    "tS": 36.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-036000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 96.0
+  },
+  {
+    "id": "f-041000",
+    "tS": 41.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-041000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 133.0
+  },
+  {
+    "id": "f-042000",
+    "tS": 42.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-042000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 170.0
+  },
+  {
+    "id": "f-048000",
+    "tS": 48.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-048000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 207.0
+  },
+  {
+    "id": "f-054000",
+    "tS": 54.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-054000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 124.0
+  },
+  {
+    "id": "f-056500",
+    "tS": 56.5,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-056500.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "scene",
+    "sharpness": 161.0
+  },
+  {
+    "id": "f-060000",
+    "tS": 60.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-060000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 198.0
+  },
+  {
+    "id": "f-066000",
+    "tS": 66.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-066000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 115.0
+  },
+  {
+    "id": "f-071000",
+    "tS": 71.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-071000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "motion",
+    "sharpness": 152.0
+  },
+  {
+    "id": "f-072000",
+    "tS": 72.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-072000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 189.0
+  },
+  {
+    "id": "f-073000",
+    "tS": 73.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-073000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "motion",
+    "sharpness": 106.0
+  },
+  {
+    "id": "f-078000",
+    "tS": 78.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-078000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 143.0
+  },
+  {
+    "id": "f-084000",
+    "tS": 84.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-084000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 180.0
+  },
+  {
+    "id": "f-090000",
+    "tS": 90.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-090000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 97.0
+  },
+  {
+    "id": "f-092000",
+    "tS": 92.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-092000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "scene",
+    "sharpness": 134.0
+  },
+  {
+    "id": "f-096000",
+    "tS": 96.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-096000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 171.0
+  },
+  {
+    "id": "f-096500",
+    "tS": 96.5,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-096500.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 208.0
+  },
+  {
+    "id": "f-097500",
+    "tS": 97.5,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-097500.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 125.0
+  },
+  {
+    "id": "f-102000",
+    "tS": 102.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-102000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 162.0
+  },
+  {
+    "id": "f-108000",
+    "tS": 108.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-108000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 199.0
+  },
+  {
+    "id": "f-111000",
+    "tS": 111.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-111000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 116.0
+  },
+  {
+    "id": "f-112500",
+    "tS": 112.5,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-112500.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "dense",
+    "sharpness": 153.0
+  },
+  {
+    "id": "f-114000",
+    "tS": 114.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-114000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 190.0
+  },
+  {
+    "id": "f-120000",
+    "tS": 120.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-120000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 107.0
+  },
+  {
+    "id": "f-126000",
+    "tS": 126.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-126000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 144.0
+  },
+  {
+    "id": "f-132000",
+    "tS": 132.0,
+    "s3Key": "jobs/job_01jfq3x9k2m8r7t6v5w4y3z2a1/frames/f-132000.jpg",
+    "width": 768,
+    "height": 432,
+    "sampling": "coarse",
+    "sharpness": 181.0
+  }
+]
