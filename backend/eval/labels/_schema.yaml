@@ -1,0 +1,127 @@
+# JSON Schema (draft 2020-12, written in YAML) for one evaluation label file:
+#   backend/eval/labels/<videoId>.yaml
+# Source: docs/EVALUATION.md §3. Owner: M3.
+# Files whose name starts with "_" (this schema, _example.yaml) are not labels.
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "andaaz-se/eval/label/1"
+title: Evaluation label for one consented video
+type: object
+additionalProperties: false
+required: [videoId, durationS, dish, transcript, ingredients, steps, visualEvents, checkpoints,
+           clarificationsExpected, labeler, reviewer]
+properties:
+  videoId:
+    description: Matches the file name, the consent record and the S3 key eval/videos/<videoId>.mp4
+    type: string
+    pattern: "^v\\d{3}_[a-z0-9_]+$"
+  durationS: {type: number, exclusiveMinimum: 0}
+  dish: {type: string, minLength: 1}
+
+  transcript:
+    description: Reference speech, by a fluent Hindi speaker. Original script; English separately.
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [startS, endS, original, english]
+      properties:
+        startS: {$ref: "#/$defs/seconds"}
+        endS: {$ref: "#/$defs/seconds"}
+        original: {type: string, minLength: 1}
+        english: {type: string, minLength: 1}
+
+  ingredients:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [lexiconId, expectedQuantity]
+      properties:
+        lexiconId: {type: string, pattern: "^[a-z0-9_]+$"}
+        expectedQuantity: {$ref: "#/$defs/quantity"}
+        evidence:
+          type: object
+          additionalProperties: false
+          minProperties: 1
+          properties:
+            spokenAtS: {$ref: "#/$defs/seconds"}
+            visibleAtS: {$ref: "#/$defs/seconds"}
+        mustAskClarification: {type: boolean, default: false}
+        visualOnly: {type: boolean, default: false}
+
+  steps:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      additionalProperties: false
+      required: [order, startS, endS, text]
+      properties:
+        order: {type: integer, minimum: 1}
+        startS: {$ref: "#/$defs/seconds"}
+        endS: {$ref: "#/$defs/seconds"}
+        text: {type: string, minLength: 1}
+
+  visualEvents:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [atS, kind, object, spoken]
+      properties:
+        atS: {$ref: "#/$defs/seconds"}
+        kind:
+          enum: [add, pour, stir, fry, mix, grate, chop, boil, simmer, mash, garnish, other]
+        object: {type: string, minLength: 1}
+        spoken: {type: boolean}
+
+  checkpoints:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [atS, text]
+      properties:
+        atS: {$ref: "#/$defs/seconds"}
+        text: {type: string, minLength: 1}
+
+  clarificationsExpected:
+    description: What a careful human assistant would ask. Matched by target and kind.
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [target, kind]
+      properties:
+        target:
+          description: "<lexiconId>.<field> for ingredients, or s<order>.<field> for steps"
+          type: string
+          pattern: "^([a-z0-9_]+|s\\d+)\\.(quantity|name|instruction_en|description)$"
+        kind: {enum: [quantity, ingredient_identity, visual_observation, missing_info]}
+
+  labeler: {$ref: "#/$defs/member"}
+  reviewer: {$ref: "#/$defs/member"}
+
+$defs:
+  seconds: {type: number, minimum: 0}
+  member: {enum: [M1, M2, M3, M4]}
+  quantity:
+    description: Same status rules as INTEGRATION_CONTRACT §5.4
+    type: object
+    additionalProperties: false
+    required: [status]
+    properties:
+      amount: {type: number, exclusiveMinimum: 0}
+      unit: {enum: [g, kg, ml, l, tsp, tbsp, cup, piece]}
+      vagueUnit: {type: string}
+      status: {enum: [observed, estimated, confirmed, unknown]}
+    allOf:
+      - not: {required: [unit, vagueUnit]}
+      - if: {properties: {status: {const: observed}}}
+        then: {required: [amount, unit]}
+      - if: {properties: {status: {const: estimated}}}
+        then: {not: {required: [unit]}}
+      - if: {properties: {status: {const: unknown}}}
+        then: {not: {anyOf: [{required: [amount]}, {required: [unit]}]}}
+      - if: {properties: {status: {const: confirmed}}}
+        then: false   # labels describe the video; only a user answer can confirm

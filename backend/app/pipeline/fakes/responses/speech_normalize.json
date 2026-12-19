@@ -1,0 +1,286 @@
+{
+  "items": [
+    {
+      "utteranceId": "u-0001",
+      "textOriginal": "आज हम दादी वाला गाजर का हलवा बनाएंगे।",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Today we will make Grandma's carrot halwa.",
+      "mentions": []
+    },
+    {
+      "utteranceId": "u-0002",
+      "textOriginal": "पहले 500 gram गाजर लो और grate कर लो",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "First take 500 grams of carrots and grate them.",
+      "mentions": [
+        {
+          "span": "500 gram",
+          "kind": "quantity",
+          "lexiconId": null,
+          "numeralParsed": 500,
+          "unitParsed": "g"
+        },
+        {
+          "span": "गाजर",
+          "kind": "ingredient",
+          "lexiconId": "carrot",
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "grate",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0003",
+      "textOriginal": "गाजर को अच्छे से कद्दूकस करना है",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Grate the carrots well.",
+      "mentions": [
+        {
+          "span": "गाजर",
+          "kind": "ingredient",
+          "lexiconId": "carrot",
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "कद्दूकस",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0004",
+      "textOriginal": "थोड़ा सा घी डाल दो",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Add a little ghee.",
+      "mentions": [
+        {
+          "span": "थोड़ा सा",
+          "kind": "quantity",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": "thoda_sa"
+        },
+        {
+          "span": "घी",
+          "kind": "ingredient",
+          "lexiconId": "ghee",
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "डाल दो",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0005",
+      "textOriginal": "घी गरम होने दो फिर गाजर डालो",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Let the ghee heat up, then add the carrots.",
+      "mentions": [
+        {
+          "span": "घी",
+          "kind": "ingredient",
+          "lexiconId": "ghee",
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "गरम होने दो",
+          "kind": "cue",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "गाजर",
+          "kind": "ingredient",
+          "lexiconId": "carrot",
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "डालो",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0006",
+      "textOriginal": "अब इसे अच्छे से भूनना है",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Now sauté it well.",
+      "mentions": [
+        {
+          "span": "भूनना",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0007",
+      "textOriginal": "दस minute तक चलाते रहो",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Keep stirring for ten minutes.",
+      "mentions": [
+        {
+          "span": "दस minute",
+          "kind": "time",
+          "lexiconId": null,
+          "numeralParsed": 10,
+          "unitParsed": "minute"
+        },
+        {
+          "span": "चलाते रहो",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0008",
+      "textOriginal": "देखो अब रंग बदलने लगा है",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Look, the colour has started to change.",
+      "mentions": [
+        {
+          "span": "रंग बदलने लगा",
+          "kind": "cue",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0009",
+      "textOriginal": "अब इसे पकने दो जब तक सूख न जाए",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Now let it cook until it dries.",
+      "mentions": [
+        {
+          "span": "पकने दो",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "सूख न जाए",
+          "kind": "cue",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0010",
+      "textOriginal": "अब चीनी डालो",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "Now add the sugar.",
+      "mentions": [
+        {
+          "span": "चीनी",
+          "kind": "ingredient",
+          "lexiconId": "sugar",
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "डालो",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0011",
+      "textOriginal": "थोड़ी इलाइची पाउडर डालो",
+      "textCorrected": "थोड़ी इलायची पाउडर डालो",
+      "corrections": [
+        {
+          "from": "इलाइची",
+          "to": "इलायची",
+          "reason": "misheard cooking term (low confidence)",
+          "lexiconId": "cardamom"
+        }
+      ],
+      "translationEn": "Add a little cardamom powder.",
+      "mentions": [
+        {
+          "span": "थोड़ी",
+          "kind": "quantity",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": "thoda_sa"
+        },
+        {
+          "span": "इलायची पाउडर",
+          "kind": "ingredient",
+          "lexiconId": "cardamom",
+          "numeralParsed": null,
+          "unitParsed": null
+        },
+        {
+          "span": "डालो",
+          "kind": "action",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    },
+    {
+      "utteranceId": "u-0012",
+      "textOriginal": "बस हलवा तैयार है।",
+      "textCorrected": null,
+      "corrections": [],
+      "translationEn": "That's it, the halwa is ready.",
+      "mentions": [
+        {
+          "span": "हलवा तैयार है",
+          "kind": "cue",
+          "lexiconId": null,
+          "numeralParsed": null,
+          "unitParsed": null
+        }
+      ]
+    }
+  ]
+}

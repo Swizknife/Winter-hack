@@ -1,0 +1,45 @@
+{
+  "window_id": "w-03",
+  "frame_ids": [
+    "f-030000",
+    "f-032500",
+    "f-036000",
+    "f-041000",
+    "f-042000"
+  ],
+  "observations": [
+    {
+      "kind": "action",
+      "label": "stir carrots",
+      "lexicon_id": "carrot",
+      "description": "Grated carrots are stirred in the pan with a spatula.",
+      "frame_ids": [
+        "f-030000",
+        "f-032500",
+        "f-041000"
+      ],
+      "confidence": 0.89,
+      "uncertainty": null,
+      "alternatives": []
+    }
+  ],
+  "actions": [
+    {
+      "verb": "stir",
+      "object_lexicon_id": "carrot",
+      "start_frame_id": "f-030000",
+      "end_frame_id": "f-041000",
+      "description": "Carrots are stirred in the pan."
+    }
+  ],
+  "textures": [],
+  "colors": [
+    "orange"
+  ],
+  "visible_labels": [],
+  "not_observable": [
+    "exact weight",
+    "temperature",
+    "smell"
+  ]
+}

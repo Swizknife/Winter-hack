@@ -1,0 +1,3 @@
+# One effort level higher for the roles where a mistake reaches the recipe.
+pipeline:
+  effort: {vision: xhigh, synthesis: xhigh, verifier: xhigh}

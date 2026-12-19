@@ -1,0 +1,2 @@
+# Keep what Transcribe heard. Nothing is corrected from the lexicon.
+pipeline: {asr_correction: false}

@@ -1,0 +1,76 @@
+# LocalStack mode: the whole app on one laptop, $0, no AWS account or card. Owner: M4.
+#   docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d --build
+# LocalStack (AWS open-source emulator, allowed by the Winter Hacks rules) stands in for
+# S3, SQS and DynamoDB. localhost.localstack.cloud resolves to 127.0.0.1 in public DNS and is
+# a network alias inside Compose, so presigned upload URLs work from the browser and containers.
+# 4.12.0 is the last Community image that starts without a LocalStack auth token.
+x-localstack-env: &localstack-env
+  ENV: test
+  PIPELINE_MODE: ${PIPELINE_MODE:-fixture}   # fixture = sample AI answers (option C)
+  QUEUE_MODE: sqs
+  AWS_ENDPOINT_URL: http://localhost.localstack.cloud:4566
+  AWS_ACCESS_KEY_ID: test               # LocalStack accepts any value; not a credential
+  AWS_SECRET_ACCESS_KEY: test
+  AWS_REGION: us-east-1
+  RECIPE_BUCKET: andaaz-local
+  JOBS_TABLE: andaaz-test
+  JOBS_QUEUE_URL: http://localhost.localstack.cloud:4566/000000000000/andaaz-test-jobs
+  JOBS_DLQ_URL: http://localhost.localstack.cloud:4566/000000000000/andaaz-test-jobs-dlq
+  APP_ORIGIN: http://localhost:8080
+  OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}   # option B: Ollama on the laptop
+
+services:
+  localstack:
+    image: localstack/localstack:4.12.0
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      SERVICES: s3,sqs,dynamodb,sts
+      PERSISTENCE: "0"
+    networks:
+      default:
+        aliases:
+          - localhost.localstack.cloud
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4566/_localstack/health"]
+      interval: 5s
+      retries: 20
+
+  fixture-bootstrap:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: worker
+    environment: !override
+      <<: *localstack-env
+    env_file: !reset []
+    volumes: !reset []
+    command: ["python", "scripts/fixture_bootstrap.py"]
+    depends_on:
+      localstack:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    env_file: !reset []
+    volumes: !reset []
+    environment: !override
+      <<: *localstack-env
+    depends_on:
+      fixture-bootstrap:
+        condition: service_completed_successfully
+
+  worker:
+    env_file: !reset []
+    volumes: !reset []
+    environment: !override
+      <<: *localstack-env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      fixture-bootstrap:
+        condition: service_completed_successfully
+
+  caddy:
+    environment:
+      CSP_EXTRA_ORIGINS: http://localhost.localstack.cloud:4566
