@@ -10,6 +10,10 @@ An answer that does not fit the schema is asked for once more, with the errors, 
 calls of its pass (M3 prompt §14). If that one does not fit either, the stage fails with a retryable
 ``processing_failed``; a retry the budget cannot pay for leaves the window without that answer.
 
+When the stage itself is run again after such a failure, or after a timeout, the answers that had
+arrived are taken from ``model_answers/`` (pipeline/answers.py) and only the missing ones are asked
+for. They take nothing from the budget.
+
 Everything the model returns is checked by code (vision/checks.py) and anything it cites must be a
 frame it was shown. Observation IDs and times come from code. Logs and metrics carry counts only,
 never what was seen or said. ``vision_windows.json`` is written first and ``observations.json``
@@ -19,6 +23,7 @@ last, so the latter existing means the stage is done.
 from __future__ import annotations
 
 import dataclasses
+import itertools
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +33,9 @@ from typing import Any, Protocol, TypeVar
 from pydantic import ValidationError
 
 from backend.app.contracts.models import VisualObservation
-from backend.app.pipeline.agents.calls import retry_prompt, schema_errors
+from backend.app.pipeline.agents.calls import CUT_OFF, retry_prompt, schema_errors
+from backend.app.pipeline.agents.ports import AnswerCutOff
+from backend.app.pipeline.answers import SavedAnswers
 from backend.app.pipeline.config import (
     MAX_FRAMES_PER_CALL,
     PROMPT_VERSION,
@@ -54,6 +61,7 @@ from backend.app.pipeline.schemas.vision import (
     WindowStatus,
 )
 from backend.app.pipeline.speech.normalize_llm import speech_normalized_key
+from backend.app.pipeline.usage import ESCALATION
 from backend.app.pipeline.vision.checks import BadOutput, Checked, check_output
 from backend.app.pipeline.vision.consistency import (
     Calibrate,
@@ -66,6 +74,8 @@ from backend.app.pipeline.vision.ports import VisionModel, VisionRefused
 from backend.app.pipeline.vision.prompting import build_prompt, candidate_list, speech_for
 from backend.app.pipeline.vision.windows import SourceFrame, Window, build_windows, parse_frames
 
+ROLE = "vision"  # VISION_MODEL_ID
+ESCALATION_ROLE = ROLE + ESCALATION  # ESCALATION_MODEL_ID
 FAILED = "Visual analysis failed. You can retry."
 
 
@@ -91,12 +101,16 @@ class Answer:
 
 @dataclass
 class _Call:
-    """What is needed to ask a window again exactly as it was asked."""
+    """What is needed to ask a window again exactly as it was asked. ``run`` tells the identical
+    calls of self-consistency apart."""
 
     mode: Mode
     system: str
     user: str
     allowed: frozenset[str] | None
+    run: int = 0
+    question: str = ""  # where the answer is stored
+    saved: Answer | None = None  # the answer of an earlier run of the stage
 
 
 @dataclass
@@ -159,7 +173,27 @@ def _map[T, R](fn: Callable[[T], R], items: Sequence[T], workers: int) -> list[R
         return list(pool.map(fn, items))
 
 
-def _ask(vision: VisionModel, window: Window, call: _Call) -> Answer:
+def _look_up(answers: SavedAnswers, window: Window, call: _Call, role: str = ROLE) -> _Call:
+    """The call with its stored answer, when an earlier run of the stage got one."""
+    question = answers.question(
+        role,
+        mode=call.mode,
+        window=window.id,
+        system=call.system,
+        user=call.user,
+        frames=[f.s3_key for f in window.frames],
+        run=call.run,
+    )
+    found = answers.get(question, VisionWindowOutput)
+    saved = None
+    if found is not None:
+        saved = Answer(why="refused") if found.answer is None else Answer(found.answer)
+    return dataclasses.replace(call, question=question, saved=saved)
+
+
+def _ask(vision: VisionModel, window: Window, call: _Call, answers: SavedAnswers) -> Answer:
+    if call.saved is not None:
+        return call.saved
     request = VisionWindowInput(
         window_id=window.id,
         mode=call.mode,
@@ -170,11 +204,15 @@ def _ask(vision: VisionModel, window: Window, call: _Call) -> Answer:
     try:
         output = vision.analyze_window(request)
     except VisionRefused:
+        answers.put(call.question, None)
         return Answer(why="refused")
     except ValidationError as exc:
         return Answer(why="bad_output:schema", problem=schema_errors(exc))
+    except AnswerCutOff:
+        return Answer(why="bad_output:cut_off", problem=CUT_OFF)
     if not isinstance(output, VisionWindowOutput):
         return Answer(why="bad_output:schema", problem="- answer: not a VisionWindowOutput")
+    answers.put(call.question, output)
     return Answer(output)
 
 
@@ -184,14 +222,34 @@ def _ask_all(
     budget: CallBudget,
     concurrency: int,
     counts: dict[str, float],
+    saved: SavedAnswers,
+    cancelled: Callable[[], bool],
+    *,
+    required: bool = True,
 ) -> list[Answer]:
     """The answers to one pass, in order. The caller has taken its calls from the budget; the
-    retries are taken here, in the same order, once every first answer is in."""
+    retries are taken here, in the same order, once every first answer is in. A cancelled job stops
+    at the next window. When an error ends the pass early, the calls that were not made go back to
+    the budget. ``required``: an answer that does not fit even after the retry fails the stage."""
+    made = itertools.count()  # its next() is atomic, so the threads can share it
 
     def ask(pair: tuple[_State, _Call]) -> Answer:
-        return _ask(vision, pair[0].window, pair[1])
+        if cancelled():
+            raise StageCancelled()
+        if pair[1].saved is None:
+            next(made)
+        return _ask(vision, pair[0].window, pair[1], saved)
 
-    answers = _map(ask, asked, concurrency)
+    def ask_each(pairs: Sequence[tuple[_State, _Call]]) -> list[Answer]:
+        before = next(made) + 1
+        try:
+            return _map(ask, pairs, concurrency)
+        except BaseException:
+            taken = sum(call.saved is None for _, call in pairs)
+            budget.give_back("vision", taken - (next(made) - before))
+            raise
+
+    answers = ask_each(asked)
     again: list[tuple[int, tuple[_State, _Call]]] = []
     for i, ((st, call), answer) in enumerate(zip(asked, answers, strict=True)):
         if answer.problem is None:
@@ -202,9 +260,9 @@ def _ask_all(
         retry = dataclasses.replace(call, user=retry_prompt(call.user, answer.problem))
         again.append((i, (st, retry)))
     counts["calls_schema_retry"] += float(len(again))
-    second = _map(ask, [pair for _, pair in again], concurrency)
+    second = ask_each([pair for _, pair in again])
     for (i, (st, call)), answer in zip(again, second, strict=True):
-        if answer.problem is not None:
+        if answer.problem is not None and required:
             raise _failure(f"{call.mode}: no valid VisionWindowOutput after a retry")
         st.flags.append(f"{call.mode}:schema_retry")
         answers[i] = answer
@@ -275,11 +333,14 @@ def analyze_job_vision(
     max_frames: int = MAX_FRAMES_PER_CALL,
     concurrency: int = VISION_CONCURRENCY,
     split_overflow: bool = False,
+    escalation: VisionModel | None = None,
+    answers: SavedAnswers | None = None,
     cancelled: Callable[[], bool] = lambda: False,
     clock: Callable[[], float] = time.monotonic,
 ) -> StageOutcome:
     """Run ``vision`` for one job. Idempotent: an existing ``observations.json`` is returned without
-    any model call."""
+    any model call. ``escalation`` is the stronger model that looks once at the windows where the
+    vote did not decide (ESCALATION_ENABLED)."""
     out_key, windows_key = observations_key(job_id), vision_windows_key(job_id)
     if store.exists(out_key):
         keys = [windows_key, out_key] if store.exists(windows_key) else [out_key]
@@ -292,6 +353,7 @@ def analyze_job_vision(
     utterances, mentioned, frames = _read_inputs(job_id, store)
     lexicon = lexicon or default_lexicon()
     index = FuzzyIndex(lexicon)
+    saved = answers or SavedAnswers(store, job_id)
     by_id = {u["id"]: u for u in utterances}
     counts: dict[str, float] = {
         "calls_describe": 0.0,
@@ -324,6 +386,12 @@ def analyze_job_vision(
         )
     )
 
+    def ask_all(asked: Sequence[tuple[_State, _Call]]) -> list[Answer]:
+        return _ask_all(vision, asked, budget, concurrency, counts, saved, cancelled)
+
+    def new_calls(asked: Sequence[tuple[_State, _Call]]) -> float:
+        return float(sum(call.saved is None for _, call in asked))
+
     # pass 1: describe, one call per window with frames
     if cancelled():
         raise StageCancelled()
@@ -331,18 +399,18 @@ def analyze_job_vision(
     for st in states:
         if not st.window.frames:
             st.status = "no_visual_evidence"
-        elif not budget.take("vision"):
+            continue
+        system, user = build_prompt(
+            "describe", st.window, st.speech, candidate_list(st.speech_ids, lexicon)
+        )
+        call = _look_up(saved, st.window, _Call("describe", system, user, None))
+        if call.saved is None and not budget.take("vision"):
             st.status = "not_analyzed"
             st.flags.append("call_budget_exhausted")
-        else:
-            system, user = build_prompt(
-                "describe", st.window, st.speech, candidate_list(st.speech_ids, lexicon)
-            )
-            asked.append((st, _Call("describe", system, user, None)))
-    counts["calls_describe"] = float(len(asked))
-    for (st, call), answer in zip(
-        asked, _ask_all(vision, asked, budget, concurrency, counts), strict=True
-    ):
+            continue
+        asked.append((st, call))
+    counts["calls_describe"] = new_calls(asked)
+    for (st, call), answer in zip(asked, ask_all(asked), strict=True):
         st.described = _check(st, answer, call, lexicon, "describe")
         if st.described is None:
             st.status = "not_analyzed"
@@ -368,19 +436,17 @@ def analyze_job_vision(
                     ]
                 )
             )
-            if not budget.take("vision"):
-                st.flags.append("classify_skipped:call_budget_exhausted")
-                continue
             system, user = build_prompt(
                 "classify", st.window, st.speech, candidate_list(ids, lexicon), st.observations
             )
-            second.append(
-                (st, _Call("classify", system, user, frozenset(i for i in ids if i in lexicon)))
-            )
-        counts["calls_classify"] = float(len(second))
-        for (st, call), answer in zip(
-            second, _ask_all(vision, second, budget, concurrency, counts), strict=True
-        ):
+            allowed = frozenset(i for i in ids if i in lexicon)
+            call = _look_up(saved, st.window, _Call("classify", system, user, allowed))
+            if call.saved is None and not budget.take("vision"):
+                st.flags.append("classify_skipped:call_budget_exhausted")
+                continue
+            second.append((st, call))
+        counts["calls_classify"] = new_calls(second)
+        for (st, call), answer in zip(second, ask_all(second), strict=True):
             checked = _check(st, answer, call, lexicon, "classify")
             if checked is None:
                 continue
@@ -394,10 +460,11 @@ def analyze_job_vision(
                 st.flags.append("classify_returned_no_ingredients")
 
     # self-consistency: a vote on the top ingredient of windows that are not sure
+    undecided: list[tuple[_State, int]] = []
     if self_consistency_k > 1:
         if cancelled():
             raise StageCancelled()
-        unsure: list[tuple[_State, int, _Call]] = []
+        unsure: list[tuple[_State, int, list[_Call]]] = []
         for st in states:
             top = top_ingredient(st.observations, calibrate) if st.status == "analyzed" else None
             if (
@@ -406,19 +473,24 @@ def analyze_job_vision(
                 or calibrate(st.observations[top].confidence) >= sc_threshold
             ):
                 continue
-            if budget.remaining("vision") < self_consistency_k - 1:
+            runs = [
+                _look_up(saved, st.window, dataclasses.replace(st.last_call, run=n))
+                for n in range(1, self_consistency_k)
+            ]
+            needed = sum(call.saved is None for call in runs)
+            if budget.remaining("vision") < needed:
                 st.flags.append("self_consistency_skipped:call_budget_exhausted")
                 continue
-            for _ in range(self_consistency_k - 1):
+            for _ in range(needed):
                 budget.take("vision")
-            unsure.append((st, top, st.last_call))
-        reruns = [(st, call) for st, _, call in unsure for _ in range(self_consistency_k - 1)]
-        counts["calls_self_consistency"] = float(len(reruns))
-        answers = iter(_ask_all(vision, reruns, budget, concurrency, counts))
-        for st, top, call in unsure:
+            unsure.append((st, top, runs))
+        reruns = [(st, call) for st, _, runs in unsure for call in runs]
+        counts["calls_self_consistency"] = new_calls(reruns)
+        looks = iter(ask_all(reruns))
+        for st, top, runs in unsure:
             voters: list[VObs | None] = [st.observations[top]]
-            for _ in range(self_consistency_k - 1):
-                checked = _check(st, next(answers), call, lexicon, "self_consistency")
+            for call in runs:
+                checked = _check(st, next(looks), call, lexicon, "self_consistency")
                 voters.append(
                     None
                     if checked is None
@@ -440,6 +512,39 @@ def analyze_job_vision(
                     [v for v in voters if v is not None], vote.tally, st.window
                 )
                 st.flags.append("self_consistency:no_majority")
+                undecided.append((st, top))
+
+    # escalation: what the vote could not decide. What stays undecided becomes a question to the
+    # cook, as it does without this step, so nothing here can fail the job.
+    if escalation is not None:
+        if cancelled():
+            raise StageCancelled()
+        harder: list[tuple[_State, int, _Call]] = []
+        for st, top in undecided:
+            if st.last_call is None:
+                continue
+            call = _look_up(saved, st.window, st.last_call, ESCALATION_ROLE)
+            if call.saved is None and not budget.take("vision"):
+                st.flags.append("escalation_skipped:call_budget_exhausted")
+                continue
+            harder.append((st, top, call))
+        pairs = [(st, call) for st, _, call in harder]
+        counts["calls_escalation"] = new_calls(pairs)
+        found = _ask_all(
+            escalation, pairs, budget, concurrency, counts, saved, cancelled, required=False
+        )
+        for (st, top, call), answer in zip(harder, found, strict=True):
+            checked = _check(st, answer, call, lexicon, "escalation")
+            best = None if checked is None else top_ingredient(checked.observations, calibrate)
+            if checked is None or best is None:
+                continue
+            named = checked.observations[best]
+            if calibrate(named.confidence) < sc_threshold:
+                st.flags.append("escalation:not_sure_either")
+                continue
+            st.observations.insert(top, named)
+            st.status, st.ambiguity = "analyzed", None
+            st.flags.append("escalation:decided")
 
     # observation records, IDs and times from code
     times = {f.id: f.t_s for f in frames}
@@ -456,7 +561,7 @@ def analyze_job_vision(
                 label=o.label,
                 lexicon_id=o.lexicon_id,
                 description=o.description,
-                confidence=o.confidence,
+                confidence=calibrate(o.confidence),
                 uncertainty=o.uncertainty,
             )
             pending.append((record.start_s, record.end_s, w_index, o_index, record))
@@ -510,6 +615,7 @@ def analyze_job_vision(
         "windows_widened": float(sum(st.window.widened for st in states)),
         "frames_shown": float(sum(len(st.window.frames) for st in states)),
         **counts,
+        **saved.metrics(),
         "observations": float(len(observations)),
         "dropped_observations": n_flags("observation_dropped"),
         "visual_measurements": n_flags("visual_measurement"),

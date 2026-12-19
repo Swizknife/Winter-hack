@@ -1,0 +1,2 @@
+# The stronger model looks again at undecided windows and failed claims. Needs ESCALATION_MODEL_ID.
+pipeline: {escalation: true}

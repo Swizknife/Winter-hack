@@ -28,6 +28,16 @@ def test_concurrent_takes_never_exceed_the_limit() -> None:
     assert sum(taken) == 40 and budget.used("vision") == 40
 
 
+def test_calls_that_were_not_made_can_be_given_back() -> None:
+    budget = CallBudget(max_vision_calls=3)
+    for _ in range(3):
+        budget.take("vision")
+    budget.give_back("vision", 2)
+    assert budget.used("vision") == 1 and budget.take("vision")
+    with pytest.raises(ValueError):
+        budget.give_back("vision", 3)
+
+
 def test_negative_limits_are_rejected() -> None:
     with pytest.raises(ValueError):
         CallBudget(max_llm_calls=-1)

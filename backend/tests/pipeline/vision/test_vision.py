@@ -656,6 +656,103 @@ def test_other_model_errors_are_not_swallowed() -> None:
         run(one_window(), boom)
 
 
+# --- the worker runs the stage again --------------------------------------------------------------
+
+
+def timeout_on(call: int, then: Responder = ghee) -> Responder:
+    """Every answer arrives except that of the ``call``-th call."""
+    seen = iter(range(1, 1000))
+
+    def responder(r: VisionWindowInput) -> Any:
+        if next(seen) == call:
+            raise TimeoutError("read timed out")
+        return then(r)
+
+    return responder
+
+
+def unsure(r: VisionWindowInput) -> Any:
+    return ghee(r, confidence=0.4)
+
+
+@pytest.mark.parametrize("workers", [1, 3])
+@pytest.mark.parametrize("call", [1, 4, 5, 8])  # describe is 1 to 4, classify 5 to 8
+def test_a_retry_asks_only_for_the_answers_that_never_came(call: int, workers: int) -> None:
+    smooth = spread(4)
+    run(smooth, ghee)
+    store, budget, fake = spread(4), CallBudget(), FakeVision(timeout_on(call))
+
+    def stage() -> Any:
+        return analyze_job_vision(JOB, store=store, vision=fake, budget=budget, concurrency=workers)
+
+    with pytest.raises(TimeoutError):
+        stage()
+    arrived = len(fake.calls) - 1
+    assert budget.used("vision") == len(fake.calls)  # calls that were planned and not made are back
+    outcome = stage()
+    assert len(fake.calls) == 8 + 1 == budget.used("vision")  # two for each window, one lost
+    assert outcome.metrics.get("calls_reused", 0.0) == arrived
+    assert outcome.metrics["calls_describe"] + outcome.metrics["calls_classify"] == 8 - arrived
+    assert store.get_json(OBS) == smooth.get_json(OBS)
+    assert store.get_json(WINDOWS) == smooth.get_json(WINDOWS)
+
+
+def test_a_retry_after_20_windows_still_has_budget_for_the_second_pass() -> None:
+    store, budget, fake = spread(20), CallBudget(), FakeVision(timeout_on(20))
+    for _ in range(2):
+        try:
+            analyze_job_vision(JOB, store=store, vision=fake, budget=budget)
+        except TimeoutError:
+            continue
+    assert budget.used("vision") == len(fake.calls) == 40
+    skipped = [w for w in windows_of(store) if any("classify_skipped" in f for f in w["flags"])]
+    assert len(skipped) == 1  # only the call that was lost is missing
+
+
+def test_the_identical_calls_of_a_vote_are_kept_apart() -> None:
+    store, budget, fake = one_window(), CallBudget(), FakeVision(timeout_on(3, then=unsure))
+
+    def stage() -> Any:
+        return analyze_job_vision(
+            JOB, store=store, vision=fake, budget=budget, two_pass=False, concurrency=1
+        )
+
+    with pytest.raises(TimeoutError):
+        stage()  # the first look and one re-run arrive
+    outcome = stage()
+    assert len(fake.calls) == 4 and outcome.metrics["calls_self_consistency"] == 1.0
+    assert outcome.metrics["calls_reused"] == 2.0
+    assert "self_consistency:decided" in windows_of(store)[0]["flags"]
+
+
+def test_a_refused_window_stays_refused_when_the_stage_runs_again() -> None:
+    def second_fails(r: VisionWindowInput) -> Any:
+        if r.window_id == "w-01":
+            raise VisionRefused
+        raise TimeoutError("read timed out")
+
+    store = spread(2)
+    with pytest.raises(TimeoutError):
+        run(store, second_fails)
+    _, fake = run(store, ghee, two_pass=False)
+    assert [c.window_id for c in fake.calls] == ["w-02"]
+    assert [w["status"] for w in windows_of(store)] == ["not_analyzed", "analyzed"]
+
+
+def test_a_cancelled_job_stops_at_the_next_window() -> None:
+    store, fake = spread(5), FakeVision(ghee)
+    with pytest.raises(StageCancelled):
+        analyze_job_vision(
+            JOB,
+            store=store,
+            vision=fake,
+            budget=CallBudget(),
+            concurrency=1,
+            cancelled=lambda: len(fake.calls) >= 2,
+        )
+    assert len(fake.calls) == 2 and not store.exists(OBS)
+
+
 def test_windows_without_frames_are_flagged_and_cost_no_call() -> None:
     store = make_store([utterance("u-0001", 10.0, 12.0)], [frame(100.0)])
     outcome, fake = run(store, lambda r: ghee(r))
@@ -838,3 +935,67 @@ def test_metrics_and_detail_hold_counts_only() -> None:
     for u in store.get_json(speech_normalized_key(JOB))["transcript"]["utterances"]:
         assert u["textOriginal"] not in text
     assert "milk" not in outcome.detail
+
+
+# --- calibration and escalation -------------------------------------------------------------------
+
+
+def test_the_stored_confidence_is_the_calibrated_one() -> None:
+    store = one_window()
+    run(store, lambda r: ghee(r, confidence=0.9), two_pass=False, calibrate=lambda c: c - 0.2)
+    assert [o["confidence"] for o in store.get_json(OBS)] == [pytest.approx(0.7)]
+
+
+SPLIT_VOTE = ([("ghee", "ghee", 0.5)], [("butter", "butter", 0.6)], [("oil", "oil", 0.4)])
+
+
+def test_a_stronger_model_decides_what_the_vote_could_not() -> None:
+    store, harder = one_window(), FakeVision(scripted([("ghee", "ghee", 0.9)]))
+    outcome, fake = run(store, scripted(*SPLIT_VOTE), two_pass=False, escalation=harder)
+    assert [(o["label"], o["confidence"]) for o in store.get_json(OBS)] == [("ghee", 0.9)]
+    [window] = windows_of(store)
+    assert window["status"] == "analyzed" and window["ambiguity"] is None
+    assert "escalation:decided" in window["flags"]
+    assert len(fake.calls) == 3 and outcome.metrics["calls_escalation"] == 1.0
+    assert harder.calls[0].user == fake.calls[0].user  # the same question, and no hint of the vote
+
+
+def refuses(r: VisionWindowInput) -> Any:
+    raise VisionRefused
+
+
+@pytest.mark.parametrize(
+    "responder",
+    [
+        scripted([("ghee", "ghee", 0.4)]),  # not sure either
+        scripted([]),  # sees no ingredient
+        refuses,
+        lambda r: {"windowId": 1},  # never valid, not even after the retry
+    ],
+)
+def test_when_it_cannot_decide_either_the_cook_is_asked_as_before(responder: Responder) -> None:
+    store = one_window()
+    run(store, scripted(*SPLIT_VOTE), two_pass=False, escalation=FakeVision(responder))
+    [window] = windows_of(store)
+    assert store.get_json(OBS) == [] and window["status"] == "ambiguous"
+    assert len(window["ambiguity"]["candidates"]) == 3
+
+
+def test_only_undecided_windows_are_escalated_and_only_within_the_budget() -> None:
+    harder = FakeVision(ghee)
+    outcome, _ = run(one_window(), ghee, two_pass=False, escalation=harder)
+    assert harder.calls == [] and outcome.metrics["calls_escalation"] == 0.0
+    store, budget = one_window(), CallBudget(max_vision_calls=3)
+    run(store, scripted(*SPLIT_VOTE), two_pass=False, escalation=harder, budget=budget)
+    assert harder.calls == []
+    assert "escalation_skipped:call_budget_exhausted" in windows_of(store)[0]["flags"]
+
+
+def test_an_escalated_answer_is_saved_apart_from_the_first_models_answers() -> None:
+    store, harder = one_window(), FakeVision(scripted([("ghee", "ghee", 0.9)]))
+    run(store, scripted(*SPLIT_VOTE), two_pass=False, escalation=harder)
+    first = store.get_json(OBS)
+    del store.objects[OBS], store.objects[WINDOWS]
+    outcome, fake = run(store, scripted(), two_pass=False, escalation=harder)
+    assert fake.calls == [] and len(harder.calls) == 1 and store.get_json(OBS) == first
+    assert outcome.metrics["calls_reused"] == 4.0

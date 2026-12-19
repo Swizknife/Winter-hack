@@ -37,8 +37,42 @@ def _walk(node: Any) -> Iterator[tuple[str, Any]]:
             yield from _walk(v)
 
 
-def test_lexicon_has_at_least_150_entries() -> None:
-    assert len(load_lexicon()) >= 150  # G1 requirement; about 300 by G3
+def test_lexicon_has_about_300_entries() -> None:
+    assert len(load_lexicon()) >= 300  # docs/MODEL_STRATEGY.md §4 row 1
+
+
+# Said in nearly every video, and no food. As a lexicon term, one of them would be read as an
+# ingredient each time, and the custom vocabulary would pull the recognizer towards it.
+EVERYDAY = """
+आज हम पहले अब फिर इसके बाद थोड़ा सा डालो डालेंगे मिलाओ अच्छे से पकने दो पकाओ भूनना भूनो गरम ठंडा
+बारीक मोटा मोटी छोटा छोटी बड़ा बड़ी बड़े सफेद काला काली हरा हरी लाल पीला सुनहरा रंग खुशबू स्वाद
+देखो मिनट घंटा आधा डेढ़ ढाई कड़ाही पतीला कुकर ढक्कन ढक गैस आंच धीमी चलाते रहो जब तक सूख जाए
+उबाल पीस मसाला मसाले सब्जी सब्ज़ी रोटी पराठा हलवा खीर सलाद खाना घर दादी दोस्तों चैनल जरूर बहुत
+तैयार प्लेट मटका छलनी फ्रिज रात भर भिगो साफ निकाल अलग तलना कुछ नहीं अगर जो वाला सैलरी समान सेम
+aaj hum pehle phir thoda daalo milao bhuno garam barik chhota bada kala hara lal dekho matki kadhai
+dhakkan cooker gas ubaal sabzi sabji roti kheer halwa khana ghar dadi zaroor bahut taiyar raat agar
+"""
+
+
+def test_no_everyday_word_is_a_term() -> None:
+    assert [w for w in EVERYDAY.split() if default_lexicon().lookup(w) is not None] == []
+
+
+@pytest.mark.parametrize(
+    ("said", "food"),
+    [
+        ("आलू बुखारा डालो", "plum"),  # not a potato
+        ("कबाब चीनी", "cubeb"),  # not sugar
+        ("नारियल का दूध डालो", "coconut_milk"),  # neither coconut nor milk
+        ("नारियल पानी", "coconut_water"),
+        ("इमली का पानी", "tamarind_pulp"),
+        ("शाही जीरा", "caraway_seeds"),
+        ("हरा चना", "green_chickpeas"),
+        ("सिंघाड़े का आटा", "water_chestnut_flour"),
+    ],
+)
+def test_a_name_made_of_other_foods_is_one_food(said: str, food: str) -> None:
+    assert [m.entry.id for m in default_lexicon().find_in_text(said)] == [food]
 
 
 def test_every_lexicon_id_used_in_fixtures_and_labels_exists() -> None:

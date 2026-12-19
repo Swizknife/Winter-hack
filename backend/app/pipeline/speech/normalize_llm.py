@@ -17,6 +17,9 @@ Code checks. §2.5 lists the first four; the ones marked * are added here:
   the mention is marked ``conflict`` and cannot support an ``observed`` quantity;
 - * a mention's span must occur in the text, and an unknown ``lexiconId`` becomes null.
 
+Utterances without an answer (the call limit, a refusal) are ``not_analyzed``: they keep the cook's
+own words, without translation or mentions, and the job goes on.
+
 ``transcript.json`` is never changed. ``speech_normalized.json`` holds the merged transcript
 (``textCorrected``, ``translationEn``) that later stages read, plus the checked items. Logs and
 metrics carry counts only, no text.
@@ -32,7 +35,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from backend.app.pipeline.agents.calls import ask
+from backend.app.pipeline.agents.ports import ModelRefused
 from backend.app.pipeline.agents.ports import TextModel as TextModel
+from backend.app.pipeline.answers import SavedAnswers
 from backend.app.pipeline.config import MAX_UTTERANCES_PER_CALL, PROMPT_VERSION
 from backend.app.pipeline.context import CallBudget, StageCancelled, StageError, StageOutcome
 from backend.app.pipeline.keys import artifact_key, transcript_key
@@ -327,6 +332,7 @@ def normalize_job_speech(
     asr_correction: bool = True,
     effort: str = DEFAULT_EFFORT,
     max_per_call: int = MAX_UTTERANCES_PER_CALL,
+    answers: SavedAnswers | None = None,
     cancelled: Callable[[], bool] = lambda: False,
     clock: Callable[[], float] = time.monotonic,
 ) -> StageOutcome:
@@ -350,6 +356,7 @@ def normalize_job_speech(
     utterances = _utterances(transcript)
     lexicon = lexicon or default_lexicon()
     index = FuzzyIndex(lexicon)
+    answers = answers or SavedAnswers(store, job_id)
     counts = _Counts()
     checked: dict[str, _Checked] = {}
     started = clock()
@@ -359,22 +366,28 @@ def normalize_job_speech(
             raise StageCancelled()
         system, user = build_prompt(chunk, index)
         used = budget.used("llm")
-        output = ask(
-            text_model,
-            budget,
-            role=ROLE,
-            system=system,
-            user=user,
-            schema=SpeechNormalizationOutput,
-            effort=effort,
-            failed=FAILED,
-        )
+        why = "call_budget_exhausted"
+        try:
+            output = ask(
+                text_model,
+                budget,
+                role=ROLE,
+                system=system,
+                user=user,
+                schema=SpeechNormalizationOutput,
+                effort=effort,
+                failed=FAILED,
+                answers=answers,
+            )
+        except ModelRefused:
+            output, why = None, "refused"
+            counts.add("refusals")
+        counts.add("calls", budget.used("llm") - used)
         if output is None:
             for u in chunk:
-                checked[u["id"]] = _empty(u["id"], "not_analyzed", ["call_budget_exhausted"])
+                checked[u["id"]] = _empty(u["id"], "not_analyzed", [why])
             counts.add("not_analyzed", len(chunk))
             continue
-        counts.add("calls", budget.used("llm") - used)
         checked.update(
             check_output(chunk, output, lexicon, asr_correction=asr_correction, counts=counts)
         )
@@ -397,6 +410,7 @@ def normalize_job_speech(
         "utterances": float(len(utterances)),
         "calls": 0.0,
         **counts.values,
+        **answers.metrics(),
         "latency_s": round(clock() - started, 3),
     }
     n, done = len(utterances), int(counts.values.get("translated", 0))
@@ -404,6 +418,8 @@ def normalize_job_speech(
         detail = "No speech to process."
     else:
         detail = f"{done} of {n} spoken sentence{'s' if n != 1 else ''} translated."
-        if counts.values.get("not_analyzed"):
+        if counts.values.get("refusals"):
+            detail += " Some speech could not be analyzed."
+        elif counts.values.get("not_analyzed"):
             detail += " Some speech was not analyzed because the model-call limit was reached."
     return StageOutcome([key], detail, metrics)

@@ -20,6 +20,7 @@ from backend.app.pipeline.keys import (
     validation_key,
 )
 from backend.app.pipeline.prompts import EVIDENCE_PREAMBLE, load_prompt
+from backend.app.pipeline.schemas.base import wire
 from backend.app.pipeline.speech.normalize_llm import speech_normalized_key
 from backend.app.pipeline.validation.stage import validate_job_recipe
 
@@ -262,6 +263,53 @@ def test_unchecked_claims_are_never_passed_off_as_checked(why: str) -> None:
     assert c["target"]["id"] == ("s-02" if why == "silent_on_one" else "s-01")
 
 
+# --- escalation (ESCALATION_ENABLED)
+# -------------------------------------------------------------------------------
+
+
+def test_a_stronger_model_looks_again_only_at_the_claims_that_failed() -> None:
+    failed = {"i-02.name": "insufficient", "s-03.instruction": "contradicted"}
+    r = cook(
+        kitchen(),
+        GOOD,
+        verdicts=[failed, {"s-03.instruction": "contradicted"}],
+        escalate=True,
+        repair_threshold=1.0,
+    )
+    first, second = (
+        (c["role"], a)
+        for c, (n, a) in zip(r.model.calls, r.model.asked, strict=True)
+        if n[0] == "C"
+    )
+    assert first[0] == "verifier" and second[0] == "verifier_escalation"
+    assert {c["claimRef"] for c in second[1]["claims"]} == set(failed)
+    assert "insufficient" not in json.dumps(second[1])  # it is not told the first verdict
+    assert r.foods() == ["carrot", "sugar", "milk"]  # overruled, so the sugar stays
+    assert [c["target"]["id"] for c in r.questions()] == ["s-03"]  # confirmed, so the cook is asked
+
+
+def test_without_the_flag_there_is_no_second_look() -> None:
+    r = cook(kitchen(), GOOD, verdicts=[{"i-02.name": "insufficient"}], repair_threshold=1.0)
+    assert {c["role"] for c in r.model.calls} == {"agent", "verifier"}
+    assert r.foods() == ["carrot", "milk"]
+
+
+@pytest.mark.parametrize("why", ["refused", "invalid", "no_budget"])
+def test_the_first_verdict_stands_when_the_second_look_gives_none(why: str) -> None:
+    second: dict[str, str | None] = {"refuse": None} if why == "refused" else {}
+    if why == "invalid":
+        second = {"i-02.name": "perhaps"}
+    r = cook(
+        kitchen(),
+        GOOD,
+        verdicts=[{"i-02.name": "insufficient"}, second],
+        escalate=True,
+        repair_threshold=1.0,
+        budget=CallBudget(max_llm_calls=2 if why == "no_budget" else 8),
+    )
+    assert r.foods() == ["carrot", "milk"] and r.outcome.metrics["claims_unverified"] == 0.0
+
+
 # --- the repair round
 # ------------------------------------------------------------------------------
 
@@ -293,7 +341,8 @@ def test_a_bad_draft_is_repaired_once_with_the_problems_listed() -> None:
 
 def test_there_is_never_a_second_repair_and_what_is_left_is_downgraded() -> None:
     r = cook(kitchen(), BAD, BAD)
-    assert r.model.count("RecipeDraft") == 2 and r.model.count("ClaimVerdicts") == 2
+    # The second draft makes the same claims, so the verifier's answer is already there.
+    assert r.model.count("RecipeDraft") == 2 and r.model.count("ClaimVerdicts") == 1
     assert all(i["quantity"]["status"] != "observed" for i in r.recipe["ingredients"])
     assert "900" not in json.dumps([r.recipe["steps"], r.recipe["ingredients"]])
 
@@ -615,3 +664,41 @@ def test_metrics_hold_numbers_only_and_earlier_stages_are_included() -> None:
     assert all(isinstance(v, float) for stage in stored["stages"].values() for v in stage.values())
     text = json.dumps(stored, ensure_ascii=False) + r.outcome.detail
     assert all(word not in text.lower() for word in ("carrot", "sugar", "गाजर", "चीनी"))
+
+
+def test_a_retry_after_a_timeout_in_the_repair_round_repeats_no_finished_call() -> None:
+    class SlowOnce(ScriptedModel):
+        """The verifier's second call is lost."""
+
+        failed = False
+
+        def structured(self, **question: Any) -> Any:
+            answer = super().structured(**question)
+            if self.count("ClaimVerdicts") == 2 and not self.failed:
+                self.failed = True
+                raise TimeoutError("read timed out")
+            return answer
+
+    store, model, budget = kitchen(), SlowOnce([BAD, GOOD]), CallBudget()
+    repository = MemoryRecipes()
+    synthesize_job_recipe(JOB, store=store, text_model=model, budget=budget)
+
+    def stage() -> Any:
+        return validate_job_recipe(
+            JOB,
+            store=store,
+            repository=repository,
+            text_model=model,
+            budget=budget,
+            now=lambda: NOW,
+        )
+
+    with pytest.raises(TimeoutError):
+        stage()
+    outcome = stage()
+    # two drafts and two checks, and the one check that was lost
+    assert len(model.calls) == budget.used("llm") == 5
+    assert outcome.metrics["calls"] == 1.0 and outcome.metrics["calls_reused"] == 2.0
+    recipe = repository.get_recipe(JOB)
+    smooth = cook(kitchen(), BAD, GOOD)
+    assert recipe is not None and wire(recipe) == smooth.recipe

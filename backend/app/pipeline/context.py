@@ -32,6 +32,14 @@ class StageError(Exception):
         self.log_detail = log_detail
 
 
+def require_consent(given: bool) -> None:
+    """Nothing of a video is sent to a model or another service without it (SECURITY.md row 12)."""
+    if not given:
+        raise StageError(
+            "invalid_request", False, "Consent is required before the video is processed."
+        )
+
+
 class StageCancelled(StageError):
     """The job was cancelled while a stage was waiting. The runner sees status CANCELLED and records
     no error."""
@@ -57,7 +65,8 @@ class CallBudget:
     concurrently.
 
     A stage calls ``take(kind)`` right before each model call and skips the call when it returns
-    False. What is skipped is recorded as not analyzed; it never fails the job.
+    False. What is skipped is recorded as not analyzed; it never fails the job. A stage that takes
+    calls ahead and then stops before making them gives them back, so its retry can make them.
     """
 
     def __init__(
@@ -76,6 +85,13 @@ class CallBudget:
                 return False
             self._used[kind] += 1
             return True
+
+    def give_back(self, kind: CallKind, n: int) -> None:
+        """Return ``n`` calls that were taken and never made."""
+        with self._lock:
+            if not 0 <= n <= self._used[kind]:
+                raise ValueError("cannot give back more calls than were taken")
+            self._used[kind] -= n
 
     def used(self, kind: CallKind) -> int:
         with self._lock:

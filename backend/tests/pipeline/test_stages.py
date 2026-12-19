@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import threading
+from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -30,7 +31,6 @@ pytest.importorskip("moto")
 import boto3
 from botocore.exceptions import ClientError
 from moto import mock_aws
-from PIL import Image
 
 import backend.app.workers.cleanup
 import backend.app.workers.heartbeat
@@ -46,28 +46,32 @@ from backend.app.contracts.models import Job, JobError, Recipe, StageInfo
 from backend.app.core.logging import JobLogger
 from backend.app.core.settings import Settings
 from backend.app.pipeline import context, keys
+from backend.app.pipeline.calibration import isotonic
 from backend.app.pipeline.context import StageError
 from backend.app.pipeline.fakes import (
     FakeEmbedder,
     FakeFFmpeg,
-    FakeFrame,
     FakeTextModel,
     FakeTranscriber,
     FakeVideo,
     FakeVision,
     MemoryRecipes,
-    MemoryStore,
 )
 from backend.app.pipeline.schemas.base import wire
-from backend.app.pipeline.stages import STAGES, Models, build_context
+from backend.app.pipeline.schemas.speech import SpeechNormalizationOutput
+from backend.app.pipeline.stages import STAGES, Models, PipelineContext, build_context
 from backend.app.workers import deps
+from backend.tests.pipeline.awskit import (
+    PretendAws,
+    Store,
+    aws_settings,
+    fixture,
+    fixture_settings,
+    recorded_video,
+)
+from backend.tests.pipeline.bedrockkit import Asked, Bedrock, HttpError, serve
 
-FIXTURES = Path(__file__).resolve().parents[3] / "contracts" / "fixtures" / "gajar_ka_halwa"
 JOB = "job_01jfq3x9k2m8r7t6v5w4y3z2b7"  # not the job the fixtures were recorded for
-
-
-def fixture(name: str) -> Any:
-    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
 # --- stand-ins for what M2 and M4 own -------------------------------------------------------------
@@ -112,15 +116,6 @@ class Repository(MemoryRecipes):
 
 
 @dataclass
-class Store(MemoryStore):
-    def delete_prefix(self, prefix: str) -> int:
-        gone = self.keys(prefix)
-        for key in gone:
-            del self.objects[key]
-        return len(gone)
-
-
-@dataclass
 class Queue:
     acked: list[str] = field(default_factory=list)
 
@@ -159,38 +154,6 @@ def worker(monkeypatch: pytest.MonkeyPatch) -> Any:
 
 def new_job(**changes: Any) -> Job:
     return Job.model_validate({**fixture("job_queued.json"), "id": JOB, **changes})
-
-
-def fixture_settings(**changes: Any) -> Settings:
-    return Settings(
-        _env_file=None,  # type: ignore[call-arg]
-        **{
-            "pipeline_mode": "fixture",
-            "queue_mode": "local",
-            "recipe_bucket": "andaaz-test-bucket",
-            **changes,
-        },
-    )
-
-
-def aws_settings(**changes: Any) -> Settings:
-    ids = ("speech", "vision", "agent", "verifier", "embedding")
-    return fixture_settings(
-        pipeline_mode="aws", **{f"{name}_model_id": f"test-{name}" for name in ids}, **changes
-    )
-
-
-def recorded_video(**changes: Any) -> FakeVideo:
-    """The fixture's own pictures as a video."""
-    frames = [
-        FakeFrame(
-            f["tS"],
-            Image.open(FIXTURES / "frames" / f"{f['id']}.jpg").convert("RGB"),
-            0.9 if f["sampling"] == "scene" else 0.0,
-        )
-        for f in fixture("frames.json")
-    ]
-    return FakeVideo(frames, **{"duration_s": 136.4, **changes})
 
 
 def replays(_job: Job) -> Models:
@@ -591,25 +554,129 @@ def test_metrics_can_be_logged_by_the_worker(results: list[ports.StageResult]) -
         assert all(k.startswith(f"jobs/{JOB}/") for k in result.artifact_keys)
 
 
+# --- aws mode, against a pretend AWS --------------------------------------------------------------
+
+
+@pytest.fixture
+def bedrock(monkeypatch: pytest.MonkeyPatch) -> Iterator[Bedrock]:
+    with serve(monkeypatch) as server:
+        yield server
+
+
+def uploaded() -> Store:
+    store = Store()
+    store.put_bytes(keys.source_key(JOB, "video/mp4"), b"an uploaded video", "video/mp4")
+    return store
+
+
+def test_aws_mode_makes_the_same_recipe_through_the_real_clients(
+    worker: Any, bedrock: Bedrock, caplog: pytest.LogCaptureFixture
+) -> None:
+    settings, store = aws_settings(model_client="converse"), uploaded()
+    aws = PretendAws(store)
+    bedrock.answers = [aws]
+    with caplog.at_level(logging.INFO):
+        run = drive(worker, settings=settings, store=store)
+    assert run.job.status is JobStatus.NEEDS_REVIEW, run.job.error
+    expected = drive(worker, settings=settings, models=replays)
+    assert comparable(run.recipe) == comparable(expected.recipe)
+
+    # every call was counted, its tokens are in metrics.json, and the log has numbers only
+    stages = run.store.get_json(keys.metrics_key(JOB))["stages"]
+    roles = ("speech", "vision", "agent", "verifier")
+    asked = {name: aws.asked.count(f"test-{name}") for name in roles}
+    assert min(asked.values()) > 0
+    tokens = {s: m["tokens_in"] for s, m in stages.items() if "tokens_in" in m}
+    assert list(tokens) == ["speech_normalize", "vision", "synthesize", "validate"]
+    assert tokens["vision"] == 1000.0 * asked["vision"]
+    assert sum(tokens.values()) == 1000.0 * sum(asked.values())
+    assert stages["vision"]["tokens_cache_read"] == 500.0 * asked["vision"]
+    logged: Counter[str] = Counter()
+    for record in caplog.records:
+        if record.msg == "model calls":
+            logged[record.__dict__["modelRole"]] += record.__dict__["calls"]
+    assert logged == asked
+    everything = " ".join(str(r.__dict__) for r in caplog.records)
+    for item in (
+        FakeTextModel()
+        .structured(role="", system="", user="", schema=SpeechNormalizationOutput, effort="")
+        .items
+    ):  # type: ignore[attr-defined]
+        assert item.text_original not in everything and item.translation_en not in everything
+
+
+def test_the_tokens_of_a_failed_attempt_are_not_lost(worker: Any, bedrock: Bedrock) -> None:
+    store = uploaded()
+    aws, failures = PretendAws(store), [HttpError(400, "ModelErrorException")]
+
+    def answer(asked: Asked) -> Any:
+        if "test-vision" in asked.path and len(aws.asked) == 2 and failures:
+            return failures.pop()
+        return aws(asked)
+
+    bedrock.answers = [answer]
+    settings = aws_settings(model_client="converse", vision_concurrency=1)
+    run = drive(worker, settings=settings, store=store)
+    assert run.job.status is JobStatus.NEEDS_REVIEW, run.job.error
+    vision = run.store.get_json(keys.metrics_key(JOB))["stages"]["vision"]
+    # the answers that had arrived were paid for once, and used
+    assert vision["tokens_in"] == 1000.0 * aws.asked.count("test-vision")
+    assert vision["calls_reused"] == 1.0
+
+
 # --- configuration --------------------------------------------------------------------------------
 
 
-def test_aws_mode_refuses_to_start_without_the_bedrock_adapters() -> None:
-    with pytest.raises(RuntimeError, match="Bedrock"):
-        build_context(aws_settings(), store=Store(), repository=MemoryRecipes())
+def test_aws_mode_says_at_the_start_what_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "strands.models", None)
+    with pytest.raises(RuntimeError, match="MODEL_CLIENT=converse"):
+        build_context(
+            aws_settings(model_client="strands"), store=Store(), repository=MemoryRecipes()
+        )
 
 
 @pytest.mark.parametrize(
     ("flag", "name"),
     [
-        ({"sampling": "coarse"}, "SAMPLING"),
+        ({"sampling": "magic"}, "SAMPLING"),
         ({"align_mode": "magic"}, "ALIGN_MODE"),
         ({"calibration": True}, "CALIBRATION"),
     ],
 )
-def test_a_flag_that_is_not_built_stops_the_worker(flag: dict[str, Any], name: str) -> None:
+def test_a_flag_that_asks_for_what_does_not_exist_stops_the_worker(
+    flag: dict[str, Any], name: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(isotonic, "MODELS", tmp_path)  # no curve was fitted
     with pytest.raises(ValueError, match=name):
         build_context(fixture_settings(**flag), store=Store(), repository=MemoryRecipes())
+
+
+def test_the_flags_reach_the_stages(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    curve = isotonic.Curve("vision", (0.0, 1.0), (0.0, 0.5), "test-vision", "v1", 9, 2)
+    monkeypatch.setattr(isotonic, "MODELS", tmp_path)
+    isotonic.save(curve)
+
+    def context(**flags: Any) -> PipelineContext:
+        settings = aws_settings(model_client="converse", **flags)
+        make = build_context(settings, store=Store(), repository=MemoryRecipes())
+        return make(new_job(), tmp_path, JobLogger(JOB), lambda: False)
+
+    plain = context()
+    assert plain.calibrate(0.8) == 0.8 and plain.vision_escalation is None
+    assert plain.split_overflow is False
+    flagged = context(
+        calibration=True, escalation_enabled=True, escalation_model_id="test-escalation"
+    )
+    assert flagged.calibrate(0.8) == 0.4 and flagged.vision_escalation is not None
+    with pytest.raises(ValueError, match="another vision model"):
+        context(calibration=True, vision_model_id="test-newer-vision")
+
+
+def test_a_replay_is_the_same_whatever_the_flags_say(worker: Any) -> None:
+    odd = fixture_settings(
+        sampling="coarse", escalation_enabled=True, escalation_model_id="test-escalation"
+    )
+    assert comparable(drive(worker, settings=odd).recipe) == comparable(drive(worker).recipe)
 
 
 def test_the_settings_reach_the_stages(tmp_path: Path) -> None:

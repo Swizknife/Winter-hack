@@ -26,9 +26,9 @@ Trust is the product (PDF p.2). The evaluation answers four questions:
 | Diversity | At least 3 dishes, at least 2 cooks, mixes of Hindi-only and Hinglish, at least 1 noisy kitchen, at least 1 with long silent actions, at least 1 with a visible packaged label |
 | Recording | Each member records 2–3 videos with family or friends who sign the consent form |
 | Consent record | `backend/eval/consent/<videoId>.yaml`: `{videoId, consentVersion, signedBy (initials only), date, scope: "evaluation only, no training, no publication", withdrawal contact}`. No faces or names in the repo |
-| Storage | Videos in `s3://<bucket>/eval/videos/` (private). **Never in git.** The repo holds only labels and consent metadata |
+| Storage | Videos in `s3://<bucket>/eval/videos/<videoId>.mp4` or `.mov` (private). **Never in git.** The repo holds only labels and consent metadata |
 | Split | `dev` (about 60 %) for tuning prompts, thresholds, weights and calibration; `test` (about 40 %) only for gate reports. The split is fixed in `backend/eval/splits.yaml` |
-| Withdrawal | Delete the video, its labels and its reports. Re-run the baseline |
+| Withdrawal | Delete the video, its labels and its reports, and on every computer that ran a live evaluation the recordings: `backend/eval/fixtures/eval_cache/<videoId>/` and `eval_cache/embeddings/`. Re-run the baseline |
 
 ## 3. Label schema (`backend/eval/labels/<videoId>.yaml`)
 
@@ -104,6 +104,12 @@ reviewer: M3
   1. Two members independently score 30 items (sampled from dev) on the same rubric.
   2. Compute human–human agreement and judge–human agreement, using Cohen's κ for categorical items and weighted κ for 1–5 scores.
   3. The judge is trusted for a metric only if judge–human κ ≥ 0.7 **and** it is not worse than human–human κ minus 0.1. Otherwise, refine the rubric (in dev only) and repeat. A metric whose judge cannot be calibrated is reported as "human-only".
+- **Commands**, after a live baseline run on dev:
+  ```
+  python -m backend.eval.judges.calibrate sheet                  # 30 items to score, one copy per member
+  python -m backend.eval.judges.calibrate table a.csv b.csv      # the κ table
+  ```
+  The sheet quotes the videos, so it is written to the recordings folder, which git ignores. Only the table belongs in the reports.
 - **Disagreement routing:** if the two judges differ by 2 or more points on any holistic score, or by verdict on a claim, the item goes into `reports/<run>/human_review.csv`.
 - **Bias controls:** the eval embedder differs from the runtime embedder. Using a non-Claude secondary judge limits bias from a single model family. Option order and position are randomized in pairwise comparisons.
 
@@ -112,17 +118,28 @@ reviewer: M3
 ```
 backend/eval/
   run_eval.py            # python -m backend.eval.run_eval --config baseline --split dev
-  configs/*.yaml         # baseline.yaml, sampling_coarse.yaml, no_two_pass.yaml, effort_xhigh.yaml, escalation_on.yaml, ...
+  harness.py             # metrics of one run, comparison of two, guardrails
+  live.py                # the real pipeline and judges on real AWS, with the money limit
+  recordings.py          # what was paid for, read back by a replay
+  cost.py                # python -m backend.eval.cost metrics.json
+  fit_calibration.py     # the curve behind CALIBRATION (MODEL_STRATEGY §4 row 9)
+  configs/*.yaml         # baseline.yaml, and one file per enhancement that names only what differs
   metrics/*.py           # asr.py, translation.py, ingredients.py, quantities.py, steps.py, alignment.py, evidence.py, clarifications.py, ops.py
-  judges/{judge.py, rubrics/}
+  judges/{judge.py, calibrate.py, rubrics/}
   labels/*.yaml  consent/*.yaml  splits.yaml
   reports/<date>_<gitsha>_<config>.{json,md}   # committed (no content beyond metrics + item ids)
-  baseline.json          # the accepted baseline for regression comparison
+  baseline.json          # the accepted baseline for regression comparison: an accepted report, copied by hand
 ```
 
 **Modes:**
-- `--mode replay`: uses recorded model responses (`fixtures/eval_cache/`). Deterministic, free, used in CI on every pipeline PR.
-- `--mode live`: real AWS. Run manually. Refuses to start if the estimated cost exceeds `EVAL_BUDGET_USD`, and stops if actual spend crosses it.
+- `--mode replay` (default): uses recorded model responses (`fixtures/eval_cache/`). Deterministic and free. The recordings quote the videos, so **git ignores them** and they exist only on the computer that ran the live evaluation. CI can therefore only replay the synthetic sample (`--split fixture`), which checks the harness and the guardrails, not the models. The test suite does that now; the separate CI job is still a comment in `ci.yml` (M4.7).
+- `--mode live`: real AWS. Run manually. Refuses to start if the estimated cost exceeds `EVAL_BUDGET_USD`, and stops if actual spend crosses it. Everything that was paid for counts, failed runs and retries too, and is recorded at once, so the next run goes on from there. Every video needs its consent record.
+  - `--no-judges` measures without the judges (cheaper, no holistic scores).
+  - `--fresh` pays again for what is recorded already.
+  - Judges and embeddings always go over Converse or `InvokeModel`, whatever `MODEL_CLIENT` says.
+- `--compare CONFIG` runs a second config on the same videos and reports the change from it.
+
+**Before the first live run:** AWS credentials, `.env` with `PIPELINE_MODE=aws`, the model IDs of the pipeline and the eval-only ones, FFmpeg, the videos in the bucket, and a label and a consent file per video. Then, in this order: the spike (`test_model_spike.py`), the smoke test on one clip (`test_aws_smoke.py`), and the baseline on dev.
 
 **A/B protocol:**
 1. Run both configs on **dev** with the same inputs.
@@ -148,6 +165,7 @@ backend/eval/
 
 - The live eval cost is estimated before running: videos × (pipeline cost per video + judge calls + embeddings). See [COST_MODEL.md §4](COST_MODEL.md#4-evaluation-cost).
 - The default `EVAL_BUDGET_USD` is 25 per run. Results are cached by (video, config hash, prompt version), so re-running unchanged configs costs nothing.
+- The prices are the planning prices of [COST_MODEL.md](COST_MODEL.md), so the limit works on an estimate. The AWS bill has the last word.
 
 ## 8. Deliverables per gate
 

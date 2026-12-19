@@ -1,0 +1,2 @@
+# One frame every 2 s and nothing else, instead of scene cuts, motion and the moments around a mention.
+pipeline: {sampling: coarse}

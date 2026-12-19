@@ -1,6 +1,9 @@
 """Run the evaluation: ``python -m backend.eval.run_eval --config baseline --split dev --mode
 replay``.
 
+``replay`` is free: the synthetic fixture, or the recordings of earlier live runs. ``live`` costs
+money and needs AWS (backend/eval/live.py).
+
 Exit codes: 0 fine, 1 a guardrail failed or a headline metric regressed, 2 the run could not start.
 """
 
@@ -21,7 +24,11 @@ from backend.app.pipeline.config import PROMPT_VERSION
 from backend.app.pipeline.fakes import FakeEmbedder
 from backend.eval.dataset import ROOT, SPLITS, EvalError, load_config, load_labels
 from backend.eval.harness import HEADLINE, compare, evaluate, regressions
-from backend.eval.runners import FixtureRunner, check_live
+from backend.eval.judges.judge import Judge
+from backend.eval.live import Spend, connect, live_settings
+from backend.eval.metrics.common import Embed
+from backend.eval.recordings import EvalModels, replay
+from backend.eval.runners import CACHE, CachedRunner, FixtureRunner, Runner
 
 
 def git_sha() -> str:
@@ -38,6 +45,11 @@ def _show(value: Any) -> str:
     return f"{value:.3f}" if isinstance(value, int | float) else "not measured"
 
 
+def _short(model_id: str) -> str:
+    """Without the account number that an inference profile's ARN holds."""
+    return model_id.rpartition("/")[2]
+
+
 def markdown(report: dict[str, Any]) -> str:
     lines = [f"# Evaluation: {report['config']} on {report['split']}", ""]
     if report["split"] == "fixture":
@@ -45,6 +57,12 @@ def markdown(report: dict[str, Any]) -> str:
             "**Synthetic sample.** It checks the harness. It says nothing about real accuracy.",
             "",
         ]
+    if report["models"]:
+        lines += [f"- {role}: `{_short(m)}`" for role, m in report["models"].items()]
+        lines += [f"- graded by {n}: `{_short(m)}`" for n, m in report["gradedBy"].items()]
+        lines += [""]
+    if "spentUsd" in report:
+        lines += [f"This run cost about ${report['spentUsd']:.2f}.", ""]
     gate = report["guardrails"]
     lines += [f"Guardrails: **{'passed' if gate['passed'] else 'FAILED'}**", ""]
     lines += [f"- {name}: {'yes' if ok else 'NO'}" for name, ok in gate.items() if name != "passed"]
@@ -77,27 +95,44 @@ def main(argv: Sequence[str] | None = None, *, root: Path = ROOT, out: Path | No
     parser.add_argument(
         "--compare", metavar="CONFIG", help="also run this config and report the change from it"
     )
+    parser.add_argument("--no-judges", action="store_true", help="live: measure without judges")
+    parser.add_argument(
+        "--fresh", action="store_true", help="live: pay again for what is recorded already"
+    )
     args = parser.parse_args(argv)
     try:
         config, labels = load_config(args.config, root), load_labels(args.split, root)
         other = load_config(args.compare, root) if args.compare else None
+        cache = root / CACHE
+        runner: Runner = CachedRunner(cache)
+        embed: Embed = FakeEmbedder().embed_texts
+        judges: list[Judge] = []
+        graders, spend = EvalModels("fake"), Spend(0)
         if args.mode == "live":
-            check_live(len(labels) * (2 if other else 1))
-            raise EvalError(
-                "Live mode needs the Bedrock adapters, which wait for the G1 model spike."
+            if args.split == "fixture":
+                raise EvalError("The fixture is synthetic and has no video. It can only replay.")
+            videos = [label["videoId"] for label in labels]
+            runner, embed, judges, graders, spend = connect(
+                live_settings(),
+                root,
+                cache,
+                videos,
+                [config, *([other] if other else [])],
+                judges=not args.no_judges,
+                fresh=args.fresh,
             )
-        if args.split != "fixture":
-            raise EvalError(
-                "Replaying real videos needs recorded eval embeddings, which come with live mode "
-                "(G1)."
-            )
-        runner = FixtureRunner()
-        embed = FakeEmbedder().embed_texts
-        report, review = evaluate(labels, config, runner, embed)
+        elif args.split == "fixture":
+            runner = FixtureRunner()
+        else:
+            embed, judges, graders = replay(cache)
+        report, review = evaluate(labels, config, runner, embed, judges)
         report |= {"split": args.split, "mode": args.mode, "promptVersion": PROMPT_VERSION}
+        report["gradedBy"] = {"similarity": graders.embedding, **graders.judges}
         if other is not None:
-            before, _ = evaluate(labels, other, runner, embed)
+            before, _ = evaluate(labels, other, runner, embed, judges)
             report |= {"comparedWith": other.name, "comparison": compare(before, report)}
+        if args.mode == "live":
+            report["spentUsd"] = round(spend.usd, 4)
     except EvalError as exc:
         print(f"Cannot run: {exc}", file=sys.stderr)
         return 2

@@ -12,6 +12,7 @@ import pytest
 from pydantic import BaseModel
 
 from backend.app.pipeline import prompts
+from backend.app.pipeline.agents.ports import ModelRefused
 from backend.app.pipeline.context import CallBudget, StageCancelled, StageError
 from backend.app.pipeline.fakes import FakeTextModel
 from backend.app.pipeline.fakes.text_model import RESPONSES_DIR
@@ -138,7 +139,7 @@ def test_fixture_mode_reproduces_the_evidence_bundle_transcript() -> None:
         head["promptVersion"],
         head["lexiconVersion"],
         head["asrCorrection"],
-    ) == (JOB, "v1", 1, True)
+    ) == (JOB, "v1", default_lexicon().version, True)
 
 
 def test_one_call_with_the_speech_role() -> None:
@@ -506,6 +507,28 @@ def test_call_budget_exhaustion_leaves_speech_not_analyzed() -> None:
     assert outcome.detail == (
         "5 of 12 spoken sentences translated. Some speech was not analyzed because the "
         "model-call limit was reached."
+    )
+
+
+def test_refused_speech_keeps_the_cooks_words_and_the_job_goes_on() -> None:
+    def second_chunk_refused(
+        role: str, system: str, user: str, schema: type[BaseModel]
+    ) -> dict[str, Any]:
+        if evidence_of(user)["utterances"][0]["id"] == "u-0006":
+            raise ModelRefused
+        return chunk_responder(role, system, user, schema)
+
+    store = MemoryStore(fixture("transcript.json"))
+    model = FakeTextModel(responder=second_chunk_refused)
+    outcome = run(store, model, max_per_call=5)
+    assert outcome.metrics["not_analyzed"] == 5 and outcome.metrics["refusals"] == 1
+    assert outcome.metrics["calls"] == 3  # a refusal is a paid call, and is not asked again
+    assert item(store, "u-0006")["flags"] == ["refused"]
+    assert merged(store, "u-0006")["textOriginal"] == text_of("u-0006")
+    assert merged(store, "u-0006")["translationEn"] is None
+    assert merged(store, "u-0012")["translationEn"]
+    assert (
+        outcome.detail == "7 of 12 spoken sentences translated. Some speech could not be analyzed."
     )
 
 

@@ -3,7 +3,8 @@
 
 An answer that does not fit the schema is asked for once more, with the errors. If that one does not
 fit either, the stage fails with a retryable ``processing_failed``. Throttling and other errors pass
-through for the runner.
+through for the runner. An answer that is already stored (pipeline/answers.py) is returned without a
+call and without taking anything from the budget.
 """
 
 from __future__ import annotations
@@ -13,10 +14,12 @@ from typing import TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from backend.app.pipeline.agents.ports import TextModel
+from backend.app.pipeline.agents.ports import AnswerCutOff, ModelRefused, TextModel
+from backend.app.pipeline.answers import SavedAnswers
 from backend.app.pipeline.context import CallBudget, StageError
 
 M = TypeVar("M", bound=BaseModel)
+CUT_OFF = "- answer: cut off at the length limit. Keep every text short."
 _FIELD = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,40}")
 
 
@@ -50,9 +53,20 @@ def ask[M: BaseModel](
     schema: type[M],
     effort: str,
     failed: str,
+    answers: SavedAnswers | None = None,
 ) -> M | None:
     """The model's answer, or None when the budget allows no call. ``failed`` is the user-safe
-    failure text."""
+    failure text. An answer to the retry is stored under the question it finally answers."""
+    question = ""
+    if answers is not None:
+        question = answers.question(
+            role, system=system, user=user, schema=schema.__name__, effort=effort
+        )
+        saved = answers.get(question, schema)
+        if saved is not None:
+            if saved.answer is None:
+                raise ModelRefused
+            return saved.answer
     problem = ""
     for attempt in range(2):
         if not budget.take("llm"):
@@ -67,7 +81,16 @@ def ask[M: BaseModel](
         except ValidationError as exc:
             problem = schema_errors(exc)
             continue
+        except AnswerCutOff:
+            problem = CUT_OFF
+            continue
+        except ModelRefused:
+            if answers is not None:
+                answers.put(question, None)
+            raise
         if isinstance(answer, schema):
+            if answers is not None:
+                answers.put(question, answer)
             return answer
         problem = f"- answer: not a {schema.__name__}"
     raise StageError(

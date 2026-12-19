@@ -7,6 +7,16 @@ from __future__ import annotations
 
 PROMPT_VERSION = "v1"
 
+# models (MODEL_STRATEGY §2). Output tokens per call and role, thinking included; MAX_OUTPUT_TOKENS
+# is the upper limit for all of them.
+MAX_TOKENS = {
+    "speech": 16000,
+    "agent": 16000,
+    "verifier": 8000,
+    "vision": 4000,
+    "judge": 16000,  # the evaluation only
+}
+
 # speech_normalize (AI_PIPELINE §2.5)
 FUZZY_MIN_RATIO = (
     80.0  # rapidfuzz-style ratio for lexicon candidates, and for accepting a correction
@@ -66,6 +76,10 @@ MEASURED_UNITS = frozenset(
 
 # align (AI_PIPELINE §2.7). The weights live in alignment/weights.json, which is versioned.
 ALIGN_MIN_SCORE = 0.35  # a pair scoring below this is not matched
+EMBED_BATCH = 25  # vectors are stored after this many, so a failure repeats at most one batch
+EMBED_CONCURRENCY = 4  # Nova takes one text or picture per request
+EMBED_DIMENSION = 1024  # 256, 384, 1024 or 3072
+EMBED_PURPOSE = "GENERIC_INDEX"  # for both sides of a comparison
 
 # validate (AI_PIPELINE §2.9)
 REPAIR_THRESHOLD = 0.30  # more than this share of claims removed or weakened → one repair round

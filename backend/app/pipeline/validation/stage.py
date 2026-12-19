@@ -35,6 +35,7 @@ from backend.app.contracts.models import (
 from backend.app.pipeline.agents.ports import ModelRefused, TextModel
 from backend.app.pipeline.agents.synthesize import DEFAULT_EFFORT as SYNTHESIS_EFFORT
 from backend.app.pipeline.agents.synthesize import RecipeStore, load_index, write_draft
+from backend.app.pipeline.answers import SavedAnswers
 from backend.app.pipeline.config import PROMPT_VERSION, REPAIR_THRESHOLD
 from backend.app.pipeline.context import CallBudget, StageCancelled, StageError, StageOutcome
 from backend.app.pipeline.keys import (
@@ -251,13 +252,16 @@ def validate_job_recipe(
     verifier_effort: str = VERIFIER_EFFORT,
     synthesis_effort: str = SYNTHESIS_EFFORT,
     repair_threshold: float = REPAIR_THRESHOLD,
+    escalate: bool = False,
     stage_metrics: Mapping[str, Mapping[str, float]] | None = None,
+    answers: SavedAnswers | None = None,
+    usage: Callable[[], Mapping[str, float]] = dict,
     now: Callable[[], datetime] = _utc_now,
     cancelled: Callable[[], bool] = lambda: False,
     clock: Callable[[], float] = time.monotonic,
 ) -> StageOutcome:
     """Run ``validate`` for one job. ``stage_metrics`` (stage → metrics) of the earlier stages go
-    into metrics.json."""
+    into metrics.json, and so do this stage's own, with what ``usage`` says its calls used."""
     keys = [validation_key(job_id), metrics_key(job_id)]
     if store.exists(validation_key(job_id)):
         done = Recipe.model_validate(store.get_json(validation_key(job_id))["recipe"])
@@ -269,6 +273,7 @@ def validate_job_recipe(
             "processing_failed", True, FAILED, log_detail="validate: recipe_draft.json missing"
         )
     started, used = clock(), budget.used("llm")
+    answers = answers or SavedAnswers(store, job_id)
     index = load_index(job_id, store, lexicon or default_lexicon(), FAILED)
     draft = NumberedDraft.model_validate(store.get_json(recipe_draft_key(job_id)))
     windows = (
@@ -285,7 +290,17 @@ def validate_job_recipe(
         work = apply_rules(d, index, duration)
         claims = claims_in(work)
         verdicts = (
-            verify(claims, index, text_model, budget, effort=verifier_effort, failed=FAILED)
+            verify(
+                claims,
+                index,
+                text_model,
+                budget,
+                effort=verifier_effort,
+                failed=FAILED,
+                escalate=escalate,
+                answers=answers,
+                cancelled=cancelled,
+            )
             if claims
             else {}
         )
@@ -310,6 +325,7 @@ def validate_job_recipe(
                 synthesis_effort,
                 previous=draft.wire(),
                 problems=problems,
+                answers=answers,
             )
             second = check(second_draft) if second_draft is not None else None
         except StageCancelled:
@@ -341,6 +357,8 @@ def validate_job_recipe(
     metrics = {
         **_metrics(recipe, final, share, tried, kept),
         "calls": float(budget.used("llm") - used),
+        **answers.metrics(),
+        **usage(),
         "latency_s": round(clock() - started, 3),
     }
     if cancelled():

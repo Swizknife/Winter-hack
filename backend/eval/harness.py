@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from backend.app.pipeline.lexicon.loader import Lexicon, default_lexicon
-from backend.eval.dataset import Config
+from backend.eval.dataset import Config, EvalError
 from backend.eval.judges.judge import Judge, disagreements, judge_metrics
 from backend.eval.metrics.alignment import alignment_metrics
 from backend.eval.metrics.asr import asr_metrics
@@ -20,7 +20,7 @@ from backend.eval.metrics.ops import ops_metrics
 from backend.eval.metrics.quantities import quantity_metrics
 from backend.eval.metrics.steps import match_steps, step_metrics
 from backend.eval.metrics.translation import translation_metrics
-from backend.eval.runners import BudgetReached, Results, Runner
+from backend.eval.runners import Results, Runner
 from backend.eval.stats import paired_delta
 
 HEADLINE = {  # metric → how far it may drop against baseline.json
@@ -42,6 +42,7 @@ def score_video(
     judges: Sequence[Judge],
 ) -> tuple[Json, list[dict[str, str]]]:
     recipe, bundle = results.recipe, results.bundle
+    judges = [j.for_video(label["videoId"]) for j in judges]
     tie = judges[0].same_ingredient if judges else None
     foods = match_ingredients(label, recipe, lexicon, embed, config.thresholds["ingredient"], tie)
     steps = match_steps(label, recipe, embed, config.thresholds["step"])
@@ -59,6 +60,8 @@ def score_video(
         **judge_metrics(scores, verdicts),
         **ops_metrics(results.metrics),
     }
+    if judges:
+        metrics["judge_unanswered"] = float(sum(j.unanswered for j in judges))
     return metrics, disagreements(label["videoId"], scores, verdicts)
 
 
@@ -80,20 +83,27 @@ def evaluate(
     judges: Sequence[Judge] = (),
     lexicon: Lexicon | None = None,
 ) -> tuple[Json, list[dict[str, str]]]:
-    """(report, rows for human review). A video that fails is counted and named, and the rest
-    still run."""
+    """(report, rows for human review). A video that fails is counted and named, and the rest still
+    run. An ``EvalError`` ends the run: it is about the evaluation, not about the pipeline."""
     videos: dict[str, Json] = {}
     errors: dict[str, str] = {}
     review: list[dict[str, str]] = []
+    models: dict[str, str] = {}
     for label in labels:
         video = label["videoId"]
         try:
             results = runner.run(video, config)
+            if videos and results.models != models:
+                raise EvalError(
+                    f"{video} was recorded with other models than the videos before it. Run live "
+                    "with --fresh, so that all videos of the report are comparable."
+                )
+            models = results.models
             videos[video], rows = score_video(
                 label, results, config, embed, lexicon or default_lexicon(), judges
             )
             review += rows
-        except BudgetReached:
+        except EvalError:
             raise
         except Exception as exc:
             log.warning("%s failed: %s", video, type(exc).__name__)
@@ -103,6 +113,7 @@ def evaluate(
         "configHash": config.digest,
         "pipeline": config.pipeline,
         "thresholds": config.thresholds,
+        "models": models,
         "judges": [j.name for j in judges],
         "videos": videos,
         "errors": errors,
