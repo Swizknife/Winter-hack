@@ -40,7 +40,7 @@ M4 is waiting on M2 for:
 | M4 asks | Status |
 |---|---|
 | `contracts/`: JobStatus, StageName, ErrorCode, Job, JobError, StageInfo, InvalidStateTransition | **Done** (M2.1), local only |
-| `repositories/jobs.py` with `make_job_repository(settings)`: `get`, `claim`, `renew_lease`, `transition`, `set_stage`, **`delete_job`** | **Not started** (M2.4). `delete_job` is **not in the contract's `JobRepository` Protocol** (see O12) |
+| `repositories/jobs.py` with `make_job_repository(settings)`: `get`, `claim`, `renew_lease`, `transition`, `set_stage`, `delete_job` | **Not started** (M2.4). All six are already in the contract's `JobRepository` Protocol (§8.1), including `delete_job` (see O12) |
 | `main.py` exposing `/healthz` and `/readyz` (Docker runs `backend.app.main:app`) | **Done** (M2.2) |
 | Ask M4 to add fastapi + uvicorn to `pyproject.toml` (M4 owns it) | **Open** (see O10) |
 | Optional `backend/scripts/export_openapi.py` | Not started |
@@ -172,7 +172,7 @@ The 5 skipped tests are `test_fixtures_valid.py`: **skipped because M3's fixture
 
 | O10 | **M4 owns `pyproject.toml`** and it has no web dependencies. Needed: `fastapi`, `uvicorn`, `python-ulid`, and for tests an HTTP client (Starlette warns `httpx` is deprecated for `TestClient` in favour of `httpx2`; I used `httpx` 0.29.0, which works). | Ran everything with `uv run --with ...`; changed no M4 file. | M4 |
 | O11 | M2.2 rules where the docs are ambiguous. (a) Validation errors: prompt says "400 or 422"; I used **400 `invalid_request`** (the §7 table). (b) `ClientError` `ConditionalCheckFailed`: prompt says map to "the appropriate 409", but the right code (`version_conflict` vs `invalid_state_transition`) depends on the call site, so the global handler does **not** map it; repositories (M2.4) will catch it and raise the specific `ApiError`. An unhandled one falls through to 500. (c) Docs/OpenAPI UI only when `ENV=dev`. (d) Caller `X-Request-Id` accepted only if it is a short safe token. | Implemented as written here | M2 (owner to confirm) |
-| O12 | M4's worker needs `delete_job(job_id)` on the repository, but the contract's `JobRepository` Protocol (§8.1) has no such method. | Not added. It is a contract change (§11 branch, approval by M3/M4). | M2 + M4 |
+| O12 | **Withdrawn (my error).** I first recorded that `delete_job` was missing from the contract's `JobRepository` Protocol, and asked the owner to approve a contract change (C-8). I had read a truncated listing: `delete_job` is in §8.1 and in `ports.py` (line 74). No contract change was made or is needed; the owner's approval was given on my wrong premise and was not acted on. | None | closed |
 | O13 | M4's base commit omits `docs/API.md` (M2's), `prompts/` and `handoffs/` for M1-M3, `docs/PRD.md`, `AI_PIPELINE.md`, etc. M4 kept only its own. M2 needs `docs/API.md` back. | Read them from my backup branch. Will restore `docs/API.md` (M2-owned) when I next edit it. | M4 / owner |
 | O14 | `QueueMessage` now has a real definition with `receive_count`; my provisional 3-field copy in `contracts/ports.py` is stale. The `Any` placeholders for `Settings`/`JobLogger` can be real imports. | Left unchanged: those imports only exist on M4's PR #1 branch, so doing it on the contract branch now would break it. Do it as a contract-branch change **after PR #1 merges**. | M2 |
 | O15 | `/readyz` rebuilds three boto clients on every call and abandoned timed-out threads finish in the background. Fine for a 10 s Docker healthcheck; revisit if M4 polls faster. The in-process 120 req/min limit (M2.9) will be per uvicorn worker (Docker uses `--workers 2`). | None | M2 |
@@ -200,7 +200,7 @@ Looked up in `docs/`, `prompts/` and `handoffs/`. "Source" is where the docs ass
 
 ## 8. Next steps (M4 is no longer blocking; D7 is resolved)
 
-1. **M2.4 repository first**, because M4's worker is blocked on `make_job_repository(settings)` (and on the O12 decision about `delete_job`). Then M2.3 sessions/auth, M2.5 jobs API, M2.6 lifecycle, M2.7 recipes/answers/versions, M2.8 export/delete, M2.9 hardening.
+1. **M2.4 repository first**, because M4's worker is blocked on `make_job_repository(settings)` (`delete_job` is already in the contract, O12). Then M2.3 sessions/auth, M2.5 jobs API, M2.6 lifecycle, M2.7 recipes/answers/versions, M2.8 export/delete, M2.9 hardening.
 2. `export_openapi.py` + `contracts/openapi.json` once there are `/api/v1` routes.
 3. After PR #1 merges: swap the `Any` placeholders and `QueueMessage` in `contracts/ports.py` for M4's real types (O14).
 4. Re-run `test_fixtures_valid.py` as soon as M3's fixtures land and record the real result here.
