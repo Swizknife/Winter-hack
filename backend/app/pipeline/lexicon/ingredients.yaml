@@ -1,0 +1,365 @@
+# ANDAAZ SE domain lexicon (owner: Member 3). Format: docs/MODEL_STRATEGY.md §5 row 1, prompts/AGENT_PROMPT_MEMBER_3_AI.md §7.4.
+#
+#   id                   snake_case lexicon ID used everywhere (recipes, labels, vision, corrections). Never rename an ID.
+#   en                   English display name
+#   hi_deva              Devanagari spellings a cook says or Transcribe writes. Feeds the hi-IN custom vocabulary
+#                        (scripts/build_vocabulary.py). Put only real spellings here, not misheard forms: those are
+#                        handled by fuzzy matching in speech_normalize.
+#   romanized            Latin-script forms heard in Hinglish speech (lowercase), including English words cooks use
+#   category             one of the categories in loader.py
+#   typical_vague_units  vague units from INTEGRATION_CONTRACT §3 that cooks use for this item. For category `unit`,
+#                        the contract vague unit the word stands for (empty for standard units such as gram).
+#
+# A term (en, hi_deva or romanized) may belong to one entry only. Ambiguous bare words ("मिर्च", "दाल", "धनिया")
+# are left out on purpose; the specific forms are listed instead. Ask M3 before adding entries (LABELING_GUIDE.md).
+version: 2
+entries:
+  # --- vegetables -----------------------------------------------------------------------------------------
+  - {id: carrot, en: carrot, hi_deva: [गाजर], romanized: [gajar, gaajar], category: vegetable, typical_vague_units: [katori]}
+  - {id: onion, en: onion, hi_deva: [प्याज़, प्याज], romanized: [pyaaz, pyaz, kanda], category: vegetable, typical_vague_units: [katori]}
+  - {id: tomato, en: tomato, hi_deva: [टमाटर], romanized: [tamatar, tamater], category: vegetable, typical_vague_units: [katori]}
+  - {id: potato, en: potato, hi_deva: [आलू], romanized: [aloo, alu], category: vegetable, typical_vague_units: []}
+  - {id: garlic, en: garlic, hi_deva: [लहसुन], romanized: [lehsun, lahsun, lasun], category: vegetable, typical_vague_units: [spoonful]}
+  - {id: ginger, en: ginger, hi_deva: [अदरक], romanized: [adrak, adarak], category: vegetable, typical_vague_units: [spoonful]}
+  - {id: green_chili, en: green chili, hi_deva: [हरी मिर्च, हरी मिर्ची], romanized: [hari mirch, hari mirchi, green chilli], category: vegetable, typical_vague_units: []}
+  - {id: capsicum, en: capsicum, hi_deva: [शिमला मिर्च], romanized: [shimla mirch, bell pepper], category: vegetable, typical_vague_units: [katori]}
+  - {id: cauliflower, en: cauliflower, hi_deva: [फूलगोभी, फूल गोभी, गोभी], romanized: [phool gobhi, gobhi, gobi], category: vegetable, typical_vague_units: [katori]}
+  - {id: cabbage, en: cabbage, hi_deva: [पत्ता गोभी, बंद गोभी], romanized: [patta gobhi, band gobhi], category: vegetable, typical_vague_units: [katori]}
+  - {id: peas, en: green peas, hi_deva: [मटर], romanized: [matar, mutter, peas], category: vegetable, typical_vague_units: [katori, handful]}
+  - {id: spinach, en: spinach, hi_deva: [पालक], romanized: [palak], category: vegetable, typical_vague_units: [handful]}
+  - {id: fenugreek_leaves, en: fenugreek leaves, hi_deva: [मेथी], romanized: [methi], category: herb, typical_vague_units: [handful]}
+  - {id: coriander_leaves, en: coriander leaves, hi_deva: [हरा धनिया, धनिया पत्ती], romanized: [hara dhaniya, dhaniya patti, coriander], category: herb, typical_vague_units: [handful, thoda_sa]}
+  - {id: mint, en: mint leaves, hi_deva: [पुदीना], romanized: [pudina, pudeena], category: herb, typical_vague_units: [handful]}
+  - {id: curry_leaves, en: curry leaves, hi_deva: [करी पत्ता, कढ़ी पत्ता], romanized: [curry patta, kadi patta, curry leaves], category: herb, typical_vague_units: [thoda_sa]}
+  - {id: brinjal, en: brinjal, hi_deva: [बैंगन], romanized: [baingan, brinjal, eggplant], category: vegetable, typical_vague_units: []}
+  - {id: okra, en: okra, hi_deva: [भिंडी], romanized: [bhindi, ladyfinger], category: vegetable, typical_vague_units: []}
+  - {id: bottle_gourd, en: bottle gourd, hi_deva: [लौकी, घीया], romanized: [lauki, ghiya], category: vegetable, typical_vague_units: [katori]}
+  - {id: bitter_gourd, en: bitter gourd, hi_deva: [करेला], romanized: [karela], category: vegetable, typical_vague_units: []}
+  - {id: pumpkin, en: pumpkin, hi_deva: [कद्दू], romanized: [kaddu], category: vegetable, typical_vague_units: [katori]}
+  - {id: cucumber, en: cucumber, hi_deva: [खीरा], romanized: [kheera, khira], category: vegetable, typical_vague_units: []}
+  - {id: radish, en: radish, hi_deva: [मूली], romanized: [mooli, muli], category: vegetable, typical_vague_units: []}
+  - {id: beetroot, en: beetroot, hi_deva: [चुकंदर], romanized: [chukandar], category: vegetable, typical_vague_units: []}
+  - {id: sweet_potato, en: sweet potato, hi_deva: [शकरकंद], romanized: [shakarkand], category: vegetable, typical_vague_units: []}
+  - {id: mushroom, en: mushroom, hi_deva: [मशरूम], romanized: [mushrooms], category: vegetable, typical_vague_units: [katori]}
+  - {id: corn, en: corn, hi_deva: [मक्का, भुट्टा, स्वीट कॉर्न], romanized: [makka, bhutta, sweet corn], category: vegetable, typical_vague_units: [katori]}
+  - {id: french_beans, en: french beans, hi_deva: [बीन्स, फ्रेंच बीन्स], romanized: [beans], category: vegetable, typical_vague_units: [katori]}
+  - {id: spring_onion, en: spring onion, hi_deva: [हरा प्याज़, हरा प्याज], romanized: [hara pyaaz], category: vegetable, typical_vague_units: [handful]}
+  - {id: raw_banana, en: raw banana, hi_deva: [कच्चा केला], romanized: [kachcha kela], category: vegetable, typical_vague_units: []}
+  - {id: jackfruit, en: jackfruit, hi_deva: [कटहल], romanized: [kathal], category: vegetable, typical_vague_units: [katori]}
+  - {id: drumstick, en: drumstick, hi_deva: [सहजन], romanized: [sahjan, drumsticks], category: vegetable, typical_vague_units: []}
+  - {id: colocasia, en: colocasia, hi_deva: [अरबी], romanized: [arbi], category: vegetable, typical_vague_units: []}
+  - {id: yam, en: elephant foot yam, hi_deva: [जिमीकंद, सूरन], romanized: [jimikand, suran], category: vegetable, typical_vague_units: []}
+  - {id: ridge_gourd, en: ridge gourd, hi_deva: [तुरई, तोरी], romanized: [turai, tori], category: vegetable, typical_vague_units: []}
+  - {id: apple_gourd, en: apple gourd, hi_deva: [टिंडा], romanized: [tinda], category: vegetable, typical_vague_units: []}
+  - {id: pointed_gourd, en: pointed gourd, hi_deva: [परवल], romanized: [parwal], category: vegetable, typical_vague_units: []}
+  - {id: turnip, en: turnip, hi_deva: [शलजम], romanized: [shalgam], category: vegetable, typical_vague_units: []}
+  - {id: mustard_greens, en: mustard greens, hi_deva: [सरसों का साग], romanized: [sarson ka saag], category: vegetable, typical_vague_units: [handful]}
+  - {id: bathua, en: bathua greens, hi_deva: [बथुआ], romanized: [bathua], category: vegetable, typical_vague_units: [handful]}
+  - {id: raw_mango, en: raw mango, hi_deva: [कच्चा आम, कैरी], romanized: [kachcha aam, kairi], category: vegetable, typical_vague_units: []}
+  - {id: lotus_stem, en: lotus stem, hi_deva: [कमल ककड़ी], romanized: [kamal kakdi], category: vegetable, typical_vague_units: []}
+  - {id: ash_gourd, en: ash gourd, hi_deva: [सफेद पेठा, सफ़ेद पेठा], romanized: [safed petha, winter melon], category: vegetable, typical_vague_units: [katori]}
+  - {id: ivy_gourd, en: ivy gourd, hi_deva: [कुंदरू], romanized: [kundru, tindora], category: vegetable, typical_vague_units: [katori]}
+  - {id: cluster_beans, en: cluster beans, hi_deva: [ग्वार फली, ग्वार की फली, गवार फली], romanized: [gwar phali, gawar phali], category: vegetable, typical_vague_units: [katori]}
+  - {id: broad_beans, en: broad beans, hi_deva: [सेम की फली, सेम फली], romanized: [sem ki phali, sem phali], category: vegetable, typical_vague_units: [katori]}
+  - {id: long_beans, en: yardlong beans, hi_deva: [लोबिया की फली, बरबटी], romanized: [lobia ki phali, barbati], category: vegetable, typical_vague_units: [katori]}
+  - {id: broccoli, en: broccoli, hi_deva: [ब्रोकली, ब्रोकोली], romanized: [brokoli], category: vegetable, typical_vague_units: [katori]}
+  - {id: zucchini, en: zucchini, hi_deva: [ज़ुकीनी, जुकीनी], romanized: [jukini], category: vegetable, typical_vague_units: [katori]}
+  - {id: lettuce, en: lettuce, hi_deva: [लेट्यूस, सलाद पत्ता], romanized: [salad patta], category: vegetable, typical_vague_units: [handful]}
+  - {id: baby_corn, en: baby corn, hi_deva: [बेबी कॉर्न], romanized: [], category: vegetable, typical_vague_units: [katori]}
+  - {id: green_garlic, en: green garlic, hi_deva: [हरा लहसुन], romanized: [hara lehsun], category: vegetable, typical_vague_units: [handful]}
+  - {id: raw_turmeric, en: fresh turmeric root, hi_deva: [कच्ची हल्दी], romanized: [kachchi haldi], category: vegetable, typical_vague_units: []}
+  - {id: raw_papaya, en: raw papaya, hi_deva: [कच्चा पपीता], romanized: [kachcha papita], category: vegetable, typical_vague_units: [katori]}
+  - {id: amaranth_leaves, en: amaranth leaves, hi_deva: [चौलाई, चौलाई का साग], romanized: [chaulai, chaulai ka saag], category: vegetable, typical_vague_units: [handful]}
+  - {id: water_chestnut, en: water chestnut, hi_deva: [सिंघाड़ा, सिंघाड़े], romanized: [singhara, singhada], category: vegetable, typical_vague_units: [katori]}
+  - {id: dill, en: dill leaves, hi_deva: [सोआ], romanized: [suva, shepu, dill], category: herb, typical_vague_units: [handful]}
+  - {id: lemongrass, en: lemongrass, hi_deva: [लेमन ग्रास, लेमनग्रास], romanized: [lemon grass], category: herb, typical_vague_units: []}
+  - {id: holy_basil, en: holy basil, hi_deva: [तुलसी, तुलसी के पत्ते], romanized: [tulsi, tulsi ke patte], category: herb, typical_vague_units: []}
+  - {id: basil, en: basil leaves, hi_deva: [बेसिल], romanized: [basil], category: herb, typical_vague_units: [handful]}
+  - {id: oregano, en: oregano, hi_deva: [ओरेगैनो, ओरिगैनो], romanized: [origano], category: herb, typical_vague_units: [pinch]}
+  - {id: mixed_herbs, en: mixed herbs, hi_deva: [मिक्स्ड हर्ब्स, मिक्स हर्ब्स], romanized: [mix herbs, italian seasoning], category: herb, typical_vague_units: [pinch]}
+  # --- fruits ---------------------------------------------------------------------------------------------
+  - {id: lemon, en: lemon, hi_deva: [नींबू, निंबू], romanized: [nimbu, neembu, lemon juice], category: fruit, typical_vague_units: [spoonful]}
+  - {id: mango, en: mango, hi_deva: [आम], romanized: [aam], category: fruit, typical_vague_units: [katori]}
+  - {id: banana, en: banana, hi_deva: [केला], romanized: [kela], category: fruit, typical_vague_units: []}
+  - {id: apple, en: apple, hi_deva: [सेब], romanized: [seb], category: fruit, typical_vague_units: []}
+  - {id: coconut, en: coconut, hi_deva: [नारियल], romanized: [nariyal], category: fruit, typical_vague_units: [katori, handful]}
+  - {id: pomegranate, en: pomegranate, hi_deva: [अनार], romanized: [anaar, anar], category: fruit, typical_vague_units: [handful]}
+  - {id: pineapple, en: pineapple, hi_deva: [अनानास], romanized: [ananas], category: fruit, typical_vague_units: [katori]}
+  - {id: orange, en: orange, hi_deva: [संतरा], romanized: [santra], category: fruit, typical_vague_units: []}
+  - {id: papaya, en: papaya, hi_deva: [पपीता], romanized: [papita], category: fruit, typical_vague_units: []}
+  - {id: kokum, en: kokum, hi_deva: [कोकम], romanized: [kokum], category: fruit, typical_vague_units: []}
+  - {id: grapes, en: grapes, hi_deva: [अंगूर], romanized: [angoor, angur], category: fruit, typical_vague_units: [handful]}
+  - {id: guava, en: guava, hi_deva: [अमरूद], romanized: [amrood, amrud], category: fruit, typical_vague_units: []}
+  - {id: sapota, en: sapota, hi_deva: [चीकू], romanized: [cheeku, chikoo], category: fruit, typical_vague_units: []}
+  - {id: custard_apple, en: custard apple, hi_deva: [शरीफा, शरीफ़ा], romanized: [sharifa], category: fruit, typical_vague_units: []}
+  - {id: indian_gooseberry, en: indian gooseberry, hi_deva: [आंवला, आँवला], romanized: [amla, aanwla], category: fruit, typical_vague_units: []}
+  - {id: plum, en: plum, hi_deva: [आलूबुखारा, आलू बुखारा], romanized: [aloo bukhara, alu bukhara], category: fruit, typical_vague_units: []}
+  - {id: strawberry, en: strawberry, hi_deva: [स्ट्रॉबेरी], romanized: [strawberries], category: fruit, typical_vague_units: []}
+  - {id: mango_pulp, en: mango pulp, hi_deva: [आम का गूदा, मैंगो पल्प], romanized: [aam ka gooda, mango puree], category: fruit, typical_vague_units: [katori, cup_unspecified]}
+  - {id: dry_coconut, en: dry coconut, hi_deva: [सूखा नारियल, खोपरा], romanized: [sukha nariyal, khopra, copra], category: fruit, typical_vague_units: [katori]}
+  - {id: desiccated_coconut, en: desiccated coconut, hi_deva: [नारियल का बुरादा, नारियल बुरादा, नारियल का चूरा], romanized: [nariyal ka burada, coconut powder], category: fruit, typical_vague_units: [katori, spoonful]}
+  # --- whole spices ---------------------------------------------------------------------------------------
+  - {id: cumin_seeds, en: cumin seeds, hi_deva: [जीरा, ज़ीरा], romanized: [jeera, zeera, cumin], category: spice, typical_vague_units: [spoonful, pinch]}
+  - {id: mustard_seeds, en: mustard seeds, hi_deva: [राई, सरसों], romanized: [rai, sarson], category: spice, typical_vague_units: [spoonful]}
+  - {id: fennel_seeds, en: fennel seeds, hi_deva: [सौंफ], romanized: [saunf, sonf], category: spice, typical_vague_units: [spoonful]}
+  - {id: carom_seeds, en: carom seeds, hi_deva: [अजवाइन, अजवायन], romanized: [ajwain, ajwayan], category: spice, typical_vague_units: [pinch, spoonful]}
+  - {id: fenugreek_seeds, en: fenugreek seeds, hi_deva: [मेथी दाना], romanized: [methi dana], category: spice, typical_vague_units: [pinch, spoonful]}
+  - {id: nigella_seeds, en: nigella seeds, hi_deva: [कलौंजी], romanized: [kalonji], category: spice, typical_vague_units: [pinch]}
+  - {id: coriander_seeds, en: coriander seeds, hi_deva: [साबुत धनिया], romanized: [sabut dhaniya], category: spice, typical_vague_units: [spoonful]}
+  - {id: black_pepper, en: black pepper, hi_deva: [काली मिर्च], romanized: [kali mirch, black pepper corns], category: spice, typical_vague_units: [pinch]}
+  - {id: cloves, en: cloves, hi_deva: [लौंग], romanized: [laung], category: spice, typical_vague_units: []}
+  - {id: cinnamon, en: cinnamon, hi_deva: [दालचीनी], romanized: [dalchini], category: spice, typical_vague_units: []}
+  - {id: cardamom, en: green cardamom, hi_deva: [इलायची, छोटी इलायची, इलायची पाउडर], romanized: [elaichi, ilaichi, chhoti elaichi, elaichi powder, cardamom], category: spice, typical_vague_units: [pinch]}
+  - {id: black_cardamom, en: black cardamom, hi_deva: [बड़ी इलायची, काली इलायची], romanized: [badi elaichi, kali elaichi], category: spice, typical_vague_units: []}
+  - {id: bay_leaf, en: bay leaf, hi_deva: [तेज पत्ता, तेजपत्ता], romanized: [tej patta, bay leaves], category: spice, typical_vague_units: []}
+  - {id: star_anise, en: star anise, hi_deva: [चक्र फूल, चक्रफूल], romanized: [chakra phool], category: spice, typical_vague_units: []}
+  - {id: mace, en: mace, hi_deva: [जावित्री], romanized: [javitri], category: spice, typical_vague_units: [pinch]}
+  - {id: nutmeg, en: nutmeg, hi_deva: [जायफल], romanized: [jaiphal], category: spice, typical_vague_units: [pinch]}
+  - {id: dried_red_chili, en: dried red chili, hi_deva: [साबुत लाल मिर्च, सूखी लाल मिर्च], romanized: [sabut lal mirch, sukhi lal mirch], category: spice, typical_vague_units: []}
+  - {id: asafoetida, en: asafoetida, hi_deva: [हींग], romanized: [hing, heeng], category: spice, typical_vague_units: [pinch]}
+  - {id: poppy_seeds, en: poppy seeds, hi_deva: [खसखस], romanized: [khaskhas], category: spice, typical_vague_units: [spoonful]}
+  - {id: sesame_seeds, en: sesame seeds, hi_deva: [तिल], romanized: [til], category: nut_seed, typical_vague_units: [spoonful]}
+  - {id: saffron, en: saffron, hi_deva: [केसर], romanized: [kesar, kesar ke dhaage], category: spice, typical_vague_units: [pinch]}
+  - {id: kasuri_methi, en: dried fenugreek leaves, hi_deva: [कसूरी मेथी], romanized: [kasuri methi], category: herb, typical_vague_units: [spoonful, pinch]}
+  - {id: caraway_seeds, en: caraway seeds, hi_deva: [शाही जीरा, शाह जीरा], romanized: [shahi jeera, shah jeera], category: spice, typical_vague_units: [spoonful, pinch]}
+  - {id: white_pepper, en: white pepper, hi_deva: [सफेद मिर्च, सफ़ेद मिर्च], romanized: [safed mirch], category: spice, typical_vague_units: [pinch]}
+  - {id: cubeb, en: cubeb pepper, hi_deva: [कबाब चीनी], romanized: [kabab chini], category: spice, typical_vague_units: []}
+  - {id: stone_flower, en: stone flower, hi_deva: [पत्थर के फूल, पत्थर फूल, दगड़ फूल], romanized: [patthar ke phool, dagad phool], category: spice, typical_vague_units: []}
+  - {id: pomegranate_seeds, en: dried pomegranate seeds, hi_deva: [अनारदाना], romanized: [anardana], category: spice, typical_vague_units: [spoonful]}
+  # --- spice powders and blends ---------------------------------------------------------------------------
+  - {id: turmeric, en: turmeric powder, hi_deva: [हल्दी, हल्दी पाउडर], romanized: [haldi, haldi powder, turmeric], category: spice, typical_vague_units: [spoonful, pinch]}
+  - {id: red_chili_powder, en: red chili powder, hi_deva: [लाल मिर्च, लाल मिर्च पाउडर], romanized: [lal mirch, lal mirch powder, red chilli powder], category: spice, typical_vague_units: [spoonful]}
+  - {id: kashmiri_chili_powder, en: kashmiri red chili powder, hi_deva: [कश्मीरी लाल मिर्च, कश्मीरी मिर्च], romanized: [kashmiri lal mirch, kashmiri mirch], category: spice, typical_vague_units: [spoonful]}
+  - {id: coriander_powder, en: coriander powder, hi_deva: [धनिया पाउडर, पिसा धनिया], romanized: [dhaniya powder, pisa dhaniya], category: spice, typical_vague_units: [spoonful]}
+  - {id: cumin_powder, en: cumin powder, hi_deva: [जीरा पाउडर, भुना जीरा], romanized: [jeera powder, bhuna jeera], category: spice, typical_vague_units: [spoonful, pinch]}
+  - {id: garam_masala, en: garam masala, hi_deva: [गरम मसाला], romanized: [garam masala], category: spice, typical_vague_units: [spoonful, pinch]}
+  - {id: chaat_masala, en: chaat masala, hi_deva: [चाट मसाला], romanized: [chaat masala], category: spice, typical_vague_units: [pinch, spoonful]}
+  - {id: salt, en: salt, hi_deva: [नमक], romanized: [namak], category: spice, typical_vague_units: [as_needed, pinch, spoonful]}
+  - {id: black_salt, en: black salt, hi_deva: [काला नमक], romanized: [kala namak], category: spice, typical_vague_units: [pinch]}
+  - {id: rock_salt, en: rock salt, hi_deva: [सेंधा नमक], romanized: [sendha namak], category: spice, typical_vague_units: [as_needed]}
+  - {id: black_pepper_powder, en: black pepper powder, hi_deva: [काली मिर्च पाउडर], romanized: [kali mirch powder], category: spice, typical_vague_units: [pinch]}
+  - {id: dry_mango_powder, en: dry mango powder, hi_deva: [अमचूर, अमचूर पाउडर], romanized: [amchur, amchoor], category: spice, typical_vague_units: [spoonful]}
+  - {id: dry_ginger_powder, en: dry ginger powder, hi_deva: [सोंठ], romanized: [saunth, sonth], category: spice, typical_vague_units: [pinch]}
+  - {id: pav_bhaji_masala, en: pav bhaji masala, hi_deva: [पाव भाजी मसाला], romanized: [pav bhaji masala], category: spice, typical_vague_units: [spoonful]}
+  - {id: chole_masala, en: chole masala, hi_deva: [छोले मसाला], romanized: [chole masala, chana masala], category: spice, typical_vague_units: [spoonful]}
+  - {id: sambar_powder, en: sambar powder, hi_deva: [सांभर मसाला, सांभर पाउडर], romanized: [sambar masala, sambar powder], category: spice, typical_vague_units: [spoonful]}
+  - {id: biryani_masala, en: biryani masala, hi_deva: [बिरयानी मसाला], romanized: [biryani masala], category: spice, typical_vague_units: [spoonful]}
+  - {id: chili_flakes, en: chili flakes, hi_deva: [चिली फ्लेक्स], romanized: [chilli flakes], category: spice, typical_vague_units: [pinch]}
+  - {id: ginger_garlic_paste, en: ginger garlic paste, hi_deva: [अदरक लहसुन का पेस्ट, अदरक लहसुन पेस्ट], romanized: [adrak lehsun paste, ginger garlic paste], category: condiment, typical_vague_units: [spoonful]}
+  - {id: panch_phoron, en: panch phoron, hi_deva: [पंच फोरन, पांच फोरन], romanized: [panch phoran], category: spice, typical_vague_units: [spoonful]}
+  - {id: kitchen_king_masala, en: kitchen king masala, hi_deva: [किचन किंग मसाला], romanized: [], category: spice, typical_vague_units: [spoonful]}
+  - {id: sabzi_masala, en: sabzi masala, hi_deva: [सब्ज़ी मसाला, सब्जी मसाला], romanized: [sabji masala], category: spice, typical_vague_units: [spoonful]}
+  - {id: meat_masala, en: meat masala, hi_deva: [मीट मसाला], romanized: [], category: spice, typical_vague_units: [spoonful]}
+  - {id: tandoori_masala, en: tandoori masala, hi_deva: [तंदूरी मसाला], romanized: [], category: spice, typical_vague_units: [spoonful]}
+  - {id: tea_masala, en: tea masala, hi_deva: [चाय मसाला, चाय का मसाला], romanized: [chai masala, chai ka masala], category: spice, typical_vague_units: [pinch, spoonful]}
+  - {id: rasam_powder, en: rasam powder, hi_deva: [रसम पाउडर, रसम मसाला], romanized: [rasam masala], category: spice, typical_vague_units: [spoonful]}
+  - {id: curry_powder, en: curry powder, hi_deva: [करी पाउडर], romanized: [], category: spice, typical_vague_units: [spoonful]}
+  - {id: pani_puri_masala, en: pani puri masala, hi_deva: [पानी पूरी मसाला, पानी पुरी मसाला], romanized: [], category: spice, typical_vague_units: [spoonful]}
+  - {id: jaljeera, en: jaljeera powder, hi_deva: [जलजीरा, जलजीरा पाउडर], romanized: [jaljeera, jal jeera], category: spice, typical_vague_units: [spoonful]}
+  - {id: degi_chili_powder, en: degi chili powder, hi_deva: [देगी मिर्च, देगी लाल मिर्च], romanized: [degi mirch, degi lal mirch], category: spice, typical_vague_units: [spoonful]}
+  - {id: citric_acid, en: citric acid, hi_deva: [टाटरी, नींबू का सत, नींबू सत], romanized: [tatri, nimbu ka sat], category: spice, typical_vague_units: [pinch]}
+  - {id: garlic_powder, en: garlic powder, hi_deva: [लहसुन पाउडर, गार्लिक पाउडर], romanized: [lehsun powder], category: spice, typical_vague_units: [spoonful]}
+  - {id: onion_powder, en: onion powder, hi_deva: [प्याज़ पाउडर, प्याज पाउडर], romanized: [pyaaz powder], category: spice, typical_vague_units: [spoonful]}
+  - {id: fennel_powder, en: fennel powder, hi_deva: [सौंफ पाउडर, पिसी सौंफ], romanized: [saunf powder, pisi saunf], category: spice, typical_vague_units: [spoonful]}
+  - {id: ginger_paste, en: ginger paste, hi_deva: [अदरक का पेस्ट, अदरक पेस्ट], romanized: [adrak ka paste, adrak paste], category: condiment, typical_vague_units: [spoonful]}
+  - {id: garlic_paste, en: garlic paste, hi_deva: [लहसुन का पेस्ट, लहसुन पेस्ट], romanized: [lehsun ka paste, lehsun paste], category: condiment, typical_vague_units: [spoonful]}
+  - {id: green_chili_paste, en: green chili paste, hi_deva: [हरी मिर्च का पेस्ट, हरी मिर्च पेस्ट], romanized: [hari mirch ka paste, hari mirch paste], category: condiment, typical_vague_units: [spoonful]}
+  - {id: onion_paste, en: onion paste, hi_deva: [प्याज़ का पेस्ट, प्याज का पेस्ट], romanized: [pyaaz ka paste], category: condiment, typical_vague_units: [katori, spoonful]}
+  - {id: cashew_paste, en: cashew paste, hi_deva: [काजू का पेस्ट, काजू पेस्ट], romanized: [kaju ka paste, kaju paste], category: condiment, typical_vague_units: [katori, spoonful]}
+  # --- dairy ----------------------------------------------------------------------------------------------
+  - {id: milk, en: milk, hi_deva: [दूध], romanized: [doodh, dudh], category: dairy, typical_vague_units: [glass, katori, cup_unspecified]}
+  - {id: ghee, en: ghee, hi_deva: [घी], romanized: [ghi, desi ghee], category: dairy, typical_vague_units: [spoonful, thoda_sa]}
+  - {id: butter, en: butter, hi_deva: [मक्खन, बटर], romanized: [makkhan], category: dairy, typical_vague_units: [spoonful]}
+  - {id: curd, en: curd, hi_deva: [दही], romanized: [dahi, yogurt, yoghurt], category: dairy, typical_vague_units: [katori, spoonful]}
+  - {id: paneer, en: paneer, hi_deva: [पनीर], romanized: [panir, cottage cheese], category: dairy, typical_vague_units: []}
+  - {id: cream, en: cream, hi_deva: [मलाई, क्रीम, फ्रेश क्रीम], romanized: [malai, fresh cream], category: dairy, typical_vague_units: [spoonful]}
+  - {id: khoya, en: khoya, hi_deva: [खोया, मावा], romanized: [khoa, mawa, khoya], category: dairy, typical_vague_units: [katori]}
+  - {id: condensed_milk, en: condensed milk, hi_deva: [कंडेंस्ड मिल्क], romanized: [condensed milk], category: dairy, typical_vague_units: [spoonful]}
+  - {id: cheese, en: cheese, hi_deva: [चीज़ स्लाइस, मोज़रेला], romanized: [cheese slice, mozzarella], category: dairy, typical_vague_units: []}  # bare "चीज़" also means "thing"
+  - {id: buttermilk, en: buttermilk, hi_deva: [छाछ, मट्ठा], romanized: [chhaach, chaas, mattha], category: dairy, typical_vague_units: [glass]}
+  - {id: milk_powder, en: milk powder, hi_deva: [मिल्क पाउडर], romanized: [milk powder], category: dairy, typical_vague_units: [spoonful]}
+  - {id: chhena, en: chhena, hi_deva: [छेना], romanized: [chenna], category: dairy, typical_vague_units: [katori]}
+  - {id: hung_curd, en: hung curd, hi_deva: [हंग कर्ड, चक्का दही], romanized: [hung dahi, chakka dahi], category: dairy, typical_vague_units: [katori, spoonful]}
+  - {id: white_butter, en: white butter, hi_deva: [सफेद मक्खन, सफ़ेद मक्खन], romanized: [safed makkhan], category: dairy, typical_vague_units: [spoonful]}
+  - {id: whipped_cream, en: whipped cream, hi_deva: [व्हिप्ड क्रीम, व्हिपिंग क्रीम], romanized: [whipping cream, whip cream], category: dairy, typical_vague_units: [katori, spoonful]}
+  - {id: rabri, en: rabri, hi_deva: [रबड़ी], romanized: [rabdi], category: dairy, typical_vague_units: [katori]}
+  # --- grains, cereals and breads -------------------------------------------------------------------------
+  - {id: rice, en: rice, hi_deva: [चावल], romanized: [chawal, chaawal], category: grain, typical_vague_units: [katori, glass, cup_unspecified]}
+  - {id: basmati_rice, en: basmati rice, hi_deva: [बासमती चावल, बासमती], romanized: [basmati, basmati chawal], category: grain, typical_vague_units: [katori, glass, cup_unspecified]}
+  - {id: poha, en: flattened rice, hi_deva: [पोहा], romanized: [poha, chivda], category: grain, typical_vague_units: [katori]}
+  - {id: semolina, en: semolina, hi_deva: [सूजी, रवा], romanized: [suji, sooji, rava, rawa], category: grain, typical_vague_units: [katori, cup_unspecified]}
+  - {id: vermicelli, en: vermicelli, hi_deva: [सेवई, सेवइयां], romanized: [sewai, seviyan], category: grain, typical_vague_units: [katori]}
+  - {id: sago, en: sago, hi_deva: [साबूदाना], romanized: [sabudana], category: grain, typical_vague_units: [katori]}
+  - {id: puffed_rice, en: puffed rice, hi_deva: [मुरमुरे, मुरमुरा], romanized: [murmure, murmura], category: grain, typical_vague_units: [katori]}
+  - {id: broken_wheat, en: broken wheat, hi_deva: [दलिया], romanized: [daliya], category: grain, typical_vague_units: [katori]}
+  - {id: pearl_millet, en: pearl millet, hi_deva: [बाजरा], romanized: [bajra], category: grain, typical_vague_units: [katori]}
+  - {id: sorghum, en: sorghum, hi_deva: [ज्वार], romanized: [jowar], category: grain, typical_vague_units: [katori]}
+  - {id: finger_millet, en: finger millet, hi_deva: [रागी], romanized: [ragi, nachni], category: grain, typical_vague_units: [katori]}
+  - {id: bread, en: bread, hi_deva: [ब्रेड], romanized: [bread slice], category: grain, typical_vague_units: []}
+  - {id: noodles, en: noodles, hi_deva: [नूडल्स], romanized: [noodles], category: grain, typical_vague_units: []}
+  - {id: pasta, en: pasta, hi_deva: [पास्ता], romanized: [macaroni], category: grain, typical_vague_units: [katori]}
+  - {id: oats, en: oats, hi_deva: [ओट्स], romanized: [rolled oats], category: grain, typical_vague_units: [katori, cup_unspecified]}
+  - {id: barley, en: barley, hi_deva: [बार्ली], romanized: [jau], category: grain, typical_vague_units: [katori]}
+  - {id: quinoa, en: quinoa, hi_deva: [क्विनोआ], romanized: [kinwa], category: grain, typical_vague_units: [katori]}
+  - {id: brown_rice, en: brown rice, hi_deva: [ब्राउन राइस], romanized: [brown chawal], category: grain, typical_vague_units: [katori, cup_unspecified]}
+  - {id: idli_rice, en: idli rice, hi_deva: [इडली राइस, इडली चावल], romanized: [idli chawal], category: grain, typical_vague_units: [katori, cup_unspecified]}
+  - {id: barnyard_millet, en: barnyard millet, hi_deva: [समा के चावल, सामक के चावल], romanized: [sama ke chawal, samak ke chawal, samak rice], category: grain, typical_vague_units: [katori]}
+  - {id: foxtail_millet, en: foxtail millet, hi_deva: [कंगनी], romanized: [kangni], category: grain, typical_vague_units: [katori]}
+  - {id: amaranth_seeds, en: amaranth seeds, hi_deva: [राजगिरा, रामदाना], romanized: [rajgira, ramdana], category: grain, typical_vague_units: [katori]}
+  - {id: bread_crumbs, en: bread crumbs, hi_deva: [ब्रेड क्रम्ब्स, ब्रेड का चूरा], romanized: [bread crumb, bread ka chura], category: grain, typical_vague_units: [katori]}
+  - {id: pav, en: bread rolls, hi_deva: [लादी पाव, पाव बन], romanized: [ladi pav, pav bun], category: grain, typical_vague_units: []}
+  - {id: burger_buns, en: burger buns, hi_deva: [बर्गर बन], romanized: [burger bun], category: grain, typical_vague_units: []}
+  - {id: pizza_base, en: pizza base, hi_deva: [पिज़्ज़ा बेस], romanized: [], category: grain, typical_vague_units: []}
+  - {id: instant_noodles, en: instant noodles, hi_deva: [मैगी], romanized: [maggi], category: grain, typical_vague_units: []}
+  - {id: papdi, en: papdi, hi_deva: [पापड़ी], romanized: [papri], category: grain, typical_vague_units: [handful]}
+  # --- flours ---------------------------------------------------------------------------------------------
+  - {id: wheat_flour, en: wheat flour, hi_deva: [आटा, गेहूं का आटा], romanized: [atta, aata, gehun ka atta], category: flour, typical_vague_units: [katori, cup_unspecified]}
+  - {id: maida, en: refined flour, hi_deva: [मैदा], romanized: [maida, all purpose flour], category: flour, typical_vague_units: [katori, cup_unspecified]}
+  - {id: gram_flour, en: gram flour, hi_deva: [बेसन], romanized: [besan], category: flour, typical_vague_units: [katori, spoonful]}
+  - {id: cornflour, en: cornflour, hi_deva: [कॉर्नफ्लोर, कॉर्न फ्लोर], romanized: [corn flour, corn starch], category: flour, typical_vague_units: [spoonful]}
+  - {id: rice_flour, en: rice flour, hi_deva: [चावल का आटा], romanized: [chawal ka atta], category: flour, typical_vague_units: [katori, spoonful]}
+  - {id: maize_flour, en: maize flour, hi_deva: [मक्के का आटा], romanized: [makke ka atta, makki ka atta], category: flour, typical_vague_units: [katori]}
+  - {id: buckwheat_flour, en: buckwheat flour, hi_deva: [कुट्टू का आटा], romanized: [kuttu ka atta, kuttu], category: flour, typical_vague_units: [katori]}
+  - {id: sattu, en: sattu, hi_deva: [सत्तू], romanized: [sattoo], category: flour, typical_vague_units: [katori, spoonful]}
+  - {id: pearl_millet_flour, en: pearl millet flour, hi_deva: [बाजरे का आटा], romanized: [bajre ka atta], category: flour, typical_vague_units: [katori]}
+  - {id: sorghum_flour, en: sorghum flour, hi_deva: [ज्वार का आटा], romanized: [jowar ka atta], category: flour, typical_vague_units: [katori]}
+  - {id: finger_millet_flour, en: finger millet flour, hi_deva: [रागी का आटा], romanized: [ragi ka atta, nachni ka atta], category: flour, typical_vague_units: [katori]}
+  - {id: water_chestnut_flour, en: water chestnut flour, hi_deva: [सिंघाड़े का आटा], romanized: [singhare ka atta], category: flour, typical_vague_units: [katori]}
+  - {id: amaranth_flour, en: amaranth flour, hi_deva: [राजगिरा का आटा, राजगिरे का आटा], romanized: [rajgira ka atta, rajgire ka atta], category: flour, typical_vague_units: [katori]}
+  - {id: arrowroot, en: arrowroot powder, hi_deva: [अरारोट, आरारोट], romanized: [ararot, arrowroot], category: flour, typical_vague_units: [spoonful]}
+  # --- pulses ---------------------------------------------------------------------------------------------
+  - {id: toor_dal, en: split pigeon peas, hi_deva: [तूर दाल, अरहर दाल, अरहर], romanized: [toor dal, tuvar dal, arhar dal, arhar], category: pulse, typical_vague_units: [katori, cup_unspecified]}
+  - {id: moong_dal, en: split green gram, hi_deva: [मूंग दाल, मूंग], romanized: [moong dal, moong], category: pulse, typical_vague_units: [katori]}
+  - {id: masoor_dal, en: red lentils, hi_deva: [मसूर दाल, मसूर], romanized: [masoor dal, masoor], category: pulse, typical_vague_units: [katori]}
+  - {id: chana_dal, en: split bengal gram, hi_deva: [चना दाल], romanized: [chana dal], category: pulse, typical_vague_units: [katori, spoonful]}
+  - {id: urad_dal, en: split black gram, hi_deva: [उड़द दाल, उड़द], romanized: [urad dal, urad], category: pulse, typical_vague_units: [katori, spoonful]}
+  - {id: chickpeas, en: chickpeas, hi_deva: [छोले, काबुली चना], romanized: [chole, kabuli chana], category: pulse, typical_vague_units: [katori]}
+  - {id: black_chickpeas, en: black chickpeas, hi_deva: [काला चना], romanized: [kala chana], category: pulse, typical_vague_units: [katori]}
+  - {id: kidney_beans, en: kidney beans, hi_deva: [राजमा], romanized: [rajma], category: pulse, typical_vague_units: [katori]}
+  - {id: black_eyed_peas, en: black eyed peas, hi_deva: [लोबिया], romanized: [lobia, lobiya], category: pulse, typical_vague_units: [katori]}
+  - {id: soya_chunks, en: soya chunks, hi_deva: [सोया चंक्स, सोयाबीन बड़ी], romanized: [soya chunks, soya badi], category: pulse, typical_vague_units: [katori]}
+  - {id: whole_green_gram, en: whole green gram, hi_deva: [साबुत मूंग, हरी मूंग, खड़ी मूंग], romanized: [sabut moong, hari moong, khadi moong], category: pulse, typical_vague_units: [katori]}
+  - {id: whole_black_gram, en: whole black gram, hi_deva: [साबुत उड़द, काली उड़द, खड़ी उड़द], romanized: [sabut urad, kali urad, khadi urad], category: pulse, typical_vague_units: [katori]}
+  - {id: whole_red_lentils, en: whole red lentils, hi_deva: [साबुत मसूर, काली मसूर, खड़ी मसूर], romanized: [sabut masoor, kali masoor, khadi masoor], category: pulse, typical_vague_units: [katori]}
+  - {id: moth_beans, en: moth beans, hi_deva: [मोठ, मोठ दाल], romanized: [moth dal], category: pulse, typical_vague_units: [katori]}
+  - {id: horse_gram, en: horse gram, hi_deva: [कुलथी, कुल्थी], romanized: [kulthi], category: pulse, typical_vague_units: [katori]}
+  - {id: dried_peas, en: dried peas, hi_deva: [सूखे मटर, सूखी मटर, सफेद मटर], romanized: [sukhe matar, safed matar], category: pulse, typical_vague_units: [katori]}
+  - {id: green_chickpeas, en: green chickpeas, hi_deva: [हरा चना, हरे चने, छोलिया], romanized: [hara chana, hare chane, choliya], category: pulse, typical_vague_units: [katori]}
+  - {id: sprouted_moong, en: sprouted green gram, hi_deva: [अंकुरित मूंग, स्प्राउट्स], romanized: [ankurit moong, sprouts], category: pulse, typical_vague_units: [katori, handful]}
+  - {id: soybeans, en: soybeans, hi_deva: [सोयाबीन], romanized: [soyabean, soybean], category: pulse, typical_vague_units: [katori]}
+  - {id: soya_granules, en: soya granules, hi_deva: [सोया ग्रेन्यूल्स, सोया कीमा], romanized: [soya keema], category: pulse, typical_vague_units: [katori]}
+  - {id: roasted_chickpeas, en: roasted chickpeas, hi_deva: [भुना चना, भुने चने, भुने हुए चने], romanized: [bhuna chana, bhune chane], category: pulse, typical_vague_units: [handful, katori]}
+  # --- nuts, seeds and dry fruit --------------------------------------------------------------------------
+  - {id: cashew, en: cashew nuts, hi_deva: [काजू], romanized: [kaju, cashew], category: nut_seed, typical_vague_units: [handful]}
+  - {id: almond, en: almonds, hi_deva: [बादाम], romanized: [badam, baadam], category: nut_seed, typical_vague_units: [handful]}
+  - {id: pistachio, en: pistachios, hi_deva: [पिस्ता], romanized: [pista], category: nut_seed, typical_vague_units: [handful]}
+  - {id: walnut, en: walnuts, hi_deva: [अखरोट], romanized: [akhrot], category: nut_seed, typical_vague_units: [handful]}
+  - {id: peanut, en: peanuts, hi_deva: [मूंगफली], romanized: [moongphali, mungfali, singdana], category: nut_seed, typical_vague_units: [handful, katori]}
+  - {id: fox_nut, en: fox nuts, hi_deva: [मखाना, मखाने], romanized: [makhana, makhane], category: nut_seed, typical_vague_units: [katori, handful]}
+  - {id: raisins, en: raisins, hi_deva: [किशमिश], romanized: [kishmish], category: nut_seed, typical_vague_units: [handful]}
+  - {id: dates, en: dates, hi_deva: [खजूर], romanized: [khajoor, khajur], category: nut_seed, typical_vague_units: []}
+  - {id: melon_seeds, en: melon seeds, hi_deva: [मगज, खरबूजे के बीज], romanized: [magaz, magaj], category: nut_seed, typical_vague_units: [spoonful]}
+  - {id: chironji, en: chironji, hi_deva: [चिरौंजी], romanized: [chironji, charoli], category: nut_seed, typical_vague_units: [spoonful]}
+  - {id: flax_seeds, en: flax seeds, hi_deva: [अलसी], romanized: [alsi], category: nut_seed, typical_vague_units: [spoonful]}
+  - {id: dry_fruits, en: mixed dry fruits, hi_deva: [ड्राई फ्रूट्स, मेवे, मेवा], romanized: [dry fruits, meve, mewa], category: nut_seed, typical_vague_units: [handful]}
+  - {id: pumpkin_seeds, en: pumpkin seeds, hi_deva: [कद्दू के बीज], romanized: [kaddu ke beej], category: nut_seed, typical_vague_units: [spoonful, handful]}
+  - {id: sunflower_seeds, en: sunflower seeds, hi_deva: [सूरजमुखी के बीज], romanized: [surajmukhi ke beej], category: nut_seed, typical_vague_units: [spoonful, handful]}
+  - {id: chia_seeds, en: chia seeds, hi_deva: [चिया सीड्स, चिया के बीज], romanized: [chia ke beej], category: nut_seed, typical_vague_units: [spoonful]}
+  - {id: basil_seeds, en: basil seeds, hi_deva: [सब्जा के बीज, सब्ज़ा के बीज], romanized: [sabja seeds, sabja ke beej], category: nut_seed, typical_vague_units: [spoonful]}
+  - {id: black_sesame_seeds, en: black sesame seeds, hi_deva: [काले तिल, काला तिल], romanized: [kale til, kala til], category: nut_seed, typical_vague_units: [spoonful]}
+  - {id: dried_figs, en: dried figs, hi_deva: [अंजीर], romanized: [anjeer, figs], category: nut_seed, typical_vague_units: [handful]}
+  - {id: dried_apricots, en: dried apricots, hi_deva: [खुबानी, ख़ुबानी], romanized: [khubani, apricots], category: nut_seed, typical_vague_units: [handful]}
+  - {id: dry_dates, en: dry dates, hi_deva: [छुहारा, छुहारे], romanized: [chhuhara, chhuhare], category: nut_seed, typical_vague_units: [handful]}
+  - {id: edible_gum, en: edible gum, hi_deva: [गोंद], romanized: [gond], category: nut_seed, typical_vague_units: [spoonful, katori]}
+  - {id: almond_powder, en: almond powder, hi_deva: [बादाम पाउडर, बादाम का पाउडर], romanized: [badam powder, almond flour], category: nut_seed, typical_vague_units: [katori, spoonful]}
+  # --- oils and fats --------------------------------------------------------------------------------------
+  - {id: oil, en: oil, hi_deva: [तेल], romanized: [tel], category: oil_fat, typical_vague_units: [spoonful, ladle, as_needed]}
+  - {id: mustard_oil, en: mustard oil, hi_deva: [सरसों का तेल], romanized: [sarson ka tel], category: oil_fat, typical_vague_units: [spoonful, ladle]}
+  - {id: refined_oil, en: refined oil, hi_deva: [रिफाइंड तेल, रिफाइंड], romanized: [refined, refined tel], category: oil_fat, typical_vague_units: [spoonful, ladle]}
+  - {id: coconut_oil, en: coconut oil, hi_deva: [नारियल का तेल, नारियल तेल], romanized: [nariyal tel, nariyal ka tel], category: oil_fat, typical_vague_units: [spoonful]}
+  - {id: groundnut_oil, en: groundnut oil, hi_deva: [मूंगफली का तेल], romanized: [moongphali ka tel, peanut oil], category: oil_fat, typical_vague_units: [spoonful, ladle]}
+  - {id: olive_oil, en: olive oil, hi_deva: [जैतून का तेल, ऑलिव ऑयल], romanized: [jaitun ka tel], category: oil_fat, typical_vague_units: [spoonful]}
+  - {id: sesame_oil, en: sesame oil, hi_deva: [तिल का तेल], romanized: [til ka tel], category: oil_fat, typical_vague_units: [spoonful]}
+  - {id: sunflower_oil, en: sunflower oil, hi_deva: [सूरजमुखी का तेल], romanized: [surajmukhi ka tel], category: oil_fat, typical_vague_units: [spoonful]}
+  - {id: soybean_oil, en: soybean oil, hi_deva: [सोयाबीन का तेल, सोयाबीन तेल], romanized: [soyabean ka tel], category: oil_fat, typical_vague_units: [spoonful]}
+  - {id: vanaspati, en: vegetable ghee, hi_deva: [वनस्पति घी, डालडा], romanized: [vanaspati ghee, vanaspati, dalda], category: oil_fat, typical_vague_units: [spoonful]}
+  # --- sweeteners -----------------------------------------------------------------------------------------
+  - {id: sugar, en: sugar, hi_deva: [चीनी, शक्कर], romanized: [cheeni, chini, shakkar], category: sweetener, typical_vague_units: [katori, spoonful, cup_unspecified]}
+  - {id: jaggery, en: jaggery, hi_deva: [गुड़], romanized: [gud, gur], category: sweetener, typical_vague_units: [katori]}
+  - {id: honey, en: honey, hi_deva: [शहद], romanized: [shahad, shehad], category: sweetener, typical_vague_units: [spoonful]}
+  - {id: powdered_sugar, en: powdered sugar, hi_deva: [पिसी चीनी, बूरा], romanized: [pisi cheeni, boora, icing sugar], category: sweetener, typical_vague_units: [spoonful, katori]}
+  - {id: rock_sugar, en: rock sugar, hi_deva: [मिश्री], romanized: [mishri], category: sweetener, typical_vague_units: [spoonful]}
+  - {id: brown_sugar, en: brown sugar, hi_deva: [ब्राउन शुगर], romanized: [], category: sweetener, typical_vague_units: [spoonful, katori]}
+  - {id: khandsari, en: unrefined sugar, hi_deva: [खांड], romanized: [khaand], category: sweetener, typical_vague_units: [katori, spoonful]}
+  - {id: sugar_syrup, en: sugar syrup, hi_deva: [चाशनी], romanized: [chashni, chaashni], category: sweetener, typical_vague_units: [katori]}
+  - {id: jaggery_powder, en: jaggery powder, hi_deva: [गुड़ पाउडर, पिसा गुड़], romanized: [gud powder, gur powder], category: sweetener, typical_vague_units: [spoonful, katori]}
+  - {id: gulkand, en: rose petal jam, hi_deva: [गुलकंद], romanized: [gulkand], category: sweetener, typical_vague_units: [spoonful]}
+  # --- condiments, leaveners and liquids ------------------------------------------------------------------
+  - {id: water, en: water, hi_deva: [पानी], romanized: [paani, pani], category: liquid, typical_vague_units: [glass, katori, cup_unspecified, as_needed]}
+  - {id: tamarind, en: tamarind, hi_deva: [इमली], romanized: [imli], category: condiment, typical_vague_units: [spoonful]}
+  - {id: vinegar, en: vinegar, hi_deva: [सिरका], romanized: [sirka], category: condiment, typical_vague_units: [spoonful]}
+  - {id: soy_sauce, en: soy sauce, hi_deva: [सोया सॉस], romanized: [soya sauce], category: condiment, typical_vague_units: [spoonful]}
+  - {id: tomato_ketchup, en: tomato ketchup, hi_deva: [केचप, टमाटर सॉस], romanized: [ketchup, tomato sauce], category: condiment, typical_vague_units: [spoonful]}
+  - {id: tomato_puree, en: tomato puree, hi_deva: [टमाटर प्यूरी], romanized: [tomato puree], category: condiment, typical_vague_units: [katori]}
+  - {id: green_chutney, en: green chutney, hi_deva: [हरी चटनी], romanized: [hari chutney], category: condiment, typical_vague_units: [spoonful]}
+  - {id: pickle, en: pickle, hi_deva: [अचार], romanized: [achar, achaar], category: condiment, typical_vague_units: [spoonful]}
+  - {id: mayonnaise, en: mayonnaise, hi_deva: [मेयोनीज़, मेयोनीज], romanized: [mayo], category: condiment, typical_vague_units: [spoonful]}
+  - {id: baking_soda, en: baking soda, hi_deva: [खाने का सोडा, मीठा सोडा, बेकिंग सोडा], romanized: [meetha soda, khane ka soda], category: leavener, typical_vague_units: [pinch]}
+  - {id: baking_powder, en: baking powder, hi_deva: [बेकिंग पाउडर], romanized: [], category: leavener, typical_vague_units: [pinch, spoonful]}
+  - {id: fruit_salt, en: fruit salt, hi_deva: [इनो, फ्रूट सॉल्ट], romanized: [eno], category: leavener, typical_vague_units: [spoonful]}
+  - {id: rose_water, en: rose water, hi_deva: [गुलाब जल], romanized: [gulab jal], category: liquid, typical_vague_units: [spoonful]}
+  - {id: kewra_water, en: kewra water, hi_deva: [केवड़ा जल, केवड़ा], romanized: [kewra, kewda], category: liquid, typical_vague_units: [spoonful]}
+  - {id: tea_leaves, en: tea leaves, hi_deva: [चाय पत्ती], romanized: [chai patti, chai patti powder], category: other, typical_vague_units: [spoonful]}
+  - {id: coffee, en: coffee powder, hi_deva: [कॉफी, कॉफ़ी], romanized: [coffee powder], category: other, typical_vague_units: [spoonful]}
+  - {id: cocoa_powder, en: cocoa powder, hi_deva: [कोको पाउडर], romanized: [cocoa], category: other, typical_vague_units: [spoonful]}
+  - {id: chocolate, en: chocolate, hi_deva: [चॉकलेट], romanized: [chocolate chips], category: other, typical_vague_units: []}
+  - {id: custard_powder, en: custard powder, hi_deva: [कस्टर्ड पाउडर], romanized: [custard], category: other, typical_vague_units: [spoonful]}
+  - {id: papad, en: papad, hi_deva: [पापड़], romanized: [papad, papadum], category: other, typical_vague_units: []}
+  - {id: boondi, en: boondi, hi_deva: [बूंदी], romanized: [boondi], category: other, typical_vague_units: [katori]}
+  - {id: ice, en: ice, hi_deva: [बर्फ़, बर्फ], romanized: [barf, ice cubes], category: other, typical_vague_units: []}
+  - {id: tamarind_pulp, en: tamarind pulp, hi_deva: [इमली का पानी, इमली का गूदा, इमली का रस], romanized: [imli ka pani, imli pulp, tamarind water], category: condiment, typical_vague_units: [spoonful, katori]}
+  - {id: tamarind_chutney, en: tamarind chutney, hi_deva: [इमली की चटनी], romanized: [imli ki chutney], category: condiment, typical_vague_units: [spoonful]}
+  - {id: red_chili_sauce, en: red chili sauce, hi_deva: [रेड चिली सॉस], romanized: [red chilli sauce], category: condiment, typical_vague_units: [spoonful]}
+  - {id: green_chili_sauce, en: green chili sauce, hi_deva: [ग्रीन चिली सॉस], romanized: [green chilli sauce], category: condiment, typical_vague_units: [spoonful]}
+  - {id: schezwan_sauce, en: schezwan sauce, hi_deva: [शेजवान सॉस, शेज़वान चटनी], romanized: [schezwan chutney], category: condiment, typical_vague_units: [spoonful]}
+  - {id: mustard_paste, en: mustard paste, hi_deva: [सरसों का पेस्ट, राई का पेस्ट], romanized: [sarson ka paste], category: condiment, typical_vague_units: [spoonful]}
+  - {id: tomato_paste, en: tomato paste, hi_deva: [टमाटर का पेस्ट, टमाटर पेस्ट], romanized: [tamatar ka paste], category: condiment, typical_vague_units: [spoonful, katori]}
+  - {id: peanut_butter, en: peanut butter, hi_deva: [पीनट बटर], romanized: [], category: condiment, typical_vague_units: [spoonful]}
+  - {id: olives, en: olives, hi_deva: [ऑलिव, ऑलिव्स], romanized: [black olives], category: condiment, typical_vague_units: []}
+  - {id: coconut_milk, en: coconut milk, hi_deva: [नारियल का दूध, नारियल दूध, कोकोनट मिल्क], romanized: [nariyal ka doodh], category: liquid, typical_vague_units: [katori, cup_unspecified]}
+  - {id: coconut_water, en: coconut water, hi_deva: [नारियल पानी, नारियल का पानी], romanized: [nariyal pani], category: liquid, typical_vague_units: [glass]}
+  - {id: vegetable_stock, en: vegetable stock, hi_deva: [वेजिटेबल स्टॉक, वेज स्टॉक], romanized: [veg stock, vegetable broth], category: liquid, typical_vague_units: [cup_unspecified]}
+  - {id: chicken_stock, en: chicken stock, hi_deva: [चिकन स्टॉक], romanized: [chicken broth], category: liquid, typical_vague_units: [cup_unspecified]}
+  - {id: yeast, en: yeast, hi_deva: [यीस्ट, खमीर, ख़मीर], romanized: [khamir, dry yeast], category: leavener, typical_vague_units: [spoonful]}
+  - {id: vanilla_essence, en: vanilla essence, hi_deva: [वनीला एसेंस, वनिला एसेंस], romanized: [vanilla extract], category: other, typical_vague_units: [spoonful]}
+  - {id: food_color, en: food colour, hi_deva: [फूड कलर, खाने का रंग], romanized: [food color, khane ka rang], category: other, typical_vague_units: [pinch]}
+  - {id: silver_leaf, en: edible silver leaf, hi_deva: [चांदी का वर्क, चाँदी का वर्क], romanized: [chandi ka vark], category: other, typical_vague_units: []}
+  - {id: agar_agar, en: agar agar, hi_deva: [चाइना ग्रास], romanized: [china grass], category: other, typical_vague_units: []}
+  - {id: rose_syrup, en: rose syrup, hi_deva: [रूह अफ़ज़ा, रूह अफजा, गुलाब का शरबत], romanized: [rooh afza, gulab ka sharbat], category: other, typical_vague_units: [spoonful]}
+  - {id: rose_petals, en: rose petals, hi_deva: [गुलाब की पंखुड़ियां, गुलाब की पंखुड़ी], romanized: [gulab ki pankhudi], category: other, typical_vague_units: []}
+  - {id: biscuits, en: biscuits, hi_deva: [बिस्कुट], romanized: [biscuit], category: other, typical_vague_units: []}
+  - {id: sev, en: gram flour noodles (sev), hi_deva: [भुजिया, नमकीन सेव, बेसन सेव], romanized: [bhujia, sev], category: other, typical_vague_units: [handful]}
+  - {id: lentil_dumplings, en: dried lentil dumplings, hi_deva: [मंगोड़ी, मूंग दाल की बड़ी, उड़द दाल की बड़ी], romanized: [mangodi, moong dal badi], category: other, typical_vague_units: [handful, katori]}
+  # --- eggs, meat and fish --------------------------------------------------------------------------------
+  - {id: egg, en: egg, hi_deva: [अंडा, अंडे], romanized: [anda, ande, eggs], category: protein, typical_vague_units: []}
+  - {id: chicken, en: chicken, hi_deva: [चिकन, मुर्गा], romanized: [murga, murgh], category: protein, typical_vague_units: []}
+  - {id: mutton, en: mutton, hi_deva: [मटन, गोश्त], romanized: [gosht], category: protein, typical_vague_units: []}
+  - {id: fish, en: fish, hi_deva: [मछली], romanized: [machhli, machli], category: protein, typical_vague_units: []}
+  - {id: prawns, en: prawns, hi_deva: [झींगा], romanized: [jhinga, shrimp], category: protein, typical_vague_units: []}
+  - {id: tofu, en: tofu, hi_deva: [टोफू], romanized: [], category: protein, typical_vague_units: [katori]}
+  - {id: minced_meat, en: minced meat, hi_deva: [कीमा, क़ीमा], romanized: [keema, kheema], category: protein, typical_vague_units: []}
+  - {id: crab, en: crab, hi_deva: [केकड़ा], romanized: [kekda], category: protein, typical_vague_units: []}
+  - {id: dried_fish, en: dried fish, hi_deva: [सूखी मछली], romanized: [sukhi machhli], category: protein, typical_vague_units: []}
+  # --- measuring words (help Transcribe; meaning lives in speech/numerals.py) ------------------------------
+  - {id: unit_katori, en: katori, hi_deva: [कटोरी], romanized: [katoree, bowl], category: unit, typical_vague_units: [katori]}
+  - {id: unit_chammach, en: spoon, hi_deva: [चम्मच, चमच], romanized: [chammach, chamach, chamcha], category: unit, typical_vague_units: [spoonful]}
+  - {id: unit_chutki, en: pinch, hi_deva: [चुटकी], romanized: [chutki, chutki bhar], category: unit, typical_vague_units: [pinch]}
+  - {id: unit_mutthi, en: handful, hi_deva: [मुट्ठी], romanized: [mutthi, mutthi bhar], category: unit, typical_vague_units: [handful]}
+  - {id: unit_paav, en: quarter, hi_deva: [पाव], romanized: [paav, pao], category: unit, typical_vague_units: []}
+  - {id: unit_glass, en: glass, hi_deva: [गिलास, ग्लास], romanized: [gilaas, gilas], category: unit, typical_vague_units: [glass]}
+  - {id: unit_kadchi, en: ladle, hi_deva: [कड़छी, करछी], romanized: [kadchi, karchi], category: unit, typical_vague_units: [ladle]}
+  - {id: unit_cup, en: cup, hi_deva: [कप], romanized: [cups], category: unit, typical_vague_units: [cup_unspecified]}
+  - {id: unit_gram, en: gram, hi_deva: [ग्राम], romanized: [grams], category: unit, typical_vague_units: []}
+  - {id: unit_kilo, en: kilogram, hi_deva: [किलो], romanized: [kilo], category: unit, typical_vague_units: []}
+  - {id: unit_litre, en: litre, hi_deva: [लीटर], romanized: [liter], category: unit, typical_vague_units: []}
+  - {id: unit_andaaz, en: by estimate, hi_deva: [अंदाज़ से, अंदाज से, स्वाद अनुसार], romanized: [andaaz se, swad anusar], category: unit, typical_vague_units: [as_needed]}

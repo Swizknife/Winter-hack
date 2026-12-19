@@ -1,0 +1,29 @@
+# Example from docs/EVALUATION.md §3. Not a real label: names starting with "_" are skipped,
+# and only videoIds listed in splits.yaml are evaluated.
+videoId: v003_gajar_halwa_dadi
+durationS: 184.2
+dish: gajar ka halwa
+transcript:
+  - {startS: 18.2, endS: 19.6, original: "थोड़ा सा घी डाल दो", english: "Add a little ghee"}
+ingredients:
+  - lexiconId: carrot
+    expectedQuantity: {amount: 500, unit: g, status: observed}
+    evidence: {spokenAtS: 5.1}
+  - lexiconId: ghee
+    expectedQuantity: {vagueUnit: spoonful, amount: 1, status: estimated}
+    mustAskClarification: true
+  - lexiconId: milk
+    expectedQuantity: {status: unknown}
+    visualOnly: true
+    evidence: {visibleAtS: 71.0}
+steps:
+  - {order: 1, startS: 3.0, endS: 12.0, text: "Grate the carrots"}
+  - {order: 2, startS: 18.0, endS: 40.0, text: "Heat ghee and sauté the carrots until glossy"}
+visualEvents:
+  - {atS: 71.0, kind: pour, object: milk, spoken: false}
+checkpoints:
+  - {atS: 75.0, text: "carrots look glossy"}
+clarificationsExpected:
+  - {target: ghee.quantity, kind: quantity}
+labeler: M2
+reviewer: M3

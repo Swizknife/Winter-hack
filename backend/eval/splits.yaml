@@ -1,0 +1,8 @@
+# Fixed evaluation split (docs/EVALUATION.md §2). Owner: M3.
+# dev  (about 60 %): tune prompts, thresholds, weights and calibration here only.
+# test (about 40 %): gate reports only. Never iterate on test.
+# Once a videoId is placed, it never moves. A withdrawn video is removed from its list,
+# its label and reports are deleted, and the baseline is re-run.
+version: 1
+dev: []
+test: []

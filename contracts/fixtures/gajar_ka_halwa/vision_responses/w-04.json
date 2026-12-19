@@ -1,0 +1,35 @@
+{
+  "window_id": "w-04",
+  "frame_ids": [
+    "f-054000",
+    "f-056500",
+    "f-060000"
+  ],
+  "observations": [
+    {
+      "kind": "texture",
+      "label": "glossy carrots",
+      "lexicon_id": "carrot",
+      "description": "The carrots look glossy and slightly darker.",
+      "frame_ids": [
+        "f-056500"
+      ],
+      "confidence": 0.8,
+      "uncertainty": null,
+      "alternatives": []
+    }
+  ],
+  "actions": [],
+  "textures": [
+    "glossy"
+  ],
+  "colors": [
+    "dark orange"
+  ],
+  "visible_labels": [],
+  "not_observable": [
+    "exact weight",
+    "temperature",
+    "smell"
+  ]
+}

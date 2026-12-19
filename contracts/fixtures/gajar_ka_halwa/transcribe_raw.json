@@ -1,0 +1,1007 @@
+{
+  "_fixture_note": "Constructed in the documented Amazon Transcribe output shape (multi-language). Replace with a recorded response after the G1 spike. Not real output.",
+  "jobName": "andaaz-job_01jfq3x9k2m8r7t6v5w4y3z2a1-a1",
+  "accountId": "000000000000",
+  "status": "COMPLETED",
+  "results": {
+    "transcripts": [
+      {
+        "transcript": "आज हम दादी वाला गाजर का हलवा बनाएंगे। पहले 500 gram गाजर लो और grate कर लो गाजर को अच्छे से कद्दूकस करना है थोड़ा सा घी डाल दो घी गरम होने दो फिर गाजर डालो अब इसे अच्छे से भूनना है दस minute तक चलाते रहो देखो अब रंग बदलने लगा है अब इसे पकने दो जब तक सूख न जाए अब चीनी डालो थोड़ी इलाइची पाउडर डालो बस हलवा तैयार है।"
+      }
+    ],
+    "language_code": "hi-IN",
+    "language_identification": [
+      {
+        "code": "hi-IN",
+        "score": "0.912"
+      },
+      {
+        "code": "en-IN",
+        "score": "0.088"
+      }
+    ],
+    "language_codes": [
+      {
+        "language_code": "hi-IN",
+        "duration_in_seconds": 37.23
+      },
+      {
+        "language_code": "en-IN",
+        "duration_in_seconds": 1.35
+      }
+    ],
+    "items": [
+      {
+        "id": 0,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "आज"
+          }
+        ],
+        "start_time": "1.200",
+        "end_time": "1.605",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 1,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "हम"
+          }
+        ],
+        "start_time": "1.625",
+        "end_time": "2.030",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 2,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "दादी"
+          }
+        ],
+        "start_time": "2.050",
+        "end_time": "2.455",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 3,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.890",
+            "content": "वाला"
+          }
+        ],
+        "start_time": "2.475",
+        "end_time": "2.880",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 4,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "गाजर"
+          }
+        ],
+        "start_time": "2.900",
+        "end_time": "3.305",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 5,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "का"
+          }
+        ],
+        "start_time": "3.325",
+        "end_time": "3.730",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 6,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "हलवा"
+          }
+        ],
+        "start_time": "3.750",
+        "end_time": "4.155",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 7,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "बनाएंगे"
+          }
+        ],
+        "start_time": "4.175",
+        "end_time": "4.600",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 8,
+        "type": "punctuation",
+        "alternatives": [
+          {
+            "confidence": "0.0",
+            "content": "।"
+          }
+        ],
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 9,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "पहले"
+          }
+        ],
+        "start_time": "5.100",
+        "end_time": "5.436",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 10,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "500"
+          }
+        ],
+        "start_time": "5.456",
+        "end_time": "5.791",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 11,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.890",
+            "content": "gram"
+          }
+        ],
+        "start_time": "5.811",
+        "end_time": "6.147",
+        "language_code": "en-IN"
+      },
+      {
+        "id": 12,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "गाजर"
+          }
+        ],
+        "start_time": "6.167",
+        "end_time": "6.502",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 13,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "लो"
+          }
+        ],
+        "start_time": "6.522",
+        "end_time": "6.858",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 14,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "और"
+          }
+        ],
+        "start_time": "6.878",
+        "end_time": "7.213",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 15,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "grate"
+          }
+        ],
+        "start_time": "7.233",
+        "end_time": "7.569",
+        "language_code": "en-IN"
+      },
+      {
+        "id": 16,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "कर"
+          }
+        ],
+        "start_time": "7.589",
+        "end_time": "7.924",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 17,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "लो"
+          }
+        ],
+        "start_time": "7.944",
+        "end_time": "8.300",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 18,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "गाजर"
+          }
+        ],
+        "start_time": "12.400",
+        "end_time": "12.751",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 19,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.890",
+            "content": "को"
+          }
+        ],
+        "start_time": "12.771",
+        "end_time": "13.123",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 20,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "अच्छे"
+          }
+        ],
+        "start_time": "13.143",
+        "end_time": "13.494",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 21,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "से"
+          }
+        ],
+        "start_time": "13.514",
+        "end_time": "13.866",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 22,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "कद्दूकस"
+          }
+        ],
+        "start_time": "13.886",
+        "end_time": "14.237",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 23,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "करना"
+          }
+        ],
+        "start_time": "14.257",
+        "end_time": "14.609",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 24,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "है"
+          }
+        ],
+        "start_time": "14.629",
+        "end_time": "15.000",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 25,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.890",
+            "content": "थोड़ा"
+          }
+        ],
+        "start_time": "18.200",
+        "end_time": "18.460",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 26,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "सा"
+          }
+        ],
+        "start_time": "18.480",
+        "end_time": "18.740",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 27,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "घी"
+          }
+        ],
+        "start_time": "18.760",
+        "end_time": "19.020",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 28,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "डाल"
+          }
+        ],
+        "start_time": "19.040",
+        "end_time": "19.300",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 29,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "दो"
+          }
+        ],
+        "start_time": "19.320",
+        "end_time": "19.600",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 30,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "घी"
+          }
+        ],
+        "start_time": "21.000",
+        "end_time": "21.523",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 31,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "गरम"
+          }
+        ],
+        "start_time": "21.543",
+        "end_time": "22.066",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 32,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "होने"
+          }
+        ],
+        "start_time": "22.086",
+        "end_time": "22.609",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 33,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "दो"
+          }
+        ],
+        "start_time": "22.629",
+        "end_time": "23.151",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 34,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "फिर"
+          }
+        ],
+        "start_time": "23.171",
+        "end_time": "23.694",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 35,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "गाजर"
+          }
+        ],
+        "start_time": "23.714",
+        "end_time": "24.237",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 36,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "डालो"
+          }
+        ],
+        "start_time": "24.257",
+        "end_time": "24.800",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 37,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "अब"
+          }
+        ],
+        "start_time": "30.200",
+        "end_time": "30.813",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 38,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "इसे"
+          }
+        ],
+        "start_time": "30.833",
+        "end_time": "31.447",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 39,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "अच्छे"
+          }
+        ],
+        "start_time": "31.467",
+        "end_time": "32.080",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 40,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "से"
+          }
+        ],
+        "start_time": "32.100",
+        "end_time": "32.713",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 41,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "भूनना"
+          }
+        ],
+        "start_time": "32.733",
+        "end_time": "33.347",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 42,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "है"
+          }
+        ],
+        "start_time": "33.367",
+        "end_time": "34.000",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 43,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "दस"
+          }
+        ],
+        "start_time": "40.500",
+        "end_time": "41.180",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 44,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "minute"
+          }
+        ],
+        "start_time": "41.200",
+        "end_time": "41.880",
+        "language_code": "en-IN"
+      },
+      {
+        "id": 45,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "तक"
+          }
+        ],
+        "start_time": "41.900",
+        "end_time": "42.580",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 46,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "चलाते"
+          }
+        ],
+        "start_time": "42.600",
+        "end_time": "43.280",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 47,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "रहो"
+          }
+        ],
+        "start_time": "43.300",
+        "end_time": "44.000",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 48,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "देखो"
+          }
+        ],
+        "start_time": "55.000",
+        "end_time": "55.580",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 49,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "अब"
+          }
+        ],
+        "start_time": "55.600",
+        "end_time": "56.180",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 50,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "रंग"
+          }
+        ],
+        "start_time": "56.200",
+        "end_time": "56.780",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 51,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "बदलने"
+          }
+        ],
+        "start_time": "56.800",
+        "end_time": "57.380",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 52,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.890",
+            "content": "लगा"
+          }
+        ],
+        "start_time": "57.400",
+        "end_time": "57.980",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 53,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "है"
+          }
+        ],
+        "start_time": "58.000",
+        "end_time": "58.600",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 54,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "अब"
+          }
+        ],
+        "start_time": "79.000",
+        "end_time": "79.369",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 55,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "इसे"
+          }
+        ],
+        "start_time": "79.389",
+        "end_time": "79.758",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 56,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "पकने"
+          }
+        ],
+        "start_time": "79.778",
+        "end_time": "80.147",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 57,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.890",
+            "content": "दो"
+          }
+        ],
+        "start_time": "80.167",
+        "end_time": "80.536",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 58,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "जब"
+          }
+        ],
+        "start_time": "80.556",
+        "end_time": "80.924",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 59,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "तक"
+          }
+        ],
+        "start_time": "80.944",
+        "end_time": "81.313",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 60,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "सूख"
+          }
+        ],
+        "start_time": "81.333",
+        "end_time": "81.702",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 61,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.970",
+            "content": "न"
+          }
+        ],
+        "start_time": "81.722",
+        "end_time": "82.091",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 62,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.940",
+            "content": "जाए"
+          }
+        ],
+        "start_time": "82.111",
+        "end_time": "82.500",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 63,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.910",
+            "content": "अब"
+          }
+        ],
+        "start_time": "95.200",
+        "end_time": "96.247",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 64,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "चीनी"
+          }
+        ],
+        "start_time": "96.267",
+        "end_time": "97.313",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 65,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.890",
+            "content": "डालो"
+          }
+        ],
+        "start_time": "97.333",
+        "end_time": "98.400",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 66,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.960",
+            "content": "थोड़ी"
+          }
+        ],
+        "start_time": "110.000",
+        "end_time": "111.030",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 67,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.520",
+            "content": "इलाइची"
+          }
+        ],
+        "start_time": "111.050",
+        "end_time": "112.080",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 68,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "पाउडर"
+          }
+        ],
+        "start_time": "112.100",
+        "end_time": "113.130",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 69,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "डालो"
+          }
+        ],
+        "start_time": "113.150",
+        "end_time": "114.200",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 70,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.890",
+            "content": "बस"
+          }
+        ],
+        "start_time": "128.000",
+        "end_time": "128.880",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 71,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.930",
+            "content": "हलवा"
+          }
+        ],
+        "start_time": "128.900",
+        "end_time": "129.780",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 72,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.950",
+            "content": "तैयार"
+          }
+        ],
+        "start_time": "129.800",
+        "end_time": "130.680",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 73,
+        "type": "pronunciation",
+        "alternatives": [
+          {
+            "confidence": "0.920",
+            "content": "है"
+          }
+        ],
+        "start_time": "130.700",
+        "end_time": "131.600",
+        "language_code": "hi-IN"
+      },
+      {
+        "id": 74,
+        "type": "punctuation",
+        "alternatives": [
+          {
+            "confidence": "0.0",
+            "content": "।"
+          }
+        ],
+        "language_code": "hi-IN"
+      }
+    ]
+  }
+}

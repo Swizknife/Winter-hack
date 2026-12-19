@@ -1,0 +1,84 @@
+{
+  "id": "job_01jfq3x9k2m8r7t6v5w4y3z2a1",
+  "status": "FAILED",
+  "stageProgress": {
+    "normalize": {
+      "state": "failed",
+      "startedAt": "2026-12-18T10:00:43Z",
+      "finishedAt": "2026-12-18T10:00:50Z",
+      "detail": null
+    },
+    "transcribe": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "frames_coarse": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "frames_dense": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "speech_normalize": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "vision": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "align": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "synthesize": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    },
+    "validate": {
+      "state": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "detail": null
+    }
+  },
+  "error": {
+    "code": "invalid_media",
+    "stage": "normalize",
+    "retryable": false,
+    "message": "This file could not be read as a video. Please upload an MP4 or MOV recording."
+  },
+  "attempts": 1,
+  "createdAt": "2026-12-18T10:00:00Z",
+  "updatedAt": "2026-12-18T10:00:50Z",
+  "currentRecipeVersion": null,
+  "consent": {
+    "given": true,
+    "at": "2026-12-18T10:00:00Z",
+    "version": "2026-12-v1"
+  },
+  "media": {
+    "filename": "dadi_gajar_halwa.mp4",
+    "contentType": "video/mp4",
+    "sizeBytes": 48234567,
+    "durationS": 136.4,
+    "videoCodec": "h264",
+    "audioCodec": "aac"
+  },
+  "languageHint": "hi-en"
+}
