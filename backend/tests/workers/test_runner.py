@@ -59,8 +59,8 @@ def test_happy_path_reaches_needs_review_and_cleans_workdir() -> None:
     assert job and job.status is JobStatus.NEEDS_REVIEW
     assert sorted(stages.calls) == sorted(StageName)  # every stage once
     assert all(i.state is StageState.DONE for i in job.stage_progress.values())
+    # claim itself moves QUEUED -> TRANSCRIBING (DATABASE.md A6), so transitions start after it
     assert [h[1] for h in repo.history] == [
-        "TRANSCRIBING",
         "EXTRACTING",
         "ANALYZING",
         "VALIDATING",
