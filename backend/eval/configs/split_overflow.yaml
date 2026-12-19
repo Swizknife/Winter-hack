@@ -1,0 +1,2 @@
+# Show every frame of a long window instead of the 8 sharpest (vision/windows.py).
+pipeline: {split_overflow: true}
