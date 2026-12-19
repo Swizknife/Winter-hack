@@ -19,7 +19,7 @@ This is the **single source of truth** for the interfaces between modules. If co
 | JSON casing on the wire | **camelCase**. Pydantic models use snake_case fields with `alias_generator=to_camel`, `populate_by_name=True`, and serialize `by_alias=True` |
 | Python casing | snake_case |
 | TypeScript types | **Generated** from `contracts/openapi.json` into `frontend/src/api/generated/schema.ts` with `openapi-typescript`. Never hand-edit |
-| Strictness | Every model has `model_config = ConfigDict(extra="forbid", frozen=False, strict=True)`; enums are `StrEnum` |
+| Strictness | Every model has `model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")`; enums are `StrEnum`. Model-level `strict=True` is **not** used (see CHANGELOG C-7). Numeric and bool fields use strict scalar types (`Num`, `Count`, `Flag`, `Seconds`, `Confidence`) so `"5"` is never coerced to a number |
 | Timestamps (media) | `float` seconds, rounded to 3 decimals (ms), **relative to the start of the normalized media** `media/normalized.mp4`. Field suffix `S` (`startS`, `endS`, `tS`, `atS`). UI renders `mm:ss` |
 | Timestamps (wall clock) | ISO-8601 UTC strings with `Z` (`createdAt`) |
 | Money/tokens | integers (tokens), `float` USD only in eval reports |
@@ -156,10 +156,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 class ContractModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True,
-                              extra="forbid", strict=True)
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
 
-Seconds = Annotated[float, Field(ge=0)]          # rounded to 3 dp by validators
+# Strict scalars (reject "5" for a number, "true" for a bool) instead of model-level strict=True:
+Num = Annotated[float, Strict()]
+Count = Annotated[int, Strict()]
+Flag = Annotated[bool, Strict()]
+Seconds = Annotated[float, Strict(), Field(ge=0), AfterValidator(round_ms)]  # rounded to 3 dp
+Confidence = Annotated[float, Strict(), Field(ge=0, le=1)]
 ```
 
 ### 5.1 Job
