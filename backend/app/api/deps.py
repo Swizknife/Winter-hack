@@ -16,6 +16,11 @@ from backend.app.contracts.ports import JobQueue, ObjectStore
 from backend.app.core.settings import Settings
 from backend.app.repositories.jobs import DynamoJobRepository, make_job_repository
 from backend.app.repositories.owners import DynamoOwnerRepository, make_owner_repository
+from backend.app.services.deletion import (
+    DeletionService,
+    TranscribeCleaner,
+    make_transcribe_cleaner,
+)
 from backend.app.services.jobs import JobService
 from backend.app.services.media_validation import Prober, ffprobe
 from backend.app.services.rate_limit import TokenBucket
@@ -104,3 +109,16 @@ def get_recipe_service(
     store: Annotated[ObjectStore, Depends(get_object_store)],
 ) -> RecipeService:
     return RecipeService(jobs=jobs, store=store)
+
+
+def get_deletion_service(
+    request: Request,
+    jobs: Annotated[DynamoJobRepository, Depends(get_job_repository)],
+    store: Annotated[ObjectStore, Depends(get_object_store)],
+) -> DeletionService:
+    state = request.app.state
+    with _build_lock:
+        if getattr(state, "transcribe_cleaner", None) is None:
+            state.transcribe_cleaner = make_transcribe_cleaner(state.settings)
+    cleaner: TranscribeCleaner = state.transcribe_cleaner
+    return DeletionService(jobs=jobs, store=store, transcribe=cleaner)
