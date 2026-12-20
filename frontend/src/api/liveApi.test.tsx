@@ -45,6 +45,7 @@ describe("live API mode", () => {
     const job = await api.getJob(JOB);
     expect(calls[0]).toMatchObject({ method: "POST", path: "/sessions" });
     expect(job.stageProgress.normalize).toBe("done"); // StageInfo objects flattened to states
+    expect(job.stageProgress.frames).toBe("done"); // frames_coarse + frames_dense shown as one
   });
 
   it("maps the contract recipe to the page shapes", async () => {

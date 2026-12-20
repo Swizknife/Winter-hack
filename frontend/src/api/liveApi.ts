@@ -64,6 +64,12 @@ function display(q: Raw): string {
 function toJob(j: Raw): Job {
   const stages: Record<string, string> = {};
   Object.entries(j.stageProgress ?? {}).forEach(([k, v]: [string, Raw]) => { stages[k] = typeof v === "string" ? v : v?.state ?? "pending"; });
+  // the pipeline samples frames in two stages; the progress page shows them as one
+  const parts = [stages.frames_coarse, stages.frames_dense].filter(Boolean);
+  if (parts.length && !stages.frames) {
+    stages.frames = parts.includes("failed") ? "failed" : parts.includes("running") ? "running"
+      : parts.every((p) => p === "done" || p === "skipped") ? "done" : parts.includes("done") ? "running" : "pending";
+  }
   return { ...j, stageProgress: stages };
 }
 
