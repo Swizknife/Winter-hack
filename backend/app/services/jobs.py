@@ -1,4 +1,4 @@
-"""Jobs service: create, start, list (API.md §2.2-§2.5). Owner: M2.
+"""Jobs service: create, start, list, media, retry, cancel (API.md §2.2-§2.8). Owner: M2.
 
 Routers stay thin; this module holds the rules. Storage goes through the repositories, S3 and
 SQS through M4's ObjectStore / JobQueue ports.
@@ -7,7 +7,7 @@ SQS through M4's ObjectStore / JobQueue ports.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from ulid import ULID
 
@@ -20,14 +20,17 @@ from backend.app.contracts.models import (
     Job,
     JobList,
     MediaInfo,
+    MediaUrls,
     StageInfo,
 )
 from backend.app.contracts.ports import JobQueue, ObjectStore
-from backend.app.contracts.state_machine import InvalidStateTransition
+from backend.app.contracts.state_machine import TERMINAL, InvalidStateTransition, can_retry
 from backend.app.core.logging import get_logger
 from backend.app.core.settings import Settings
+from backend.app.pipeline.keys import normalized_key
 from backend.app.repositories.jobs import DynamoJobRepository, now_iso
 from backend.app.repositories.owners import DynamoOwnerRepository
+from backend.app.services.evidence import load_bundle, referenced_frame_keys
 from backend.app.services.media_validation import (
     Prober,
     check_probe,
@@ -38,6 +41,7 @@ from backend.app.services.media_validation import (
 log = get_logger("andaaz.jobs")
 
 PROBE_URL_TTL_S = 60
+MAX_FRAME_URLS = 200
 
 
 def new_job_id() -> str:
@@ -193,6 +197,78 @@ class JobService:
     # ------------------------------------------------------------------ GET /jobs
     def list(self, owner_hash: str, limit: int, cursor: str | None) -> JobList:
         return self._jobs.list_for_owner(owner_hash, limit, cursor)
+
+    # ------------------------------------------------------------------ GET /jobs/{id}/media
+    def media(self, job: Job) -> MediaUrls:
+        ttl = self._s.presign_ttl_s
+        expires = datetime.now(UTC) + timedelta(seconds=ttl)
+        normalized = normalized_key(job.id)
+        video = normalized if self._store.exists(normalized) else None
+        if video is None:
+            source = source_key(job.id, job.media.content_type)
+            if job.status is JobStatus.CREATED or not self._store.exists(source):
+                raise ApiError(ErrorCode.NOT_FOUND, "This video isn't available yet.")
+            video = source
+        frames: dict[str, str] = {}
+        recipe = self._jobs.get_recipe(job.id) if job.current_recipe_version else None
+        bundle = load_bundle(self._store, job.id) if recipe else None
+        if recipe and bundle:
+            for fid, key in referenced_frame_keys(recipe, bundle, MAX_FRAME_URLS).items():
+                frames[fid] = self._store.presign_get(key, ttl)
+        return MediaUrls(
+            video_url=self._store.presign_get(video, ttl),
+            frame_urls=frames,
+            expires_at=expires.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        )
+
+    # ------------------------------------------------------------------ POST /retry
+    def retry(self, job: Job) -> Job:
+        retryable = job.error is not None and job.error.retryable
+        allowed = can_retry(
+            status=job.status,
+            retryable=retryable,
+            attempts=job.attempts,
+            max_attempts=self._s.max_attempts,
+        )
+        if not allowed:
+            raise InvalidStateTransition(job.status, JobStatus.QUEUED)
+        self._jobs.transition(job.id, JobStatus.FAILED, JobStatus.QUEUED)
+        attempt = job.attempts + 1
+        try:
+            self._queue.enqueue(job.id, attempt)
+        except Exception as exc:
+            log.warning(
+                "retry enqueue failed", extra={"job_id": job.id, "exc_type": type(exc).__name__}
+            )
+            self._jobs.transition(job.id, JobStatus.QUEUED, JobStatus.FAILED, error=job.error)
+            raise ApiError(
+                ErrorCode.INTERNAL_ERROR,
+                "Couldn't restart processing. Try again.",
+                retryable=True,
+                status=503,
+            ) from None
+        self._jobs.increment_attempts(job.id)
+        log.info("job retried", extra={"job_id": job.id, "attempt": attempt})
+        return self._current(job.id)
+
+    # ------------------------------------------------------------------ POST /cancel
+    def cancel(self, job: Job) -> Job:
+        """Any non-terminal status -> CANCELLED. The worker notices at its next stage boundary
+        and removes derived artifacts; the original upload stays until DELETE."""
+        current = job
+        for _ in range(3):  # the worker may advance the status between our read and write
+            if current.status in TERMINAL:
+                raise InvalidStateTransition(current.status, JobStatus.CANCELLED)
+            try:
+                cancelled = self._jobs.transition(job.id, current.status, JobStatus.CANCELLED)
+            except InvalidStateTransition:
+                current = self._current(job.id)
+                continue
+            log.info("job cancelled", extra={"job_id": job.id})
+            return cancelled
+        raise ApiError(
+            ErrorCode.INTERNAL_ERROR, "Couldn't cancel right now. Try again.", retryable=True
+        )
 
     # ------------------------------------------------------------------ helpers
     def _current(self, job_id: str) -> Job:
