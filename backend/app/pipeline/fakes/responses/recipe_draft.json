@@ -1,0 +1,227 @@
+{
+ "title": "Dadi's Gajar Ka Halwa",
+ "titleOriginal": "दादी वाला गाजर का हलवा",
+ "description": "Grandma's carrot halwa, cooked in ghee and milk.",
+ "servings": null,
+ "servingsEvidenceIds": [],
+ "ingredients": [
+  {
+   "ref": "carrots",
+   "name": "Carrots",
+   "nameOriginal": "गाजर",
+   "lexiconId": "carrot",
+   "quantity": {
+    "amount": 500,
+    "unit": "g",
+    "vagueUnit": null,
+    "descriptorOriginal": "500 gram",
+    "status": "observed",
+    "evidenceIds": [
+     "@u-0002"
+    ]
+   },
+   "evidenceIds": [
+    "@u-0002",
+    "@v:grate carrots",
+    "@v:carrot"
+   ]
+  },
+  {
+   "ref": "ghee",
+   "name": "Ghee",
+   "nameOriginal": "घी",
+   "lexiconId": "ghee",
+   "quantity": {
+    "amount": 1,
+    "unit": "tbsp",
+    "vagueUnit": null,
+    "descriptorOriginal": "थोड़ा सा",
+    "status": "observed",
+    "evidenceIds": [
+     "@u-0004",
+     "@f-018500",
+     "@v:ghee"
+    ]
+   },
+   "evidenceIds": [
+    "@u-0004",
+    "@f-018500",
+    "@v:spoon",
+    "@v:ghee"
+   ]
+  },
+  {
+   "ref": "milk",
+   "name": "Milk",
+   "nameOriginal": null,
+   "lexiconId": "milk",
+   "quantity": {
+    "amount": null,
+    "unit": null,
+    "vagueUnit": null,
+    "descriptorOriginal": null,
+    "status": "unknown",
+    "evidenceIds": [
+     "@v:pour milk"
+    ]
+   },
+   "evidenceIds": [
+    "@v:pour milk"
+   ]
+  },
+  {
+   "ref": "sugar",
+   "name": "Sugar",
+   "nameOriginal": "चीनी",
+   "lexiconId": "sugar",
+   "quantity": {
+    "amount": null,
+    "unit": null,
+    "vagueUnit": null,
+    "descriptorOriginal": null,
+    "status": "unknown",
+    "evidenceIds": [
+     "@u-0010",
+     "@v:add sugar"
+    ]
+   },
+   "evidenceIds": [
+    "@u-0010",
+    "@v:add sugar"
+   ]
+  },
+  {
+   "ref": "cardamom",
+   "name": "Cardamom powder",
+   "nameOriginal": "इलायची पाउडर",
+   "lexiconId": "cardamom",
+   "quantity": {
+    "amount": 1,
+    "unit": null,
+    "vagueUnit": "pinch",
+    "descriptorOriginal": "थोड़ी",
+    "status": "estimated",
+    "evidenceIds": [
+     "@u-0011",
+     "@v:cardamom powder"
+    ]
+   },
+   "evidenceIds": [
+    "@u-0011",
+    "@v:cardamom powder"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "instructionEn": "Take 500 g of carrots and grate them.",
+   "instructionOriginal": "पहले 500 gram गाजर लो और grate कर लो",
+   "evidenceIds": [
+    "@u-0002",
+    "@u-0003",
+    "@v:grate carrots",
+    "@v:carrot"
+   ],
+   "ingredientRefs": [
+    "carrots"
+   ],
+   "statedDuration": null,
+   "visualCheckpoints": []
+  },
+  {
+   "instructionEn": "Heat the ghee in a pan, add the grated carrots and sauté them well. Keep stirring for about 10 minutes, until the carrots look glossy.",
+   "instructionOriginal": "थोड़ा सा घी डाल दो … घी गरम होने दो फिर गाजर डालो … अब इसे अच्छे से भूनना है",
+   "evidenceIds": [
+    "@u-0004",
+    "@u-0005",
+    "@u-0006",
+    "@u-0007",
+    "@u-0008",
+    "@v:spoon",
+    "@v:ghee",
+    "@v:stir carrots",
+    "@v:glossy carrots"
+   ],
+   "ingredientRefs": [
+    "ghee",
+    "carrots"
+   ],
+   "statedDuration": "दस minute",
+   "visualCheckpoints": [
+    {
+     "description": "Carrots look glossy and slightly darker",
+     "frameId": "f-056500",
+     "evidenceIds": [
+      "@f-056500",
+      "@v:glossy carrots"
+     ]
+    }
+   ]
+  },
+  {
+   "instructionEn": "Pour the milk into the pan.",
+   "instructionOriginal": null,
+   "evidenceIds": [
+    "@v:pour milk"
+   ],
+   "ingredientRefs": [
+    "milk"
+   ],
+   "statedDuration": null,
+   "visualCheckpoints": []
+  },
+  {
+   "instructionEn": "Let it cook until the milk dries up and the mixture is thick.",
+   "instructionOriginal": "अब इसे पकने दो जब तक सूख न जाए",
+   "evidenceIds": [
+    "@u-0009",
+    "@v:thick mixture"
+   ],
+   "ingredientRefs": [],
+   "statedDuration": null,
+   "visualCheckpoints": [
+    {
+     "description": "The mixture looks thick and most of the milk has evaporated",
+     "frameId": "f-092000",
+     "evidenceIds": [
+      "@f-092000",
+      "@v:thick mixture"
+     ]
+    }
+   ]
+  },
+  {
+   "instructionEn": "Add the sugar.",
+   "instructionOriginal": "अब चीनी डालो",
+   "evidenceIds": [
+    "@u-0010",
+    "@v:add sugar"
+   ],
+   "ingredientRefs": [
+    "sugar"
+   ],
+   "statedDuration": null,
+   "visualCheckpoints": []
+  },
+  {
+   "instructionEn": "Add a little cardamom powder. The halwa is ready.",
+   "instructionOriginal": "थोड़ी इलायची पाउडर डालो … बस हलवा तैयार है।",
+   "evidenceIds": [
+    "@u-0011",
+    "@u-0012",
+    "@v:cardamom powder"
+   ],
+   "ingredientRefs": [
+    "cardamom"
+   ],
+   "statedDuration": null,
+   "visualCheckpoints": []
+  }
+ ],
+ "clarificationSeeds": [
+  {
+   "ingredientRef": "ghee",
+   "kind": "quantity"
+  }
+ ]
+}

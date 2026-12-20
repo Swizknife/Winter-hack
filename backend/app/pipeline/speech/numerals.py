@@ -39,13 +39,13 @@ UnitKind = Literal["standard", "vague", "time"]
 
 @dataclass(frozen=True)
 class QuantityMention:
-    span: str                       # exact substring of the input text
-    start: int                      # character offsets into the input text
+    span: str  # exact substring of the input text
+    start: int  # character offsets into the input text
     end: int
     kind: Literal["quantity", "time"]
-    amount: float | None            # None for descriptors ("thoda sa", "andaaz se") and "mutthi bhar"
-    amount_max: float | None        # upper bound of a spoken range ("do-teen chammach"), else None
-    unit: str | None                # canonical unit, or None for a bare number ("do pyaaz")
+    amount: float | None  # None for descriptors ("thoda sa", "andaaz se") and "mutthi bhar"
+    amount_max: float | None  # upper bound of a spoken range ("do-teen chammach"), else None
+    unit: str | None  # canonical unit, or None for a bare number ("do pyaaz")
     unit_kind: UnitKind | None
 
 
@@ -61,109 +61,437 @@ def _units(entries: dict[str, tuple[str, UnitKind]]) -> dict[str, tuple[str, Uni
     return {_n(k): v for k, v in entries.items()}
 
 
-INTEGER_WORDS: dict[str, float] = _nums({
-    # romanized
-    "ek": 1, "do": 2, "teen": 3, "tin": 3, "char": 4, "chaar": 4, "paanch": 5, "panch": 5, "paach": 5,
-    "chhe": 6, "chhah": 6, "che": 6, "saat": 7, "aath": 8, "ath": 8, "nau": 9, "das": 10, "dus": 10,
-    "gyarah": 11, "barah": 12, "baarah": 12, "terah": 13, "chaudah": 14, "pandrah": 15, "solah": 16,
-    "satrah": 17, "atharah": 18, "unnis": 19, "bees": 20, "bis": 20, "pachchees": 25, "pachees": 25,
-    "pachis": 25, "tees": 30, "chalis": 40, "chaalis": 40, "pachaas": 50, "pachas": 50, "sattar": 70,
-    "assi": 80, "nabbe": 90,
-    # Devanagari
-    "एक": 1, "दो": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "छह": 6, "छः": 6, "छे": 6, "सात": 7,
-    "आठ": 8, "नौ": 9, "दस": 10, "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14, "पंद्रह": 15,
-    "पन्द्रह": 15, "सोलह": 16, "सत्रह": 17, "अठारह": 18, "उन्नीस": 19, "बीस": 20, "पच्चीस": 25,
-    "तीस": 30, "चालीस": 40, "पचास": 50, "साठ": 60, "सत्तर": 70, "अस्सी": 80, "नब्बे": 90,
-    # English
-    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
-    "ten": 10, "twenty": 20, "fifty": 50,
-})
-FRACTION_WORDS: dict[str, float] = _nums({
-    "aadha": 0.5, "adha": 0.5, "aadhi": 0.5, "adhi": 0.5, "aadhe": 0.5, "adhe": 0.5,
-    "आधा": 0.5, "आधी": 0.5, "आधे": 0.5, "half": 0.5, "quarter": 0.25,
-    "dedh": 1.5, "derh": 1.5, "dehd": 1.5, "डेढ़": 1.5, "डेढ": 1.5,
-    "dhai": 2.5, "dhaai": 2.5, "adhai": 2.5, "adhaai": 2.5, "ढाई": 2.5, "अढ़ाई": 2.5, "अढाई": 2.5,
-})
-PREFIXES: dict[str, float] = _nums({
-    "sawa": 0.25, "sava": 0.25, "savaa": 0.25, "sawaa": 0.25, "सवा": 0.25,
-    "paune": -0.25, "pone": -0.25, "paun": -0.25, "पौने": -0.25,
-    "saadhe": 0.5, "sadhe": 0.5, "saade": 0.5, "साढ़े": 0.5, "साढे": 0.5,
-})
+INTEGER_WORDS: dict[str, float] = _nums(
+    {
+        # romanized
+        "ek": 1,
+        "do": 2,
+        "teen": 3,
+        "tin": 3,
+        "char": 4,
+        "chaar": 4,
+        "paanch": 5,
+        "panch": 5,
+        "paach": 5,
+        "chhe": 6,
+        "chhah": 6,
+        "che": 6,
+        "saat": 7,
+        "aath": 8,
+        "ath": 8,
+        "nau": 9,
+        "das": 10,
+        "dus": 10,
+        "gyarah": 11,
+        "barah": 12,
+        "baarah": 12,
+        "terah": 13,
+        "chaudah": 14,
+        "pandrah": 15,
+        "solah": 16,
+        "satrah": 17,
+        "atharah": 18,
+        "unnis": 19,
+        "bees": 20,
+        "bis": 20,
+        "pachchees": 25,
+        "pachees": 25,
+        "pachis": 25,
+        "tees": 30,
+        "chalis": 40,
+        "chaalis": 40,
+        "pachaas": 50,
+        "pachas": 50,
+        "sattar": 70,
+        "assi": 80,
+        "nabbe": 90,
+        # Devanagari
+        "एक": 1,
+        "दो": 2,
+        "तीन": 3,
+        "चार": 4,
+        "पांच": 5,
+        "पाँच": 5,
+        "छह": 6,
+        "छः": 6,
+        "छे": 6,
+        "सात": 7,
+        "आठ": 8,
+        "नौ": 9,
+        "दस": 10,
+        "ग्यारह": 11,
+        "बारह": 12,
+        "तेरह": 13,
+        "चौदह": 14,
+        "पंद्रह": 15,
+        "पन्द्रह": 15,
+        "सोलह": 16,
+        "सत्रह": 17,
+        "अठारह": 18,
+        "उन्नीस": 19,
+        "बीस": 20,
+        "पच्चीस": 25,
+        "तीस": 30,
+        "चालीस": 40,
+        "पचास": 50,
+        "साठ": 60,
+        "सत्तर": 70,
+        "अस्सी": 80,
+        "नब्बे": 90,
+        # English
+        "one": 1,
+        "two": 2,
+        "three": 3,
+        "four": 4,
+        "five": 5,
+        "six": 6,
+        "seven": 7,
+        "eight": 8,
+        "nine": 9,
+        "ten": 10,
+        "twenty": 20,
+        "fifty": 50,
+    }
+)
+FRACTION_WORDS: dict[str, float] = _nums(
+    {
+        "aadha": 0.5,
+        "adha": 0.5,
+        "aadhi": 0.5,
+        "adhi": 0.5,
+        "aadhe": 0.5,
+        "adhe": 0.5,
+        "आधा": 0.5,
+        "आधी": 0.5,
+        "आधे": 0.5,
+        "half": 0.5,
+        "quarter": 0.25,
+        "dedh": 1.5,
+        "derh": 1.5,
+        "dehd": 1.5,
+        "डेढ़": 1.5,
+        "डेढ": 1.5,
+        "dhai": 2.5,
+        "dhaai": 2.5,
+        "adhai": 2.5,
+        "adhaai": 2.5,
+        "ढाई": 2.5,
+        "अढ़ाई": 2.5,
+        "अढाई": 2.5,
+    }
+)
+PREFIXES: dict[str, float] = _nums(
+    {
+        "sawa": 0.25,
+        "sava": 0.25,
+        "savaa": 0.25,
+        "sawaa": 0.25,
+        "सवा": 0.25,
+        "paune": -0.25,
+        "pone": -0.25,
+        "paun": -0.25,
+        "पौने": -0.25,
+        "saadhe": 0.5,
+        "sadhe": 0.5,
+        "saade": 0.5,
+        "साढ़े": 0.5,
+        "साढे": 0.5,
+    }
+)
 SAADHE = {_n(k) for k in ("saadhe", "sadhe", "saade", "साढ़े", "साढे")}
-MULTIPLIERS: dict[str, float] = _nums({
-    "sau": 100, "सौ": 100, "hundred": 100, "hazaar": 1000, "hazar": 1000, "hajaar": 1000, "हज़ार": 1000,
-    "हजार": 1000, "thousand": 1000, "paav": 0.25, "pav": 0.25, "pao": 0.25, "paao": 0.25, "पाव": 0.25,
-})
+MULTIPLIERS: dict[str, float] = _nums(
+    {
+        "sau": 100,
+        "सौ": 100,
+        "hundred": 100,
+        "hazaar": 1000,
+        "hazar": 1000,
+        "hajaar": 1000,
+        "हज़ार": 1000,
+        "हजार": 1000,
+        "thousand": 1000,
+        "paav": 0.25,
+        "pav": 0.25,
+        "pao": 0.25,
+        "paao": 0.25,
+        "पाव": 0.25,
+    }
+)
 AMBIGUOUS_DO = {_n("do"), _n("दो")}
 
-UNITS: dict[str, tuple[str, UnitKind]] = _units({
-    **{k: ("g", "standard") for k in ("gram", "grams", "gm", "gms", "g", "gr", "ग्राम")},
-    **{k: ("kg", "standard") for k in ("kilo", "kilos", "kg", "kgs", "kilogram", "kilograms", "किलो", "किलोग्राम")},
-    **{k: ("ml", "standard") for k in ("ml", "millilitre", "milliliter", "millilitres", "milliliters", "मिली",
-                                       "मिलीलीटर", "एमएल")},
-    **{k: ("l", "standard") for k in ("litre", "liter", "litres", "liters", "ltr", "l", "लीटर")},
-    **{k: ("tsp", "standard") for k in ("tsp", "teaspoon", "teaspoons")},
-    **{k: ("tbsp", "standard") for k in ("tbsp", "tablespoon", "tablespoons")},
-    **{k: ("piece", "standard") for k in ("piece", "pieces", "pc", "pcs", "पीस")},
-    **{k: ("spoonful", "vague") for k in ("chammach", "chamach", "chammch", "chamcha", "chamche", "chammachen",
-                                          "spoon", "spoons", "spoonful", "चम्मच", "चमच", "चमचा", "चमचे")},
-    **{k: ("handful", "vague") for k in ("mutthi", "muthi", "mutthee", "मुट्ठी", "मुठ्ठी", "handful")},
-    **{k: ("pinch", "vague") for k in ("chutki", "chutkee", "चुटकी", "pinch")},
-    **{k: ("katori", "vague") for k in ("katori", "katoree", "kathori", "katoriyan", "कटोरी", "कटोरियां", "bowl",
-                                        "bowls")},
-    **{k: ("glass", "vague") for k in ("glass", "glasses", "gilaas", "gilas", "गिलास", "ग्लास")},
-    **{k: ("cup_unspecified", "vague") for k in ("cup", "cups", "कप")},
-    **{k: ("ladle", "vague") for k in ("kadchi", "karchi", "karchhi", "kalchi", "कड़छी", "करछी", "ladle")},
-    **{k: ("minute", "time") for k in ("minute", "minutes", "min", "mins", "मिनट")},
-    **{k: ("second", "time") for k in ("second", "seconds", "sec", "secs", "सेकंड", "सेकेंड")},
-    **{k: ("hour", "time") for k in ("ghanta", "ghante", "ghanton", "घंटा", "घंटे", "hour", "hours")},
-})
+UNITS: dict[str, tuple[str, UnitKind]] = _units(
+    {
+        **{k: ("g", "standard") for k in ("gram", "grams", "gm", "gms", "g", "gr", "ग्राम")},
+        **{
+            k: ("kg", "standard")
+            for k in ("kilo", "kilos", "kg", "kgs", "kilogram", "kilograms", "किलो", "किलोग्राम")
+        },
+        **{
+            k: ("ml", "standard")
+            for k in (
+                "ml",
+                "millilitre",
+                "milliliter",
+                "millilitres",
+                "milliliters",
+                "मिली",
+                "मिलीलीटर",
+                "एमएल",
+            )
+        },
+        **{
+            k: ("l", "standard") for k in ("litre", "liter", "litres", "liters", "ltr", "l", "लीटर")
+        },
+        **{k: ("tsp", "standard") for k in ("tsp", "teaspoon", "teaspoons")},
+        **{k: ("tbsp", "standard") for k in ("tbsp", "tablespoon", "tablespoons")},
+        **{k: ("piece", "standard") for k in ("piece", "pieces", "pc", "pcs", "पीस")},
+        **{
+            k: ("spoonful", "vague")
+            for k in (
+                "chammach",
+                "chamach",
+                "chammch",
+                "chamcha",
+                "chamche",
+                "chammachen",
+                "spoon",
+                "spoons",
+                "spoonful",
+                "चम्मच",
+                "चमच",
+                "चमचा",
+                "चमचे",
+            )
+        },
+        **{
+            k: ("handful", "vague")
+            for k in ("mutthi", "muthi", "mutthee", "मुट्ठी", "मुठ्ठी", "handful")
+        },
+        **{k: ("pinch", "vague") for k in ("chutki", "chutkee", "चुटकी", "pinch")},
+        **{
+            k: ("katori", "vague")
+            for k in (
+                "katori",
+                "katoree",
+                "kathori",
+                "katoriyan",
+                "कटोरी",
+                "कटोरियां",
+                "bowl",
+                "bowls",
+            )
+        },
+        **{k: ("glass", "vague") for k in ("glass", "glasses", "gilaas", "gilas", "गिलास", "ग्लास")},
+        **{k: ("cup_unspecified", "vague") for k in ("cup", "cups", "कप")},
+        **{
+            k: ("ladle", "vague")
+            for k in ("kadchi", "karchi", "karchhi", "kalchi", "कड़छी", "करछी", "ladle")
+        },
+        **{k: ("minute", "time") for k in ("minute", "minutes", "min", "mins", "मिनट")},
+        **{k: ("second", "time") for k in ("second", "seconds", "sec", "secs", "सेकंड", "सेकेंड")},
+        **{
+            k: ("hour", "time")
+            for k in ("ghanta", "ghante", "ghanton", "घंटा", "घंटे", "hour", "hours")
+        },
+    }
+)
 MULTI_TOKEN_UNITS: dict[tuple[str, str], tuple[str, UnitKind]] = {
-    ("tea", "spoon"): ("tsp", "standard"), ("table", "spoon"): ("tbsp", "standard"),
-    ("measuring", "cup"): ("cup", "standard"), ("measuring", "cups"): ("cup", "standard"),
+    ("tea", "spoon"): ("tsp", "standard"),
+    ("table", "spoon"): ("tbsp", "standard"),
+    ("measuring", "cup"): ("cup", "standard"),
+    ("measuring", "cups"): ("cup", "standard"),
 }
-SIZE_WORDS = {_n(k) for k in ("chhota", "chhoti", "chhote", "chota", "choti", "bada", "badi", "bade", "small",
-                              "big", "large", "छोटा", "छोटी", "छोटे", "बड़ा", "बड़ी", "बड़े")}
+SIZE_WORDS = {
+    _n(k)
+    for k in (
+        "chhota",
+        "chhoti",
+        "chhote",
+        "chota",
+        "choti",
+        "bada",
+        "badi",
+        "bade",
+        "small",
+        "big",
+        "large",
+        "छोटा",
+        "छोटी",
+        "छोटे",
+        "बड़ा",
+        "बड़ी",
+        "बड़े",
+    )
+}
 CHAI = {_n(k) for k in ("chai", "चाय")}
-POSSESSIVE = {_n(k) for k in ("ka", "ki", "ke", "wala", "wali", "wale", "का", "की", "के", "वाला", "वाली", "वाले")}
+POSSESSIVE = {
+    _n(k)
+    for k in ("ka", "ki", "ke", "wala", "wali", "wale", "का", "की", "के", "वाला", "वाली", "वाले")
+}
 BHAR = {_n(k) for k in ("bhar", "भर")}
 RANGE_CONNECTORS = {_n(k) for k in ("-", "–", "se", "से", "ya", "या", "or", "to")}
 
 DESCRIPTORS: list[tuple[tuple[str, ...], str]] = sorted(
-    [(tuple(_n(w) for w in words), unit) for words, unit in [
-        (("thoda", "sa"), "thoda_sa"), (("thodi", "si"), "thoda_sa"), (("thode", "se"), "thoda_sa"),
-        (("thoda",), "thoda_sa"), (("thodi",), "thoda_sa"), (("thode",), "thoda_sa"),
-        (("थोड़ा", "सा"), "thoda_sa"), (("थोड़ी", "सी"), "thoda_sa"), (("थोड़े", "से"), "thoda_sa"),
-        (("थोड़ा",), "thoda_sa"), (("थोड़ी",), "thoda_sa"), (("थोड़े",), "thoda_sa"),
-        (("a", "little"), "thoda_sa"),
-        (("andaaz", "se"), "as_needed"), (("andaz", "se"), "as_needed"), (("andaze", "se"), "as_needed"),
-        (("अंदाज़", "से"), "as_needed"), (("अंदाज", "से"), "as_needed"), (("अंदाज़े", "से"), "as_needed"),
-        (("अंदाजे", "से"), "as_needed"), (("swaad", "anusaar"), "as_needed"), (("swad", "anusar"), "as_needed"),
-        (("स्वाद", "अनुसार"), "as_needed"), (("as", "needed"), "as_needed"), (("to", "taste"), "as_needed"),
-        (("as", "per", "taste"), "as_needed"), (("zarurat", "ke", "hisaab", "se"), "as_needed"),
-        (("ज़रूरत", "के", "हिसाब", "से"), "as_needed"), (("जरूरत", "के", "हिसाब", "से"), "as_needed"),
-    ]],
+    [
+        (tuple(_n(w) for w in words), unit)
+        for words, unit in [
+            (("thoda", "sa"), "thoda_sa"),
+            (("thodi", "si"), "thoda_sa"),
+            (("thode", "se"), "thoda_sa"),
+            (("thoda",), "thoda_sa"),
+            (("thodi",), "thoda_sa"),
+            (("thode",), "thoda_sa"),
+            (("थोड़ा", "सा"), "thoda_sa"),
+            (("थोड़ी", "सी"), "thoda_sa"),
+            (("थोड़े", "से"), "thoda_sa"),
+            (("थोड़ा",), "thoda_sa"),
+            (("थोड़ी",), "thoda_sa"),
+            (("थोड़े",), "thoda_sa"),
+            (("a", "little"), "thoda_sa"),
+            (("andaaz", "se"), "as_needed"),
+            (("andaz", "se"), "as_needed"),
+            (("andaze", "se"), "as_needed"),
+            (("अंदाज़", "से"), "as_needed"),
+            (("अंदाज", "से"), "as_needed"),
+            (("अंदाज़े", "से"), "as_needed"),
+            (("अंदाजे", "से"), "as_needed"),
+            (("swaad", "anusaar"), "as_needed"),
+            (("swad", "anusar"), "as_needed"),
+            (("स्वाद", "अनुसार"), "as_needed"),
+            (("as", "needed"), "as_needed"),
+            (("to", "taste"), "as_needed"),
+            (("as", "per", "taste"), "as_needed"),
+            (("zarurat", "ke", "hisaab", "se"), "as_needed"),
+            (("ज़रूरत", "के", "हिसाब", "से"), "as_needed"),
+            (("जरूरत", "के", "हिसाब", "से"), "as_needed"),
+        ]
+    ],
     key=lambda d: -len(d[0]),
 )
-# A bare number followed by one of these is not a quantity ("ek baar" = once, "daal do phir" = verb).
-NOT_QUANTITY_NEXT = {_n(k) for k in (
-    "baar", "bar", "saath", "sath", "taraf", "dum", "dam", "jaisa", "jaise", "बार", "साथ", "तरफ", "दम", "जैसा",
-    "जैसे", "phir", "fir", "aur", "ab", "na", "bas", "toh", "to", "ji", "please", "फिर", "और", "अब", "ना", "बस",
-    "तो", "जी")}
+# A bare number followed by one of these is not a quantity ("ek baar" = once, "daal do phir" =
+# verb).
+NOT_QUANTITY_NEXT = {
+    _n(k)
+    for k in (
+        "baar",
+        "bar",
+        "saath",
+        "sath",
+        "taraf",
+        "dum",
+        "dam",
+        "jaisa",
+        "jaise",
+        "बार",
+        "साथ",
+        "तरफ",
+        "दम",
+        "जैसा",
+        "जैसे",
+        "phir",
+        "fir",
+        "aur",
+        "ab",
+        "na",
+        "bas",
+        "toh",
+        "to",
+        "ji",
+        "please",
+        "फिर",
+        "और",
+        "अब",
+        "ना",
+        "बस",
+        "तो",
+        "जी",
+    )
+}
 # "do"/"दो" after one of these is the verb "give / let" ("daal do", "kar do").
-VERB_STEMS = {_n(k) for k in (
-    "daal", "dal", "de", "kar", "rakh", "mila", "chala", "nikal", "pak", "paka", "bhun", "ubaal", "ubal", "kaat",
-    "kat", "ghis", "dhak", "dhank", "chhod", "chod", "laga", "hata", "bana", "dikha", "utaar", "utar", "gira",
-    "sek", "tal", "dho", "jala", "bujha", "chhidak", "pees", "kut", "phet", "ghol", "bhigo", "daalke",
-    "डाल", "दे", "कर", "रख", "मिला", "चला", "निकाल", "पक", "पका", "भून", "उबाल", "काट", "घिस", "ढक", "ढँक",
-    "छोड़", "लगा", "हटा", "बना", "दिखा", "उतार", "गिरा", "सेक", "तल", "धो", "जला", "बुझा", "छिड़क", "पीस",
-    "कूट", "फेंट", "घोल", "भिगो")}
+VERB_STEMS = {
+    _n(k)
+    for k in (
+        "daal",
+        "dal",
+        "de",
+        "kar",
+        "rakh",
+        "mila",
+        "chala",
+        "nikal",
+        "pak",
+        "paka",
+        "bhun",
+        "ubaal",
+        "ubal",
+        "kaat",
+        "kat",
+        "ghis",
+        "dhak",
+        "dhank",
+        "chhod",
+        "chod",
+        "laga",
+        "hata",
+        "bana",
+        "dikha",
+        "utaar",
+        "utar",
+        "gira",
+        "sek",
+        "tal",
+        "dho",
+        "jala",
+        "bujha",
+        "chhidak",
+        "pees",
+        "kut",
+        "phet",
+        "ghol",
+        "bhigo",
+        "daalke",
+        "डाल",
+        "दे",
+        "कर",
+        "रख",
+        "मिला",
+        "चला",
+        "निकाल",
+        "पक",
+        "पका",
+        "भून",
+        "उबाल",
+        "काट",
+        "घिस",
+        "ढक",
+        "ढँक",
+        "छोड़",
+        "लगा",
+        "हटा",
+        "बना",
+        "दिखा",
+        "उतार",
+        "गिरा",
+        "सेक",
+        "तल",
+        "धो",
+        "जला",
+        "बुझा",
+        "छिड़क",
+        "पीस",
+        "कूट",
+        "फेंट",
+        "घोल",
+        "भिगो",
+    )
+}
 
-_DIGITS = "0-9\u0966-\u096F"
+_DIGITS = "0-9\u0966-\u096f"
 _TOKEN_RE = re.compile(
-    rf"(?:[{_DIGITS}]+(?:[.,/][{_DIGITS}]+)*[½¼¾]?|[½¼¾])[A-Za-z]*"   # digits, optional attached unit ("250gm")
+    # digits, optional attached unit ("250gm")
+    rf"(?:[{_DIGITS}]+(?:[.,/][{_DIGITS}]+)*[½¼¾]?|[½¼¾])[A-Za-z]*"
     r"|[A-Za-z]+"
-    r"|[\u0900-\u0963\u0970-\u097F\u200c\u200d]+"                     # Devanagari word (no danda, no digits)
+    r"|[\u0900-\u0963\u0970-\u097F\u200c\u200d]+"  # Devanagari word (no danda, no digits)
     r"|[-–]"
 )
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -181,12 +509,12 @@ class _Token:
 @dataclass(frozen=True)
 class _Number:
     value: float
-    end: int                       # index of the first token after the number
+    end: int  # index of the first token after the number
     multiplier: float | None
     from_digits: bool
-    integer_word: bool             # a single integer word with no prefix, fraction or multiplier
-    attached_unit: str | None      # "gm" in "250gm"
-    needs_unit: bool = False       # a lone "sawa" / "paav" / "sau": a quantity only when a unit follows
+    integer_word: bool  # a single integer word with no prefix, fraction or multiplier
+    attached_unit: str | None  # "gm" in "250gm"
+    needs_unit: bool = False  # a lone "sawa" / "paav" / "sau": a quantity only when a unit follows
 
 
 def _tokenize(text: str) -> list[_Token]:
@@ -273,11 +601,13 @@ def _range(tokens: list[_Token], first: _Number) -> tuple[float, float, int]:
     second = _number_at(tokens, k)
     if second is None:
         return first.value, first.value, j
-    if k == j and not (first.integer_word and second.integer_word and second.value == first.value + 1):
-        return first.value, first.value, j          # "do teen" is a range; other adjacent numbers are not
+    if k == j and not (
+        first.integer_word and second.integer_word and second.value == first.value + 1
+    ):
+        return first.value, first.value, j  # "do teen" is a range; other adjacent numbers are not
     low = first.value
     if second.multiplier and not first.multiplier and second.multiplier >= 100:
-        low = first.value * second.multiplier       # "do-teen sau gram" = 200–300 g
+        low = first.value * second.multiplier  # "do-teen sau gram" = 200–300 g
     if second.value <= low:
         return first.value, first.value, j
     return low, second.value, second.end
@@ -304,7 +634,7 @@ def _unit_at(tokens: list[_Token], k: int, from_digits: bool) -> tuple[str, Unit
 
 def _descriptor_at(tokens: list[_Token], i: int) -> tuple[str, int] | None:
     for words, unit in DESCRIPTORS:
-        if tuple(t.norm for t in tokens[i:i + len(words)]) == words:
+        if tuple(t.norm for t in tokens[i : i + len(words)]) == words:
             return unit, i + len(words)
     return None
 
@@ -325,15 +655,32 @@ def _bare_number_ok(tokens: list[_Token], i: int, n: _Number, end: int) -> bool:
 
 
 def find_quantities(text: str) -> list[QuantityMention]:
-    """All quantity and time mentions in ``text``, in order. Spans are exact substrings of ``text``."""
+    """All quantity and time mentions in ``text``, in order. Spans are exact substrings of
+    ``text``."""
     tokens = _tokenize(text)
     out: list[QuantityMention] = []
 
-    def emit(i: int, j: int, amount: float | None, amount_max: float | None, unit: str | None,
-             kind: UnitKind | None) -> None:
+    def emit(
+        i: int,
+        j: int,
+        amount: float | None,
+        amount_max: float | None,
+        unit: str | None,
+        kind: UnitKind | None,
+    ) -> None:
         start, end = tokens[i].start, tokens[j - 1].end
-        out.append(QuantityMention(text[start:end], start, end, "time" if kind == "time" else "quantity",
-                                   amount, amount_max, unit, kind))
+        out.append(
+            QuantityMention(
+                text[start:end],
+                start,
+                end,
+                "time" if kind == "time" else "quantity",
+                amount,
+                amount_max,
+                unit,
+                kind,
+            )
+        )
 
     i = 0
     while i < len(tokens):
@@ -365,7 +712,9 @@ def find_quantities(text: str) -> list[QuantityMention]:
             i += 1
             continue
         unit_only = _unit_at(tokens, i, from_digits=False)
-        if unit_only is not None and tokens[unit_only[2] - 1].norm in BHAR:   # "mutthi bhar", "chutki bhar"
+        if (
+            unit_only is not None and tokens[unit_only[2] - 1].norm in BHAR
+        ):  # "mutthi bhar", "chutki bhar"
             emit(i, unit_only[2], None, None, unit_only[0], unit_only[1])
             i = unit_only[2]
             continue

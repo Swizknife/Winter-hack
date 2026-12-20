@@ -2,15 +2,19 @@
 
 Rules that hold for every frame:
 - Its time is the ``pts_time`` ffmpeg's ``showinfo`` logged for it, never index / fps. Its ID is
-  ``f-{round(t*1000):06d}``. When two frames get one ID, the one from the earlier pass wins; passes run
+  ``f-{round(t*1000):06d}``. When two frames get one ID, the one from the earlier pass wins; passes
+  run
   coarse → scene → motion → dense.
-- Blurry frames (variance of the Laplacian below ``BLUR_THRESHOLD``) are dropped. Of two near-duplicates (pHash
-  Hamming distance ≤ 6, within 1 s of each other), the less sharp one is dropped.
-- frames_dense caps the total at ``MAX_FRAMES_TOTAL``, keeping utterance-window (dense) frames first, then motion,
-  scene and coarse. When only part of a group fits, the frames kept are spread evenly over time.
+- Blurry frames (variance of the Laplacian below ``BLUR_THRESHOLD``) are dropped. Of two
+  near-duplicates (pHash Hamming distance ≤ 6, within 1 s of each other), the less sharp one is
+  dropped.
+- frames_dense caps the total at ``MAX_FRAMES_TOTAL``, keeping utterance-window (dense) frames
+  first, then motion, scene and coarse. When only part of a group fits, the frames kept are spread
+  evenly over time.
 
-frames_coarse writes ``artifacts/frames_coarse.json`` (M3-internal) and the JPEGs; frames_dense writes the final
-``artifacts/frames.json`` (``Frame[]``) that the later stages read. Each stage writes its JSON last, so an existing
+frames_coarse writes ``artifacts/frames_coarse.json`` (M3-internal) and the JPEGs; frames_dense
+writes the final ``artifacts/frames.json`` (``Frame[]``) that the later stages read. Each stage
+writes its JSON last, so an existing
 JSON means the stage finished.
 """
 
@@ -26,7 +30,8 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from app.pipeline.config import (
+from backend.app.contracts.models import Frame
+from backend.app.pipeline.config import (
     BLUR_THRESHOLD,
     COARSE_INTERVAL_S,
     DEDUPE_WINDOW_S,
@@ -38,10 +43,16 @@ from app.pipeline.config import (
     PHASH_MAX_DISTANCE,
     SCENE_THRESHOLD,
 )
-from app.pipeline.context import StageCancelled, StageError, StageOutcome
-from app.pipeline.keys import frame_key, frames_coarse_key, frames_key, normalized_key, transcript_key
-from app.pipeline.lexicon.loader import Lexicon, load_lexicon
-from app.pipeline.media.ffmpeg import (
+from backend.app.pipeline.context import StageCancelled, StageError, StageOutcome
+from backend.app.pipeline.keys import (
+    frame_key,
+    frames_coarse_key,
+    frames_key,
+    normalized_key,
+    transcript_key,
+)
+from backend.app.pipeline.lexicon.loader import Lexicon, load_lexicon
+from backend.app.pipeline.media.ffmpeg import (
     Extracted,
     Runner,
     ToolError,
@@ -52,14 +63,26 @@ from app.pipeline.media.ffmpeg import (
     times_select,
     windows_select,
 )
-from app.pipeline.media.motion import MotionSampler, MotionUnavailable, motion_peaks, sample_motion
-from app.pipeline.media.normalize import MediaStore, tool_failure
-from app.pipeline.media.probe import probe
-from app.pipeline.media.quality import hamming, laplacian_variance, load_gray, phash, phash_hex
-from app.pipeline.schemas.media import CoarseFrame, CoarseFrames, FrameRecord, Sampling
-from app.pipeline.speech.numerals import find_quantities
+from backend.app.pipeline.media.motion import (
+    MotionSampler,
+    MotionUnavailable,
+    motion_peaks,
+    sample_motion,
+)
+from backend.app.pipeline.media.normalize import MediaStore, tool_failure
+from backend.app.pipeline.media.probe import probe
+from backend.app.pipeline.media.quality import (
+    hamming,
+    laplacian_variance,
+    load_gray,
+    phash,
+    phash_hex,
+)
+from backend.app.pipeline.schemas.base import wire
+from backend.app.pipeline.schemas.media import CoarseFrame, CoarseFrames, Sampling
+from backend.app.pipeline.speech.numerals import find_quantities
 
-PRIORITY: tuple[Sampling, ...] = ("dense", "motion", "scene", "coarse")      # kept first under the cap
+PRIORITY: tuple[Sampling, ...] = ("dense", "motion", "scene", "coarse")  # kept first under the cap
 
 
 def frame_id(t_s: float) -> str:
@@ -75,22 +98,32 @@ class Candidate:
     phash: int
     width: int
     height: int
-    path: Path | None             # None: uploaded by an earlier stage
+    path: Path | None  # None: uploaded by an earlier stage
 
 
 def measure(extracted: Sequence[Extracted], sampling: Sampling) -> list[Candidate]:
     out: list[Candidate] = []
     for item in extracted:
         gray, (width, height) = load_gray(item.path)
-        out.append(Candidate(frame_id(item.t_s), item.t_s, sampling, laplacian_variance(gray), phash(gray),
-                             width, height, item.path))
+        out.append(
+            Candidate(
+                frame_id(item.t_s),
+                item.t_s,
+                sampling,
+                laplacian_variance(gray),
+                phash(gray),
+                width,
+                height,
+                item.path,
+            )
+        )
     return out
 
 
 @dataclass
 class Selection:
     kept: list[Candidate]
-    dropped: Counter[str] = field(default_factory=Counter)      # collision, blurry, duplicate, cap
+    dropped: Counter[str] = field(default_factory=Counter)  # collision, blurry, duplicate, cap
 
 
 def _spread(items: list[Candidate], k: int) -> list[Candidate]:
@@ -115,9 +148,14 @@ def cap_frames(frames: list[Candidate], cap: int) -> list[Candidate]:
     return sorted(kept, key=lambda c: c.t_s)
 
 
-def select_frames(candidates: Sequence[Candidate], *, blur_threshold: float = BLUR_THRESHOLD,
-                  max_distance: int = PHASH_MAX_DISTANCE, window_s: float = DEDUPE_WINDOW_S,
-                  cap: int | None = None) -> Selection:
+def select_frames(
+    candidates: Sequence[Candidate],
+    *,
+    blur_threshold: float = BLUR_THRESHOLD,
+    max_distance: int = PHASH_MAX_DISTANCE,
+    window_s: float = DEDUPE_WINDOW_S,
+    cap: int | None = None,
+) -> Selection:
     """Apply the ID, blur, near-duplicate and cap rules to ``candidates`` (given in pass order)."""
     sel = Selection([])
     seen: set[str] = set()
@@ -134,7 +172,8 @@ def select_frames(candidates: Sequence[Candidate], *, blur_threshold: float = BL
 
     times: list[float] = []
     by_time: list[Candidate] = []
-    # Sharpness is compared at the 0.1 precision frames_coarse.json stores, so equal images tie and the earlier wins.
+    # Sharpness is compared at the 0.1 precision frames_coarse.json stores, so equal images tie and
+    # the earlier wins.
     for c in sorted(sharp, key=lambda c: (-round(c.sharpness, 1), c.t_s)):
         lo, hi = bisect_left(times, c.t_s - window_s), bisect_right(times, c.t_s + window_s)
         if any(hamming(k.phash, c.phash) <= max_distance for k in by_time[lo:hi]):
@@ -153,8 +192,15 @@ def select_frames(candidates: Sequence[Candidate], *, blur_threshold: float = BL
 
 
 def _record(job_id: str, c: Candidate) -> dict[str, Any]:
-    return {"id": c.id, "t_s": c.t_s, "s3_key": frame_key(job_id, c.id), "width": c.width, "height": c.height,
-            "sampling": c.sampling, "sharpness": round(c.sharpness, 1)}
+    return {
+        "id": c.id,
+        "t_s": c.t_s,
+        "s3_key": frame_key(job_id, c.id),
+        "width": c.width,
+        "height": c.height,
+        "sampling": c.sampling,
+        "sharpness": round(c.sharpness, 1),
+    }
 
 
 def _upload(store: MediaStore, job_id: str, frames: Sequence[Candidate]) -> list[str]:
@@ -166,31 +212,58 @@ def _upload(store: MediaStore, job_id: str, frames: Sequence[Candidate]) -> list
     return keys
 
 
-def _metrics(sel: Selection, began: float, clock: Callable[[], float], **extra: float) -> dict[str, float]:
+def _metrics(
+    sel: Selection, began: float, clock: Callable[[], float], **extra: float
+) -> dict[str, float]:
     counts = Counter(c.sampling for c in sel.kept)
-    out = {"frames": float(len(sel.kept)), **{f"frames_{s}": float(counts[s]) for s in PRIORITY},
-           **{f"dropped_{k}": float(sel.dropped[k]) for k in ("collision", "blurry", "duplicate", "cap")}}
+    out = {
+        "frames": float(len(sel.kept)),
+        **{f"frames_{s}": float(counts[s]) for s in PRIORITY},
+        **{
+            f"dropped_{k}": float(sel.dropped[k])
+            for k in ("collision", "blurry", "duplicate", "cap")
+        },
+    }
     return {**out, **extra, "latency_s": round(clock() - began, 3)}
 
 
 def _missing(what: str) -> StageError:
-    return StageError("processing_failed", True, "Finding frames failed. Please try again.",
-                      log_detail=f"{what} missing or malformed")
+    return StageError(
+        "processing_failed",
+        True,
+        "Finding frames failed. Please try again.",
+        log_detail=f"{what} missing or malformed",
+    )
 
 
 # --- frames_coarse --------------------------------------------------------------------------------
 
-def extract_coarse_frames(job_id: str, *, store: MediaStore, workdir: Path, runner: Runner = subprocess_runner,
-                          motion_sampler: MotionSampler = sample_motion, ffmpeg: str = "ffmpeg",
-                          ffprobe: str = "ffprobe", timeout_s: float = FFMPEG_TIMEOUT_S,
-                          blur_threshold: float = BLUR_THRESHOLD, cancelled: Callable[[], bool] = lambda: False,
-                          clock: Callable[[], float] = time.monotonic) -> StageOutcome:
-    """The whole ``frames_coarse`` stage: coarse, scene and motion candidates, filtered, no cap yet."""
+
+def extract_coarse_frames(
+    job_id: str,
+    *,
+    store: MediaStore,
+    workdir: Path,
+    runner: Runner = subprocess_runner,
+    motion_sampler: MotionSampler = sample_motion,
+    ffmpeg: str = "ffmpeg",
+    ffprobe: str = "ffprobe",
+    timeout_s: float = FFMPEG_TIMEOUT_S,
+    blur_threshold: float = BLUR_THRESHOLD,
+    events: bool = True,
+    cancelled: Callable[[], bool] = lambda: False,
+    clock: Callable[[], float] = time.monotonic,
+) -> StageOutcome:
+    """The whole ``frames_coarse`` stage: coarse, scene and motion candidates, filtered, no cap
+    yet. Without ``events`` (SAMPLING=coarse, to compare with) only the frames every 2 s."""
     key = frames_coarse_key(job_id)
     if store.exists(key):
         done = CoarseFrames.model_validate(store.get_json(key))
-        return StageOutcome([key], f"{len(done.frames)} frames picked from the video.",
-                            {"reused": 1.0, "frames": float(len(done.frames))})
+        return StageOutcome(
+            [key],
+            f"{len(done.frames)} frames picked from the video.",
+            {"reused": 1.0, "frames": float(len(done.frames))},
+        )
     if not store.exists(normalized_key(job_id)):
         raise _missing("normalized.mp4")
     began = clock()
@@ -203,7 +276,9 @@ def extract_coarse_frames(job_id: str, *, store: MediaStore, workdir: Path, runn
         if cancelled():
             raise StageCancelled()
         try:
-            found = extract_frames(video, select, out_dir, prefix, runner, timeout=timeout_s, ffmpeg=ffmpeg)
+            found = extract_frames(
+                video, select, out_dir, prefix, runner, timeout=timeout_s, ffmpeg=ffmpeg
+            )
         except ToolError as exc:
             raise tool_failure(exc, decoding=False) from exc
         return measure(found, sampling)
@@ -215,14 +290,18 @@ def extract_coarse_frames(job_id: str, *, store: MediaStore, workdir: Path, runn
     if info.video is None:
         raise _missing("video stream of normalized.mp4")
     coarse = extract(coarse_select(COARSE_INTERVAL_S), "c", "coarse")
-    if not coarse:          # this pass always takes the first frame, so the video has no frame that decodes
-        raise StageError("processing_failed", True, "Preparing the video failed. Please try again.",
-                         log_detail="normalized.mp4 gave no frames")
-    scene = extract(scene_select(SCENE_THRESHOLD), "s", "scene")
+    if not coarse:  # this pass always takes the first frame, so the video has no frame that decodes
+        raise StageError(
+            "processing_failed",
+            True,
+            "Preparing the video failed. Please try again.",
+            log_detail="normalized.mp4 gave no frames",
+        )
+    scene = extract(scene_select(SCENE_THRESHOLD), "s", "scene") if events else []
 
     motion_unavailable = 0.0
     try:
-        peaks = motion_peaks(motion_sampler(video))
+        peaks = motion_peaks(motion_sampler(video)) if events else []
     except MotionUnavailable:
         peaks, motion_unavailable = [], 1.0
     offset = info.video.start_s - info.start_s
@@ -231,21 +310,45 @@ def extract_coarse_frames(job_id: str, *, store: MediaStore, workdir: Path, runn
 
     sel = select_frames(coarse + scene + motion, blur_threshold=blur_threshold)
     keys = _upload(store, job_id, sel.kept)
-    record = CoarseFrames(job_id=job_id, duration_s=round(info.duration_s, 3), frames=[
-        CoarseFrame.model_validate({**_record(job_id, c), "phash": phash_hex(c.phash)}) for c in sel.kept])
+    record = CoarseFrames(
+        job_id=job_id,
+        duration_s=round(info.duration_s, 3),
+        frames=[
+            CoarseFrame.model_validate({**_record(job_id, c), "phash": phash_hex(c.phash)})
+            for c in sel.kept
+        ],
+    )
     store.put_json(key, record.wire())
-    return StageOutcome(keys + [key], f"{len(sel.kept)} frames picked from the video.", _metrics(
-        sel, began, clock, candidates_coarse=float(len(coarse)), candidates_scene=float(len(scene)),
-        candidates_motion=float(len(motion)), motion_peaks=float(len(times)),
-        motion_unmatched=float(max(0, len(times) - len(motion))), motion_unavailable=motion_unavailable))
+    return StageOutcome(
+        keys + [key],
+        f"{len(sel.kept)} frames picked from the video.",
+        _metrics(
+            sel,
+            began,
+            clock,
+            candidates_coarse=float(len(coarse)),
+            candidates_scene=float(len(scene)),
+            candidates_motion=float(len(motion)),
+            motion_peaks=float(len(times)),
+            motion_unmatched=float(max(0, len(times) - len(motion))),
+            motion_unavailable=motion_unavailable,
+        ),
+    )
 
 
 # --- frames_dense ---------------------------------------------------------------------------------
 
-def mention_windows(utterances: Sequence[dict[str, Any]], lexicon: Lexicon, duration_s: float, *,
-                    pad_s: float = DENSE_PAD_S) -> list[tuple[float, float]]:
-    """Merged ``[start − pad, end + pad]`` windows (inside the video) of utterances that mention an ingredient
-    (exact lexicon match) or a quantity / time (numerals.py), found in ``textOriginal`` before any model runs.
+
+def mention_windows(
+    utterances: Sequence[dict[str, Any]],
+    lexicon: Lexicon,
+    duration_s: float,
+    *,
+    pad_s: float = DENSE_PAD_S,
+) -> list[tuple[float, float]]:
+    """Merged ``[start − pad, end + pad]`` windows (inside the video) of utterances that mention an
+    ingredient (exact lexicon match) or a quantity / time (numerals.py), found in ``textOriginal``
+    before any model runs.
 
     The lexicon has no action words yet, so action-only sentences get no window.
     """
@@ -253,7 +356,10 @@ def mention_windows(utterances: Sequence[dict[str, Any]], lexicon: Lexicon, dura
     for u in utterances:
         text = u["textOriginal"]
         if lexicon.find_in_text(text) or find_quantities(text):
-            start, end = max(0.0, float(u["startS"]) - pad_s), min(duration_s, float(u["endS"]) + pad_s)
+            start, end = (
+                max(0.0, float(u["startS"]) - pad_s),
+                min(duration_s, float(u["endS"]) + pad_s),
+            )
             if end > start:
                 spans.append((round(start, 3), round(end, 3)))
     merged: list[tuple[float, float]] = []
@@ -276,17 +382,31 @@ def _utterances(transcript: Any) -> list[dict[str, Any]]:
         raise _missing("transcript.json") from exc
 
 
-def extract_dense_frames(job_id: str, *, store: MediaStore, workdir: Path, lexicon: Lexicon | None = None,
-                         runner: Runner = subprocess_runner, ffmpeg: str = "ffmpeg",
-                         timeout_s: float = FFMPEG_TIMEOUT_S, blur_threshold: float = BLUR_THRESHOLD,
-                         max_frames_total: int = MAX_FRAMES_TOTAL, cancelled: Callable[[], bool] = lambda: False,
-                         clock: Callable[[], float] = time.monotonic) -> StageOutcome:
-    """The whole ``frames_dense`` stage: utterance-window frames, the shared filters, the cap, ``frames.json``."""
+def extract_dense_frames(
+    job_id: str,
+    *,
+    store: MediaStore,
+    workdir: Path,
+    lexicon: Lexicon | None = None,
+    runner: Runner = subprocess_runner,
+    ffmpeg: str = "ffmpeg",
+    timeout_s: float = FFMPEG_TIMEOUT_S,
+    blur_threshold: float = BLUR_THRESHOLD,
+    max_frames_total: int = MAX_FRAMES_TOTAL,
+    events: bool = True,
+    cancelled: Callable[[], bool] = lambda: False,
+    clock: Callable[[], float] = time.monotonic,
+) -> StageOutcome:
+    """The whole ``frames_dense`` stage: utterance-window frames, the shared filters, the cap,
+    ``frames.json``. Without ``events`` (SAMPLING=coarse) it adds no frames of its own."""
     key = frames_key(job_id)
     if store.exists(key):
         done = store.get_json(key)
-        return StageOutcome([key], f"{len(done)} frames ready for analysis.",
-                            {"reused": 1.0, "frames": float(len(done))})
+        return StageOutcome(
+            [key],
+            f"{len(done)} frames ready for analysis.",
+            {"reused": 1.0, "frames": float(len(done))},
+        )
     if max_frames_total < 1:
         raise ValueError("max_frames_total must be at least 1")
     began = clock()
@@ -299,10 +419,16 @@ def extract_dense_frames(job_id: str, *, store: MediaStore, workdir: Path, lexic
     if not store.exists(transcript_key(job_id)):
         raise _missing("transcript.json")
     utterances = _utterances(store.get_json(transcript_key(job_id)))
-    windows = mention_windows(utterances, lexicon or load_lexicon(), coarse.duration_s)
+    windows = (
+        mention_windows(utterances, lexicon or load_lexicon(), coarse.duration_s) if events else []
+    )
 
-    existing = [Candidate(f.id, f.t_s, f.sampling, f.sharpness or 0.0, int(f.phash, 16), f.width, f.height, None)
-                for f in coarse.frames]
+    existing = [
+        Candidate(
+            f.id, f.t_s, f.sampling, f.sharpness or 0.0, int(f.phash, 16), f.width, f.height, None
+        )
+        for f in coarse.frames
+    ]
     dense: list[Candidate] = []
     if windows:
         if cancelled():
@@ -311,19 +437,38 @@ def extract_dense_frames(job_id: str, *, store: MediaStore, workdir: Path, lexic
         video = workdir / "frames_dense_input.mp4"
         store.download(normalized_key(job_id), video)
         try:
-            found = extract_frames(video, windows_select(windows, DENSE_INTERVAL_S), workdir / "frames_dense", "d",
-                                   runner, timeout=timeout_s, ffmpeg=ffmpeg)
+            found = extract_frames(
+                video,
+                windows_select(windows, DENSE_INTERVAL_S),
+                workdir / "frames_dense",
+                "d",
+                runner,
+                timeout=timeout_s,
+                ffmpeg=ffmpeg,
+            )
         except ToolError as exc:
             raise tool_failure(exc, decoding=False) from exc
         dense = measure(found, "dense")
 
     sel = select_frames(existing + dense, blur_threshold=blur_threshold, cap=max_frames_total)
     keys = _upload(store, job_id, sel.kept)
-    frames = [FrameRecord.model_validate(_record(job_id, c)).wire() for c in sel.kept]
+    frames = [wire(Frame.model_validate(_record(job_id, c))) for c in sel.kept]
     store.put_json(key, frames)
     detail = f"{len(frames)} frames ready for analysis."
     if sel.dropped["cap"]:
-        detail = f"{len(frames)} frames ready for analysis (the most useful of {len(frames) + sel.dropped['cap']})."
-    return StageOutcome(keys + [key], detail, _metrics(
-        sel, began, clock, windows=float(len(windows)), window_s=round(sum(b - a for a, b in windows), 3),
-        candidates_dense=float(len(dense))))
+        detail = (
+            f"{len(frames)} frames ready for analysis (the most useful of "
+            f"{len(frames) + sel.dropped['cap']})."
+        )
+    return StageOutcome(
+        keys + [key],
+        detail,
+        _metrics(
+            sel,
+            began,
+            clock,
+            windows=float(len(windows)),
+            window_s=round(sum(b - a for a, b in windows), 3),
+            candidates_dense=float(len(dense)),
+        ),
+    )

@@ -4,14 +4,15 @@ Rules:
 - Words come only from ``results.items`` of type ``pronunciation``, with their own ``start_time``,
   ``end_time``, ``alternatives[0].confidence`` and ``language_code`` (multi-language jobs).
 - A punctuation item is appended to the previous word's text. It keeps that word's times:
-  **no offset is ever invented.** Punctuation before the first word has nothing to attach to and is dropped.
+  **no offset is ever invented.** Punctuation before the first word has nothing to attach to and is
+  dropped.
 - A new utterance starts after a pause of at least 0.6 s, after sentence-final punctuation
   (``। . ? !``), or when adding the next word would make the utterance longer than 12 s.
 - Utterance IDs are ``u-0001…`` in time order. ``text_original`` is the words joined by spaces,
   exactly as Transcribe returned them, and is never modified afterwards.
 
-The output is the wire form (camelCase) of ``Transcript`` from INTEGRATION_CONTRACT.md §5.2, ready for
-``Transcript.model_validate`` once M2's contract package exists.
+The output is the wire form (camelCase) of ``Transcript`` from INTEGRATION_CONTRACT.md §5.2, ready
+for ``Transcript.model_validate`` once M2's contract package exists.
 """
 
 from __future__ import annotations
@@ -27,7 +28,8 @@ SENTENCE_END = ("।", ".", "?", "!")
 
 
 class TranscribeOutputError(ValueError):
-    """The Transcribe JSON does not have the documented shape. The stage maps it to transcription_failed."""
+    """The Transcribe JSON does not have the documented shape. The stage maps it to
+    transcription_failed."""
 
 
 @dataclass(frozen=True)
@@ -71,7 +73,8 @@ def _confidence(alt: Mapping[str, Any], index: int) -> float | None:
 
 
 def extract_words(raw: Mapping[str, Any]) -> list[ParsedWord]:
-    """Read the pronunciation items of a Transcribe result, attaching punctuation to the previous word."""
+    """Read the pronunciation items of a Transcribe result, attaching punctuation to the previous
+    word."""
     results = raw.get("results")
     if not isinstance(results, Mapping):
         raise TranscribeOutputError("missing results")
@@ -96,14 +99,24 @@ def extract_words(raw: Mapping[str, Any]) -> list[ParsedWord]:
         start, end = _float(item, "start_time", i), _float(item, "end_time", i)
         if end < start:
             raise TranscribeOutputError(f"item {i}: end_time before start_time")
-        words.append(ParsedWord(text=content, start_s=_r3(start), end_s=_r3(end),
-                                confidence=_confidence(alternatives[0], i),
-                                language_code=item.get("language_code") or default_language))
+        words.append(
+            ParsedWord(
+                text=content,
+                start_s=_r3(start),
+                end_s=_r3(end),
+                confidence=_confidence(alternatives[0], i),
+                language_code=item.get("language_code") or default_language,
+            )
+        )
     return words
 
 
-def group_utterances(words: Sequence[ParsedWord], *, pause_split_s: float = PAUSE_SPLIT_S,
-                     max_utterance_s: float = MAX_UTTERANCE_S) -> list[list[ParsedWord]]:
+def group_utterances(
+    words: Sequence[ParsedWord],
+    *,
+    pause_split_s: float = PAUSE_SPLIT_S,
+    max_utterance_s: float = MAX_UTTERANCE_S,
+) -> list[list[ParsedWord]]:
     """Split words into utterances by pause, sentence-final punctuation and maximum length."""
     groups: list[list[ParsedWord]] = []
     current: list[ParsedWord] = []
@@ -121,9 +134,15 @@ def group_utterances(words: Sequence[ParsedWord], *, pause_split_s: float = PAUS
     return groups
 
 
-def utterance_payload(index: int, words: Sequence[ParsedWord], *, default_language: str,
-                      low_confidence_below: float = LOW_CONFIDENCE_BELOW) -> dict[str, Any]:
-    """One ``Utterance`` in wire form. Corrections and translations are added later, in other fields."""
+def utterance_payload(
+    index: int,
+    words: Sequence[ParsedWord],
+    *,
+    default_language: str,
+    low_confidence_below: float = LOW_CONFIDENCE_BELOW,
+) -> dict[str, Any]:
+    """One ``Utterance`` in wire form. Corrections and translations are added later, in other
+    fields."""
     confidences = [w.confidence for w in words if w.confidence is not None]
     languages: list[str] = []
     for w in words:
@@ -138,25 +157,40 @@ def utterance_payload(index: int, words: Sequence[ParsedWord], *, default_langua
         "textCorrected": None,
         "translationEn": None,
         "languageCodes": languages,
-        "words": [{"w": w.text, "startS": w.start_s, "endS": w.end_s, "confidence": w.confidence} for w in words],
+        "words": [
+            {"w": w.text, "startS": w.start_s, "endS": w.end_s, "confidence": w.confidence}
+            for w in words
+        ],
         "confidence": _r3(sum(confidences) / len(confidences)) if confidences else None,
-        "lowConfidenceSpans": [w.text for w in words
-                               if w.confidence is not None and w.confidence < low_confidence_below],
+        "lowConfidenceSpans": [
+            w.text
+            for w in words
+            if w.confidence is not None and w.confidence < low_confidence_below
+        ],
     }
 
 
-def build_transcript(raw: Mapping[str, Any], *, job_id: str,
-                     source: Literal["amazon-transcribe", "fixture"] = "amazon-transcribe",
-                     default_language: str = "hi-IN",
-                     pause_split_s: float = PAUSE_SPLIT_S, max_utterance_s: float = MAX_UTTERANCE_S,
-                     low_confidence_below: float = LOW_CONFIDENCE_BELOW) -> dict[str, Any]:
-    """Transcribe JSON → ``Transcript`` (wire form). An empty result gives an empty utterance list."""
+def build_transcript(
+    raw: Mapping[str, Any],
+    *,
+    job_id: str,
+    source: Literal["amazon-transcribe", "fixture"] = "amazon-transcribe",
+    default_language: str = "hi-IN",
+    pause_split_s: float = PAUSE_SPLIT_S,
+    max_utterance_s: float = MAX_UTTERANCE_S,
+    low_confidence_below: float = LOW_CONFIDENCE_BELOW,
+) -> dict[str, Any]:
+    """Transcribe JSON → ``Transcript`` (wire form). An empty result gives an empty utterance
+    list."""
     words = extract_words(raw)
     groups = group_utterances(words, pause_split_s=pause_split_s, max_utterance_s=max_utterance_s)
     return {
         "jobId": job_id,
-        "utterances": [utterance_payload(i, g, default_language=default_language,
-                                         low_confidence_below=low_confidence_below)
-                       for i, g in enumerate(groups, 1)],
+        "utterances": [
+            utterance_payload(
+                i, g, default_language=default_language, low_confidence_below=low_confidence_below
+            )
+            for i, g in enumerate(groups, 1)
+        ],
         "source": source,
     }

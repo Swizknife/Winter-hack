@@ -33,8 +33,8 @@ def load_dependencies(settings: Settings) -> tuple[Any, Any, ContextFactory]:
     running with fake behaviour in a real deployment.
     """
     try:
-        from backend.app.pipeline.stages import STAGES, build_context  # type: ignore[import-not-found]
-        from backend.app.repositories.jobs import make_job_repository  # type: ignore[import-not-found]
+        from backend.app.pipeline.stages import STAGES, build_context  # type: ignore[import-not-found,unused-ignore]
+        from backend.app.repositories.jobs import make_job_repository  # type: ignore[import-not-found,unused-ignore]
     except ImportError as exc:
         raise SystemExit(
             "worker needs backend.app.repositories.jobs (M2) and backend.app.pipeline.stages (M3); "

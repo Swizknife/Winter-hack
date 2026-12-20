@@ -5,7 +5,7 @@
 | Owner | Member 3 |
 | IAM / model access | Member 4 |
 | Priority decided by the user | **Accuracy before cost** |
-| Verified | 2026-12-18, against the claude-api skill model table and the AWS docs listed in §7 |
+| Verified | 2026-12-18, against the claude-api skill model table and the AWS docs listed in §7. **Not yet run against a real AWS account**: the spike of §2 does that |
 
 ---
 
@@ -30,20 +30,33 @@ Every model ID is **configuration only** (environment variables in [ENVIRONMENT.
 
 ## 2. API integration rules (verify in the G1 spike)
 
-Facts from the claude-api skill (current API behaviour). These must be tested in `backend/tests/pipeline/test_model_spike.py` (`@aws` marker):
+Facts from the claude-api skill and the AWS docs (current API behaviour). The adapters are built on them and tested with the real client libraries against a pretend AWS (`test_bedrock.py`). Whether real AWS agrees is for the spike to say, once there is an account with model access:
+
+```
+uv run pytest -m aws backend/tests/pipeline/test_model_spike.py -rA
+```
 
 | Fact | Consequence |
 |---|---|
-| Opus 5.5 / Fable 5.2: **forced `tool_choice` (`any` / `tool`) returns 400** | If Strands' `structured_output_model` forces a tool call, it fails. **Fallback:** implement `TextModel` with the Anthropic SDK's `AnthropicBedrockMantle` client and `messages.parse()` / `output_config.format` (JSON schema structured outputs), or Bedrock Converse native structured output. Whichever works is recorded in CHANGELOG. The Strands `Agent` stays the default if the spike passes |
+| Opus 5.5 / Fable 5.2: **forced `tool_choice` (`any` / `tool`) returns 400** | If Strands' `structured_output_model` forces a tool call, it fails. **Fallback:** implement `TextModel` with the Anthropic SDK's `AnthropicBedrockMantle` client and `messages.parse()` / `output_config.format` (JSON schema structured outputs), or Bedrock Converse native structured output. Whichever works is recorded in CHANGELOG. **All three are built** (`agents/clients.py`), and `MODEL_CLIENT` chooses. See the note below the table |
 | Opus 5.5: **thinking cannot be disabled**; `effort` is the control (default `medium`) | Always set `effort` explicitly per role (table above) |
 | **`temperature` / `top_p` / `top_k` are rejected** | Self-consistency uses independent repeated calls (variation comes from adaptive thinking), not sampling parameters |
 | **Assistant prefill is not supported** | Use structured outputs, not prefills |
-| `stop_reason: "refusal"` is possible | Check `stop_reason` before reading content. On Bedrock, use the SDK's client-side refusal-fallback middleware (fallback model: `claude-opus-4-8`) or treat it as a stage error (`processing_failed`, non-retryable for that window) and generate a clarification |
-| Bedrock model ID forms | Mantle (Messages API): `anthropic.claude-opus-5-5`. Fable 5.2 is on `bedrock-runtime` only, with the `global.anthropic.` / `us.anthropic.` prefix. Converse/Strands may need an inference-profile ID. **All IDs come from configuration** |
-| Long outputs | Use streaming with the SDK's final-message helper when `max_tokens` is large (> 16k), to avoid HTTP timeouts. Synthesis `max_tokens` is 16000 (non-streaming OK), verifier 8000, vision 4000 |
-| Prompt caching | Put the stable system prompt and lexicon first. Vision calls share a cached prefix (Hardening: measure `cache_read_input_tokens`) |
+| `stop_reason: "refusal"` is possible | Check `stop_reason` before reading content. Converse calls it `content_filtered`. A refusal is never read as an answer: a refused vision window or claim becomes a clarification, refused speech keeps the cook's own words without a translation, and a refused synthesis fails the job (`processing_failed`). There is no fallback to another model |
+| Bedrock model ID forms | Converse and Strands (`bedrock-runtime`) need a prefix: `global.anthropic.claude-opus-5-5`, or `us.` / `eu.` / `jp.` / `au.` to stay in one region (+10 %). Mantle (Messages API) takes `anthropic.claude-opus-5-5`. Fable 5.2 is on `bedrock-runtime` only: `global.` or `us.anthropic.claude-fable-5-2`. **All IDs come from configuration** |
+| Structured outputs accept only a part of JSON Schema | Closed objects, at most 12 optional and 16 union fields, no number ranges and no lengths. `agents/structured.py` turns our schemas into that part; Pydantic still checks the rest. The first use of a schema can take about 90 s, because Bedrock compiles it |
+| Long outputs | Every answer is streamed, so `MODEL_TIMEOUT_S` limits the silence between two pieces, not the whole answer. **Thinking counts inside `max_tokens`.** `MAX_OUTPUT_TOKENS` is the upper limit for every role |
+| Prompt caching | The stable system prompt comes first and is marked for the cache. `metrics.json` counts the tokens read from the cache (`tokens_cache_read`) |
 
 The `TextModel` and `VisionModel` ports hide which client is used, so swapping between Strands, Mantle and Converse never touches stage code.
+
+| `MODEL_CLIENT` | Extra package | Reaches Fable 5.2 |
+|---|---|---|
+| `converse` | none (boto3) | yes |
+| `mantle` | `anthropic[bedrock]` | no, so escalation goes over Converse |
+| `strands` (default in `Settings`) | `strands-agents` | yes |
+
+The packages of `mantle` and `strands` are not in `uv.lock`. Until one is added, set **`MODEL_CLIENT=converse`**; with the others the worker stops at the start and says which package is missing.
 
 ## 3. Exact model outputs
 
@@ -110,7 +123,7 @@ class JudgeScores(BaseModel):
     completeness: int = Field(ge=1, le=5)
     beginner_clarity: int = Field(ge=1, le=5)
     voice_preservation: int = Field(ge=1, le=5)
-    justifications: dict[str, str]
+    justifications: Reasons           # one string per score (a dict with free keys is not allowed)
     cited_evidence_ids: list[str]
 ```
 
@@ -120,18 +133,18 @@ Each enhancement is built behind a config flag. It is kept only if the A/B eval 
 
 | # | Enhancement | Flag | Mechanism | Primary metric affected |
 |---|---|---|---|---|
-| 1 | **Domain lexicon** | always on | `lexicon/ingredients.yaml`, about 300 entries: `{id, en, hi_deva[], romanized[], category, typical_vague_units[]}` (e.g. `ghee: [घी], [ghee, ghi]`; `elaichi: [इलायची], [elaichi, ilaichi]`; units `katori`, `chammach`, `chutki`, `paav`). It feeds the Transcribe custom vocabulary (generated by `scripts/build_vocabulary.py`; Devanagari phrases must use the allowed hi-IN character set), ASR correction, the vision candidate lists and canonicalization | Cooking-term recall, ingredient F1 |
+| 1 | **Domain lexicon** | always on | `lexicon/ingredients.yaml`, 335 entries (version 2): `{id, en, hi_deva[], romanized[], category, typical_vague_units[]}` (e.g. `ghee: [घी], [ghee, ghi]`; `elaichi: [इलायची], [elaichi, ilaichi]`; units `katori`, `chammach`, `chutki`, `paav`). It feeds the Transcribe custom vocabulary (generated by `scripts/build_vocabulary.py`; Devanagari phrases must use the allowed hi-IN character set), ASR correction, the vision candidate lists and canonicalization | Cooking-term recall, ingredient F1 |
 | 2 | **Constrained ASR correction** | `ASR_CORRECTION=true` | The LLM corrects only lexicon terms. The original text is kept. Words with confidence below 0.6 are flagged | WER/CER (corrected), ingredient recall |
 | 3 | **Deterministic numeral parser** | always on | Hindi and Hinglish numbers (ek, do, teen, dhai, aadha, sawa, paune, paav, "250 gram", "डेढ़") plus units. An `observed` quantity requires the parser and the LLM mention to agree | Unsupported-exact rate, amount accuracy |
-| 4 | **Event-driven frame sampling** | `SAMPLING=event` (vs `coarse`) | Coarse 2 s + scene + optical-flow motion + dense ±3 s around mentions. Blur and pHash filters | Visual-event recall, alignment MAE, cost per video |
+| 4 | **Event-driven frame sampling** | `SAMPLING=event` (vs `coarse`) | Coarse 2 s + scene + optical-flow motion + dense ±3 s around mentions. Blur and pHash filters. `coarse` keeps only the 2 s frames | Visual-event recall, alignment MAE, cost per video |
 | 5 | **Multi-frame temporal strips** | `VISION_STRIP=true` | An ordered strip of up to 8 frames with timestamps per call, so the model can recognize actions | Action recall, checkpoint precision |
 | 6 | **Two-pass vision** | `VISION_TWO_PASS=true` | Describe, then classify against lexicon candidates from nearby speech | Ingredient precision (fewer hallucinations) |
 | 7 | **Self-consistency** | `SELF_CONSISTENCY_K=3` | Majority vote on ambiguous windows only | Ingredient precision on hard cases |
 | 8 | **Cross-modal alignment score** | `ALIGN_MODE=hybrid` (vs `temporal`) | Temporal + text–text + text–image (Nova MME) + lexicon, matched with Hungarian assignment | Alignment accuracy within ±2 s, step coverage |
-| 9 | **Calibrated confidence** | `CALIBRATION=isotonic` | Isotonic regression per signal, fitted on dev labels (`calibration/*.json`). Clarification thresholds use calibrated values | Clarification precision and recall |
+| 9 | **Calibrated confidence** | `CALIBRATION=true` (off by default) | Isotonic regression per signal, fitted on dev labels with `python -m backend.eval.fit_calibration` and stored in `calibration/models/*.json`. Clarification thresholds use calibrated values. Only the vision signal has one so far. A curve belongs to one model and prompt version; with none, or with another model's, the worker refuses to start | Clarification precision and recall |
 | 10 | **Grounded synthesis + blind verifier** | always on | Citations required; per-claim NLI-style verification; one repair round | Hallucination rate, citation-support rate |
 | 11 | **Escalation tier** | `ESCALATION_ENABLED` | Fable 5.2 on ambiguous windows and failed claims | All metrics on hard cases (cost tracked) |
-| 12 | **Corrections feedback set** | `FEEDBACK_LOG=true` | User corrections are stored (with consent) as review data for **evaluation only, never training** | Future evaluation coverage |
+| 12 | **Corrections feedback set** | `FEEDBACK_LOG=true` | User corrections are stored (with consent) as review data for **evaluation only, never training**. **Not built:** corrections arrive through M2's answers API, so there is nothing to store on the pipeline side | Future evaluation coverage |
 
 ## 5. Model call budget (per job, defaults)
 
@@ -151,7 +164,7 @@ When the budget runs out, the system degrades as described in [AI_PIPELINE.md §
 - **Least-privilege IAM:** the worker may call `bedrock:InvokeModel` / `InvokeModelWithResponseStream` / `Converse` on the configured model and inference-profile ARNs only.
 - **No tools with side effects** are given to any model. Structured output only.
 - **Untrusted input:** transcript and vision text are wrapped as data, and outputs are schema-validated and then checked by code.
-- **Consent:** no model call happens unless `Job.consent.given` is true. Eval videos need a separate consent record ([EVALUATION.md §2](EVALUATION.md#2-dataset-and-consent)).
+- **Consent:** no model call happens unless `Job.consent.given` is true, and none after the job was cancelled (`test_safety.py`). Eval videos need a separate consent record ([EVALUATION.md §2](EVALUATION.md#2-dataset-and-consent)).
 
 ## 7. Sources (checked 2026-12-18)
 

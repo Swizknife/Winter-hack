@@ -16,7 +16,9 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY backend ./backend
 COPY scripts ./scripts
-RUN useradd --system --uid 10001 --create-home --home-dir /home/andaaz andaaz
+COPY contracts ./contracts
+RUN useradd --system --uid 10001 --create-home --home-dir /home/andaaz andaaz \
+ && mkdir -p /cache && chown andaaz /cache   # Whisper model cache volume (local AI)
 USER andaaz
 
 FROM base AS api

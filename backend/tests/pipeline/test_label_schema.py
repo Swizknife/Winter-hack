@@ -1,4 +1,5 @@
 """Evaluation labels, consent records and splits follow docs/EVALUATION.md §2–§3."""
+
 import copy
 from pathlib import Path
 
@@ -13,8 +14,11 @@ VALIDATOR = jsonschema.Draft202012Validator(SCHEMA)
 
 
 def label_files(include_examples=True):
-    return sorted(p for p in (EVAL / "labels").glob("*.yaml")
-                  if p.name != "_schema.yaml" and (include_examples or not p.name.startswith("_")))
+    return sorted(
+        p
+        for p in (EVAL / "labels").glob("*.yaml")
+        if p.name != "_schema.yaml" and (include_examples or not p.name.startswith("_"))
+    )
 
 
 def load(p):
@@ -47,13 +51,16 @@ def test_splits_are_disjoint_and_labelled():
     assert (dev | test) <= labelled
 
 
-@pytest.mark.parametrize("quantity", [
-    {"amount": 1, "unit": "tbsp", "status": "estimated"},   # estimated with a standard unit
-    {"amount": 500, "status": "observed"},                  # observed without a unit
-    {"amount": 2, "status": "unknown"},                     # unknown with an amount
-    {"amount": 1, "unit": "tsp", "status": "confirmed"},    # labels never confirm
-    {"amount": 1, "unit": "g", "vagueUnit": "pinch", "status": "observed"},
-])
+@pytest.mark.parametrize(
+    "quantity",
+    [
+        {"amount": 1, "unit": "tbsp", "status": "estimated"},  # estimated with a standard unit
+        {"amount": 500, "status": "observed"},  # observed without a unit
+        {"amount": 2, "status": "unknown"},  # unknown with an amount
+        {"amount": 1, "unit": "tsp", "status": "confirmed"},  # labels never confirm
+        {"amount": 1, "unit": "g", "vagueUnit": "pinch", "status": "observed"},
+    ],
+)
 def test_schema_rejects_invalid_quantities(quantity):
     label = copy.deepcopy(load(EVAL / "labels" / "_example.yaml"))
     label["ingredients"][0]["expectedQuantity"] = quantity

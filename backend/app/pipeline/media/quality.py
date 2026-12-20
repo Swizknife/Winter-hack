@@ -1,8 +1,10 @@
 """Frame quality measures (AI_PIPELINE §2.3): sharpness and perceptual hash. numpy + Pillow only.
 
-- ``sharpness`` is the variance of the Laplacian, computed like ``cv2.Laplacian(gray, cv2.CV_64F).var()``
-  (3×3 kernel, reflect-101 border). Grayscale comes from Pillow's ``convert("L")`` (ITU-R 601 weights).
-- ``phash`` is the same algorithm as ``imagehash.phash``: 32×32 Lanczos resize, 2-D DCT-II, the 8×8 lowest
+- ``sharpness`` is the variance of the Laplacian, computed like ``cv2.Laplacian(gray,
+  cv2.CV_64F).var()`` (3×3 kernel, reflect-101 border). Grayscale comes from Pillow's
+  ``convert("L")`` (ITU-R 601 weights).
+- ``phash`` is the same algorithm as ``imagehash.phash``: 32×32 Lanczos resize, 2-D DCT-II, the 8×8
+  lowest
   frequencies against their median. 64 bits.
 """
 
@@ -40,7 +42,7 @@ def laplacian_variance(gray: Gray) -> float:
 def _dct_matrix(n: int) -> Gray:
     k = np.arange(n).reshape(-1, 1)
     i = np.arange(n).reshape(1, -1)
-    return 2.0 * np.cos(np.pi * k * (2 * i + 1) / (2 * n))      # scipy.fft.dct type II, norm=None
+    return 2.0 * np.cos(np.pi * k * (2 * i + 1) / (2 * n))  # scipy.fft.dct type II, norm=None
 
 
 def phash(gray: Gray) -> int:

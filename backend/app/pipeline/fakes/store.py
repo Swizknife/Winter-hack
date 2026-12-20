@@ -1,4 +1,5 @@
-"""An in-memory ``ObjectStore`` (the part of INTEGRATION_CONTRACT §8.1 the M3 stages use), for tests."""
+"""An in-memory ``ObjectStore`` (the part of INTEGRATION_CONTRACT §8.1 the M3 stages use), for
+tests."""
 
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ from typing import Any
 class MemoryStore:
     objects: dict[str, bytes] = field(default_factory=dict)
     content_types: dict[str, str] = field(default_factory=dict)
-    writes: list[str] = field(default_factory=list)          # keys in the order they were written
+    writes: list[str] = field(default_factory=list)  # keys in the order they were written
 
     def put_json(self, key: str, obj: Any) -> None:
         self.put_bytes(key, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json")

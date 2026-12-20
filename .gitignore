@@ -52,3 +52,7 @@ tmp/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Terraform plan files (contain account details)
+*.plan
+*.tfplan

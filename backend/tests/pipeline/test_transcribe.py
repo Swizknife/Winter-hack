@@ -1,4 +1,5 @@
-"""speech/transcribe.py and fakes/transcriber.py. docs/AI_PIPELINE.md §2.2, INTEGRATION_CONTRACT §8."""
+"""speech/transcribe.py and fakes/transcriber.py. docs/AI_PIPELINE.md §2.2, INTEGRATION_CONTRACT
+§8."""
 
 from __future__ import annotations
 
@@ -9,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from app.pipeline.context import StageCancelled, StageError
-from app.pipeline.fakes import FakeTranscriber
-from app.pipeline.speech.transcribe import (
+from backend.app.pipeline.context import StageCancelled, StageError
+from backend.app.pipeline.fakes import FakeTranscriber
+from backend.app.pipeline.speech.transcribe import (
     AmazonTranscriber,
     job_name,
     sanitize,
@@ -35,6 +36,7 @@ def fixture(name: str) -> dict[str, Any]:
 
 # --- test doubles --------------------------------------------------------------------------------
 
+
 class AwsError(Exception):
     """Shaped like botocore's ClientError: the code is in ``response["Error"]["Code"]``."""
 
@@ -44,9 +46,15 @@ class AwsError(Exception):
 
 
 class FakeClient:
-    def __init__(self, statuses: Sequence[str] = ("COMPLETED",), *, start_error: Exception | None = None,
-                 get_error: Exception | None = None, failure_reason: str = "Unsupported media format",
-                 uri: str | None = None) -> None:
+    def __init__(
+        self,
+        statuses: Sequence[str] = ("COMPLETED",),
+        *,
+        start_error: Exception | None = None,
+        get_error: Exception | None = None,
+        failure_reason: str = "Unsupported media format",
+        uri: str | None = None,
+    ) -> None:
         self.statuses = list(statuses)
         self.start_error = start_error
         self.get_error = get_error
@@ -59,20 +67,29 @@ class FakeClient:
         if self.start_error:
             raise self.start_error
         self.started.append(kwargs)
-        return {"TranscriptionJob": {"TranscriptionJobName": kwargs["TranscriptionJobName"],
-                                     "TranscriptionJobStatus": "QUEUED"}}
+        return {
+            "TranscriptionJob": {
+                "TranscriptionJobName": kwargs["TranscriptionJobName"],
+                "TranscriptionJobStatus": "QUEUED",
+            }
+        }
 
-    def get_transcription_job(self, *, TranscriptionJobName: str) -> Mapping[str, Any]:  # noqa: N803
+    def get_transcription_job(self, *, TranscriptionJobName: str) -> Mapping[str, Any]:
         if self.get_error:
             raise self.get_error
         status = self.statuses[min(self.gets, len(self.statuses) - 1)]
         self.gets += 1
-        job: dict[str, Any] = {"TranscriptionJobName": TranscriptionJobName, "TranscriptionJobStatus": status}
+        job: dict[str, Any] = {
+            "TranscriptionJobName": TranscriptionJobName,
+            "TranscriptionJobStatus": status,
+        }
         if status == "FAILED":
             job["FailureReason"] = self.failure_reason
         if status == "COMPLETED":
-            job["Transcript"] = {"TranscriptFileUri": self.uri or
-                                 f"https://s3.us-east-1.amazonaws.com/{BUCKET}/{RAW_KEY}"}
+            job["Transcript"] = {
+                "TranscriptFileUri": self.uri
+                or f"https://s3.us-east-1.amazonaws.com/{BUCKET}/{RAW_KEY}"
+            }
         return {"TranscriptionJob": job}
 
 
@@ -114,6 +131,7 @@ def user_safe(text: str) -> bool:
 
 # --- request shape (AI_PIPELINE §2.2) ------------------------------------------------------------
 
+
 def test_start_request_for_hinglish() -> None:
     assert start_request(JOB, bucket=BUCKET, attempt=1, language_hint="hi-en") == {
         "TranscriptionJobName": NAME,
@@ -134,9 +152,15 @@ def test_start_request_for_hindi_only() -> None:
     assert "IdentifyMultipleLanguages" not in req and "LanguageIdSettings" not in req
 
 
-@pytest.mark.parametrize(("job_id", "attempt", "hint"), [
-    (JOB, 1, "en"), (JOB, 0, "hi"), ("job_ABC", 1, "hi"), ("../etc", 1, "hi"),
-])
+@pytest.mark.parametrize(
+    ("job_id", "attempt", "hint"),
+    [
+        (JOB, 1, "en"),
+        (JOB, 0, "hi"),
+        ("job_ABC", 1, "hi"),
+        ("../etc", 1, "hi"),
+    ],
+)
 def test_start_request_rejects_bad_input(job_id: str, attempt: int, hint: str) -> None:
     with pytest.raises(ValueError):
         start_request(job_id, bucket=BUCKET, attempt=attempt, language_hint=hint)
@@ -148,6 +172,7 @@ def test_job_name_is_per_attempt() -> None:
 
 # --- AmazonTranscriber ---------------------------------------------------------------------------
 
+
 def test_start_sends_the_documented_request() -> None:
     client = FakeClient()
     assert amazon(client).start(JOB, f"jobs/{JOB}/media/audio.flac", "hi-en") == NAME
@@ -155,10 +180,14 @@ def test_start_sends_the_documented_request() -> None:
 
 
 def test_start_resumes_a_job_that_already_exists() -> None:
-    assert amazon(FakeClient(start_error=AwsError("ConflictException"))).start(JOB, "k", "hi") == NAME
+    assert (
+        amazon(FakeClient(start_error=AwsError("ConflictException"))).start(JOB, "k", "hi") == NAME
+    )
 
 
-@pytest.mark.parametrize("code", ["LimitExceededException", "ThrottlingException", "TooManyRequestsException"])
+@pytest.mark.parametrize(
+    "code", ["LimitExceededException", "ThrottlingException", "TooManyRequestsException"]
+)
 def test_throttling_is_passed_through(code: str) -> None:
     error = AwsError(code)
     with pytest.raises(AwsError) as info:
@@ -168,31 +197,49 @@ def test_throttling_is_passed_through(code: str) -> None:
         amazon(FakeClient(get_error=AwsError(code))).poll(NAME)
 
 
-@pytest.mark.parametrize("error", [
-    AwsError("BadRequestException", f"The requested vocabulary couldn't be found. s3://{BUCKET}/jobs/{JOB}/x"),
-    AwsError("AccessDeniedException", "User: arn:aws:sts::123456789012:assumed-role/w is not authorized"),
-    AwsError("InternalFailureException"),
-    OSError("Could not connect to the endpoint URL"),
-])
+@pytest.mark.parametrize(
+    "error",
+    [
+        AwsError(
+            "BadRequestException",
+            f"The requested vocabulary couldn't be found. s3://{BUCKET}/jobs/{JOB}/x",
+        ),
+        AwsError(
+            "AccessDeniedException",
+            "User: arn:aws:sts::123456789012:assumed-role/w is not authorized",
+        ),
+        AwsError("InternalFailureException"),
+        OSError("Could not connect to the endpoint URL"),
+    ],
+)
 def test_other_errors_become_a_retryable_stage_error(error: Exception) -> None:
     with pytest.raises(StageError) as info:
         amazon(FakeClient(start_error=error)).start(JOB, "k", "hi")
     assert info.value.code == "transcription_failed" and info.value.retryable
     assert user_safe(info.value.message)
     assert info.value.log_detail is not None and not any(
-        s in info.value.log_detail for s in ("s3://", "arn:", "123456789012", f"jobs/{JOB}"))
+        s in info.value.log_detail for s in ("s3://", "arn:", "123456789012", f"jobs/{JOB}")
+    )
 
 
-@pytest.mark.parametrize(("aws_status", "port_status"), [
-    ("QUEUED", "IN_PROGRESS"), ("IN_PROGRESS", "IN_PROGRESS"), ("COMPLETED", "COMPLETED"), ("FAILED", "FAILED"),
-])
+@pytest.mark.parametrize(
+    ("aws_status", "port_status"),
+    [
+        ("QUEUED", "IN_PROGRESS"),
+        ("IN_PROGRESS", "IN_PROGRESS"),
+        ("COMPLETED", "COMPLETED"),
+        ("FAILED", "FAILED"),
+    ],
+)
 def test_poll_maps_statuses(aws_status: str, port_status: str) -> None:
     assert amazon(FakeClient([aws_status])).poll(NAME) == port_status
 
 
 def test_failure_reason_is_sanitized() -> None:
-    reason = (f"Failed to read s3://{BUCKET}/jobs/{JOB}/media/audio.flac via "
-              "arn:aws:iam::123456789012:role/transcribe for job " + NAME)
+    reason = (
+        f"Failed to read s3://{BUCKET}/jobs/{JOB}/media/audio.flac via "
+        "arn:aws:iam::123456789012:role/transcribe for job " + NAME
+    )
     t = amazon(FakeClient(["FAILED"], failure_reason=reason))
     assert t.poll(NAME) == "FAILED"
     logged = t.failure_reason(NAME)
@@ -205,24 +252,30 @@ def test_unknown_status_is_a_stage_error() -> None:
         amazon(FakeClient(["PAUSED"])).poll(NAME)
 
 
-@pytest.mark.parametrize("uri", [
-    None,
-    f"https://{BUCKET}.s3.us-east-1.amazonaws.com/{RAW_KEY}",
-    f"https://s3.us-east-1.amazonaws.com/{BUCKET}/{RAW_KEY}?X-Amz-Signature=abc",
-])
+@pytest.mark.parametrize(
+    "uri",
+    [
+        None,
+        f"https://{BUCKET}.s3.us-east-1.amazonaws.com/{RAW_KEY}",
+        f"https://s3.us-east-1.amazonaws.com/{BUCKET}/{RAW_KEY}?X-Amz-Signature=abc",
+    ],
+)
 def test_fetch_reads_the_output_from_our_bucket(uri: str | None) -> None:
     raw = fixture("transcribe_raw.json")
     assert amazon(FakeClient(uri=uri), MemoryStore({RAW_KEY: raw})).fetch(NAME) == raw
 
 
 def test_fetch_refuses_an_unexpected_output_location() -> None:
-    t = amazon(FakeClient(uri="https://s3.us-east-1.amazonaws.com/other-bucket/elsewhere.json"),
-               MemoryStore({RAW_KEY: {}}))
+    t = amazon(
+        FakeClient(uri="https://s3.us-east-1.amazonaws.com/other-bucket/elsewhere.json"),
+        MemoryStore({RAW_KEY: {}}),
+    )
     with pytest.raises(StageError):
         t.fetch(NAME)
 
 
 # --- polling -------------------------------------------------------------------------------------
+
 
 def test_poll_backoff_goes_from_5_to_15_seconds() -> None:
     clock = Clock()
@@ -261,10 +314,17 @@ def test_cancellation_stops_polling() -> None:
 
 # --- the stage -----------------------------------------------------------------------------------
 
+
 def run(transcriber: Any, store: MemoryStore, **overrides: Any) -> Any:
-    args: dict[str, Any] = {"transcriber": transcriber, "store": store, "language_hint": "hi-en",
-                            "consent_given": True, "has_audio": True, "source": "fixture",
-                            "sleep": lambda _: None}
+    args: dict[str, Any] = {
+        "transcriber": transcriber,
+        "store": store,
+        "language_hint": "hi-en",
+        "consent_given": True,
+        "has_audio": True,
+        "source": "fixture",
+        "sleep": lambda _: None,
+    }
     args.update(overrides)
     return transcribe_job_audio(JOB, **args)
 
@@ -291,7 +351,11 @@ def test_no_audio_skips_transcription() -> None:
     store, t = MemoryStore(), FakeTranscriber()
     outcome = run(t, store, has_audio=False)
     assert t.calls == [] and outcome.metrics["no_audio"] == 1.0
-    assert store.get_json(transcript_key(JOB)) == {"jobId": JOB, "utterances": [], "source": "fixture"}
+    assert store.get_json(transcript_key(JOB)) == {
+        "jobId": JOB,
+        "utterances": [],
+        "source": "fixture",
+    }
 
 
 def test_no_consent_means_no_external_call() -> None:
@@ -320,6 +384,7 @@ def test_amazon_path_end_to_end() -> None:
 
 
 # --- helpers -------------------------------------------------------------------------------------
+
 
 def test_sanitize_collapses_and_truncates() -> None:
     assert sanitize("a \n  b") == "a b"

@@ -103,7 +103,7 @@ Large evidence (transcripts, frames manifest, observations, evidence bundle) is 
 | A12 | List versions | `Query` | `PK=JOB#id, begins_with(SK, "RECIPE#")`, projection without `body` |
 | A13 | Delete job | `Query` PK → `BatchWriteItem` deletes (25 per batch, retry unprocessed) | Then S3 `delete_prefix("jobs/{id}/")` |
 | A14 | Get/create owner | `GetItem` / `PutItem` | `attribute_not_exists(PK)` |
-| A15 | Rate limit increment | `UpdateItem` on owner | Conditional on window; `ADD jobCountWindow.count :1` |
+| A15 | Rate limit increment | `UpdateItem` on owner | Same clock-hour window and `count < limit` → `SET jobCountWindow.count = count + 1`; else, if the window is missing or older → `SET jobCountWindow = {windowStart, count: 1}`. Both conditional, so concurrent creations never exceed the limit |
 | A16 | Count active jobs for owner | `Query` GSI1 with `FilterExpression #s IN (:active...)` | Bounded by the owner's job count (small) |
 
 There are no Scans in application code. The DLQ inspection script reads SQS, not DynamoDB.
@@ -118,6 +118,14 @@ There are no Scans in application code. The DLQ inspection script reads SQS, not
 | Read-after-write | API reads after its own writes use `ConsistentRead=True` on `GetItem` (A2/A3/A11) |
 | GSI listing | Eventually consistent. A new job may take less than 1 s to appear in the list, which is acceptable |
 | Pessimistic or distributed locks | Not used. Conditional writes are enough |
+
+## 5a. Implementation notes (M2)
+
+- Lease attributes (`leaseOwner`, `leaseExpiresAt`) are **removed**, never set to NULL, whenever a job leaves the worker states (QUEUED…VALIDATING), so A6's "no live lease" test is `attribute_not_exists(leaseExpiresAt) OR leaseExpiresAt < :now`, and a retried job is claimable at once.
+- A6 is two conditional updates: QUEUED → TRANSCRIBING with the lease, else re-take an expired lease on a running job without changing its status.
+- `mark_uploaded` is A5 for `POST /start`: CREATED → UPLOADED and the probed `media` in one conditional write. `revert_enqueue` (QUEUED → UPLOADED, conditional on QUEUED) undoes a failed enqueue.
+- The list cursor is base64url JSON of the GSI1 `LastEvaluatedKey`; a cursor whose `GSI1PK` is not the caller's owner is rejected (400).
+- The moto test table is `backend/tests/repositories/conftest.py::create_table`, kept equal to `infra/terraform/dynamodb.tf`.
 
 ## 6. Retention and deletion
 

@@ -1,0 +1,3 @@
+# One effort level lower, to see what the default effort is worth (docs/COST_MODEL.md §6).
+pipeline:
+  effort: {vision: medium, synthesis: medium, verifier: medium}

@@ -41,6 +41,19 @@ open http://localhost:8080    # (Windows: start http://localhost:8080)
 
 **Fixture mode** (no AWS, for M1 and CI): `docker compose -f docker-compose.yml -f docker-compose.fixture.yml up` sets `PIPELINE_MODE=fixture` and `QUEUE_MODE=local`, and uses moto-server for S3, DynamoDB and SQS in a sidecar container (no real AWS calls).
 
+**LocalStack mode** (the demo setup: $0, no AWS account or card). LocalStack, an AWS open-source emulator allowed by the Winter Hacks rules, runs S3, SQS and DynamoDB on the laptop:
+
+```bash
+cd frontend && npm ci && VITE_USE_MOCKS=false npm run build && cd ..
+docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d --build
+open http://localhost:8080
+```
+
+- Option C (sample AI answers): the default, `PIPELINE_MODE=fixture`.
+  - **Demo video:** the recipe is always the recorded gajar ka halwa run, timed to a 136.4 s video, while the uploaded clip is still converted by ffmpeg and played back. Upload a **gajar ka halwa clip between 2 min 17 s and 5 min**, so the evidence timestamps fall inside it. A shorter clip still finishes, but saving answers or edits fails with `timestamp … is outside the video`. The API accepts 30 s to 5 min (`MIN_DURATION_S`, `MAX_DURATION_S`).
+- Option B (local AI): install Ollama on the laptop, run `ollama pull qwen2.5vl:3b` and `ollama pull nomic-embed-text`, then add the local-AI file: `docker compose -f docker-compose.yml -f docker-compose.localstack.yml -f docker-compose.localai.yml up -d --build`. It sets `MODEL_CLIENT=ollama` (Strands + Ollama, Whisper; no AWS calls) and keeps the Whisper model in the `whisper-cache` volume. Expect about 20 minutes per minute of video on a 16 GB laptop without a GPU.
+- LocalStack is pinned to `4.12.0`, the last Community image that starts without a LocalStack auth token. The CI `localstack` job runs `fixture_bootstrap.py` and `aws_smoke.py` against it.
+
 ## 4. Containers
 
 | Service | Image | Notes |

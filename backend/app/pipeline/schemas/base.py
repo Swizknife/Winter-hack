@@ -8,9 +8,14 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 
+def wire(model: BaseModel) -> dict[str, Any]:
+    """The camelCase JSON form of a model, M2's contract models included."""
+    return model.model_dump(mode="json", by_alias=True)
+
+
 class SchemaModel(BaseModel):
     model_config = ConfigDict(extra="forbid", alias_generator=to_camel, populate_by_name=True)
 
     def wire(self) -> dict[str, Any]:
         """The camelCase JSON form."""
-        return self.model_dump(mode="json", by_alias=True)
+        return wire(self)

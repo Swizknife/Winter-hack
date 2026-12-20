@@ -91,6 +91,10 @@ jobs:
         name: generated API types are current
         working-directory: frontend
         run: |
+          if [ ! -f ../contracts/openapi.json ]; then
+            echo "::notice::contracts/openapi.json not in this branch yet (M2); skipping gen:api check"
+            exit 0
+          fi
           npm run gen:api --if-present
           git diff --exit-code src/api/generated || (echo "run npm run gen:api" && exit 1)
       - if: steps.has.outputs.app == 'yes'
@@ -118,8 +122,54 @@ jobs:
           touch .env
           docker compose -f docker-compose.yml config -q
           docker compose -f docker-compose.yml -f docker-compose.fixture.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.localstack.yml config -q
+          docker compose -f docker-compose.yml -f docker-compose.localstack.yml -f docker-compose.localai.yml config -q
       - name: Caddyfile is valid
         run: docker run --rm -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.8-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  localstack:
+    # Option B/C: the AWS parts run on LocalStack (no AWS account). Proves bootstrap + smoke pass.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      localstack:
+        image: localstack/localstack:4.12.0
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: s3,sqs,dynamodb,sts
+    env:
+      ENV: test
+      PIPELINE_MODE: fixture
+      QUEUE_MODE: sqs
+      AWS_ENDPOINT_URL: http://localhost.localstack.cloud:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_REGION: us-east-1
+      RECIPE_BUCKET: andaaz-local
+      JOBS_TABLE: andaaz-test
+      JOBS_QUEUE_URL: http://localhost.localstack.cloud:4566/000000000000/andaaz-test-jobs
+      JOBS_DLQ_URL: http://localhost.localstack.cloud:4566/000000000000/andaaz-test-jobs-dlq
+      APP_ORIGIN: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv python install 3.12
+      - run: uv sync --frozen --group dev
+      - name: wait for LocalStack
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost.localstack.cloud:4566/_localstack/health && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: bootstrap bucket, table, queues
+        run: uv run python scripts/fixture_bootstrap.py
+      - name: smoke test against LocalStack
+        run: uv run python scripts/aws_smoke.py
 
   audit:
     runs-on: ubuntu-latest

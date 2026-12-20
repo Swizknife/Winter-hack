@@ -1,8 +1,11 @@
-"""Semantic checks on the golden fixtures (HANDOFF_MEMBER_3_AI.md M3.1, INTEGRATION_CONTRACT.md §10).
+"""Semantic checks on the golden fixtures (HANDOFF_MEMBER_3_AI.md M3.1, INTEGRATION_CONTRACT.md
+§10).
 
 Schema validation against the Pydantic models is M2's test_fixtures_valid.py. This file checks the
 story the fixtures tell, using plain JSON so it runs before the contract package exists.
 """
+
+import itertools
 import json
 import re
 from pathlib import Path
@@ -86,7 +89,12 @@ def test_evidence_references_resolve(bundle):
 def test_ghee_is_estimated_with_open_blocking_clarification(bundle, v1):
     ghee = ingredient(v1, "ghee")
     q = ghee["quantity"]
-    assert q["status"] == "estimated" and q["unit"] is None and q["vagueUnit"] == "spoonful" and q["amount"] == 1
+    assert (
+        q["status"] == "estimated"
+        and q["unit"] is None
+        and q["vagueUnit"] == "spoonful"
+        and q["amount"] == 1
+    )
     c01 = by_id(v1["clarifications"])["c-01"]
     assert c01["status"] == "open" and c01["blocking"] and c01["answer"] is None
     assert c01["target"] == {"type": "ingredient", "id": ghee["id"], "field": "quantity"}
@@ -97,23 +105,32 @@ def test_ghee_is_estimated_with_open_blocking_clarification(bundle, v1):
 
 
 def test_ghee_utterance_and_spoon_frame(bundle):
-    u = next(u for u in bundle["transcript"]["utterances"] if u["textOriginal"] == "थोड़ा सा घी डाल दो")
+    u = next(
+        u for u in bundle["transcript"]["utterances"] if u["textOriginal"] == "थोड़ा सा घी डाल दो"
+    )
     assert (u["startS"], u["endS"]) == (18.2, 19.6)
     assert "f-018500" in {f["id"] for f in bundle["frames"]}
-    spoon = [o for o in bundle["observations"] if "f-018500" in o["frameIds"] and o["kind"] == "utensil"]
+    spoon = [
+        o for o in bundle["observations"] if "f-018500" in o["frameIds"] and o["kind"] == "utensil"
+    ]
     assert spoon and spoon[0]["label"] == "spoon"
 
 
 def test_milk_is_visual_only(bundle, v1):
     milk_obs = next(o for o in bundle["observations"] if o["lexiconId"] == "milk")
     assert milk_obs["startS"] <= 71.0 <= milk_obs["endS"]
-    overlapping = [u["id"] for u in bundle["transcript"]["utterances"]
-                   if u["startS"] < milk_obs["endS"] and u["endS"] > milk_obs["startS"]]
+    overlapping = [
+        u["id"]
+        for u in bundle["transcript"]["utterances"]
+        if u["startS"] < milk_obs["endS"] and u["endS"] > milk_obs["startS"]
+    ]
     assert overlapping == [], "an utterance overlaps the milk pour"
     milk = ingredient(v1, "milk")
     assert milk["provenance"] == "visual" and milk["quantity"]["status"] == "unknown"
     steps = [s for s in v1["steps"] if milk["id"] in s["ingredientIds"]]
-    assert steps and all(s["provenance"] == "visual" and s["sourceUtteranceIds"] == [] for s in steps)
+    assert steps and all(
+        s["provenance"] == "visual" and s["sourceUtteranceIds"] == [] for s in steps
+    )
     assert all(s["instructionOriginal"] is None for s in steps)
 
 
@@ -121,7 +138,9 @@ def test_carrots_observed_from_a_spoken_number(bundle, v1):
     q = ingredient(v1, "carrot")["quantity"]
     assert (q["amount"], q["unit"], q["status"]) == (500, "g", "observed")
     ev = by_id(bundle["evidence"])
-    assert any(ev[e]["kind"] == "speech" and "500" in ev[e]["textOriginal"] for e in q["evidenceIds"])
+    assert any(
+        ev[e]["kind"] == "speech" and "500" in ev[e]["textOriginal"] for e in q["evidenceIds"]
+    )
 
 
 def test_sugar_unknown(v1):
@@ -144,7 +163,11 @@ def test_v2_applies_the_tablespoon_answer(v1, v2):
     (item,) = answers["answers"]
     c01_v1 = by_id(v1["clarifications"])["c-01"]
     chosen = next(o for o in c01_v1["options"] if o["id"] == item["optionId"])
-    assert (item["clarificationId"], item["choice"], chosen["label"]) == ("c-01", "option", "Tablespoon")
+    assert (item["clarificationId"], item["choice"], chosen["label"]) == (
+        "c-01",
+        "option",
+        "Tablespoon",
+    )
     ghee = ingredient(v2, "ghee")
     assert ghee["quantity"] == chosen["quantity"]
     assert ghee["quantity"]["status"] == "confirmed" and ghee["quantity"]["unit"] == "tbsp"
@@ -153,7 +176,7 @@ def test_v2_applies_the_tablespoon_answer(v1, v2):
     assert (v2["version"], v2["parentVersion"], v2["createdBy"]) == (2, 1, "user")
     # nothing else changed
     assert v1["steps"] == v2["steps"]
-    for a, b in zip(v1["ingredients"], v2["ingredients"]):
+    for a, b in zip(v1["ingredients"], v2["ingredients"], strict=True):
         if a["lexiconId"] != "ghee":
             assert a == b
 
@@ -178,7 +201,8 @@ def test_vision_responses_cite_only_given_frames(bundle):
 
 
 def test_transcribe_raw_parses_to_the_transcript_words():
-    """Pronunciation items give words; punctuation attaches to the previous word with no new offsets."""
+    """Pronunciation items give words; punctuation attaches to the previous word with no new
+    offsets."""
     items = load("transcribe_raw.json")["results"]["items"]
     words = []
     for it in items:
@@ -186,8 +210,14 @@ def test_transcribe_raw_parses_to_the_transcript_words():
             assert "start_time" not in it and "end_time" not in it
             words[-1]["w"] += it["alternatives"][0]["content"]
         else:
-            words.append({"w": it["alternatives"][0]["content"], "startS": float(it["start_time"]),
-                          "endS": float(it["end_time"]), "confidence": float(it["alternatives"][0]["confidence"])})
+            words.append(
+                {
+                    "w": it["alternatives"][0]["content"],
+                    "startS": float(it["start_time"]),
+                    "endS": float(it["end_time"]),
+                    "confidence": float(it["alternatives"][0]["confidence"]),
+                }
+            )
     expected = [w for u in load("transcript.json")["utterances"] for w in u["words"]]
     assert words == expected
 
@@ -209,19 +239,35 @@ def test_utterances_follow_the_grouping_rules(bundle):
     """AI_PIPELINE.md §2.2: split on a pause >= 0.6 s, on sentence-final punctuation, or at 12 s."""
     utts = bundle["transcript"]["utterances"]
     assert [u["id"] for u in utts] == [f"u-{i:04d}" for i in range(1, len(utts) + 1)]
-    for a, b in zip(utts, utts[1:]):
-        assert b["startS"] - a["endS"] >= 0.6 or a["words"][-1]["w"].endswith(SENTENCE_END), (a["id"], b["id"])
+    for a, b in itertools.pairwise(utts):
+        assert b["startS"] - a["endS"] >= 0.6 or a["words"][-1]["w"].endswith(SENTENCE_END), (
+            a["id"],
+            b["id"],
+        )
     for u in utts:
         assert u["endS"] - u["startS"] <= 12.0
-        for w1, w2 in zip(u["words"], u["words"][1:]):  # nothing inside an utterance should have split it
+        for w1, w2 in itertools.pairwise(
+            u["words"]
+        ):  # nothing inside an utterance should have split it
             assert w2["startS"] - w1["endS"] < 0.6 and not w1["w"].endswith(SENTENCE_END), u["id"]
         assert u["lowConfidenceSpans"] == [w["w"] for w in u["words"] if w["confidence"] < 0.6]
         assert " ".join(w["w"] for w in u["words"]) == u["textOriginal"]
 
 
 def test_one_job_fixture_per_status():
-    statuses = {"CREATED", "UPLOADED", "QUEUED", "TRANSCRIBING", "EXTRACTING", "ANALYZING", "VALIDATING",
-                "NEEDS_REVIEW", "READY", "FAILED", "CANCELLED"}
+    statuses = {
+        "CREATED",
+        "UPLOADED",
+        "QUEUED",
+        "TRANSCRIBING",
+        "EXTRACTING",
+        "ANALYZING",
+        "VALIDATING",
+        "NEEDS_REVIEW",
+        "READY",
+        "FAILED",
+        "CANCELLED",
+    }
     jobs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in FIX.glob("job_*.json")}
     assert {j["status"] for j in jobs.values()} == statuses
     assert jobs["job_failed_retryable"]["error"]["retryable"] is True

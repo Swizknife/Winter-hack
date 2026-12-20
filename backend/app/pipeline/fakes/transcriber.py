@@ -7,21 +7,34 @@ import json
 from pathlib import Path
 from typing import Any
 
-from app.pipeline.speech.transcribe import PollStatus, job_name
+from backend.app.pipeline.speech.transcribe import PollStatus, job_name
 
-DEFAULT_FIXTURE = (Path(__file__).resolve().parents[4] / "contracts" / "fixtures" / "gajar_ka_halwa"
-                   / "transcribe_raw.json")
+DEFAULT_FIXTURE = (
+    Path(__file__).resolve().parents[4]
+    / "contracts"
+    / "fixtures"
+    / "gajar_ka_halwa"
+    / "transcribe_raw.json"
+)
 
 
 class FakeTranscriber:
     """Implements the Transcriber port.
 
-    ``polls_until_done`` IN_PROGRESS answers come before the final one; ``fail_reason`` makes the job end FAILED.
+    ``polls_until_done`` IN_PROGRESS answers come before the final one; ``fail_reason`` makes the
+    job end FAILED.
     ``calls`` records every port call, for tests.
     """
 
-    def __init__(self, raw: dict[str, Any] | None = None, *, fixture: Path = DEFAULT_FIXTURE, attempt: int = 1,
-                 polls_until_done: int = 0, fail_reason: str | None = None) -> None:
+    def __init__(
+        self,
+        raw: dict[str, Any] | None = None,
+        *,
+        fixture: Path = DEFAULT_FIXTURE,
+        attempt: int = 1,
+        polls_until_done: int = 0,
+        fail_reason: str | None = None,
+    ) -> None:
         self._raw = raw if raw is not None else json.loads(fixture.read_text(encoding="utf-8"))
         self._attempt = attempt
         self._pending = polls_until_done

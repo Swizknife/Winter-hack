@@ -220,7 +220,11 @@ class Runner:
     ) -> StageResult:
         slog = log.bind(name.value)
         started = _now()
-        self.repo.set_stage(job_id, name, StageInfo(state=StageState.RUNNING, started_at=started))
+        self.repo.set_stage(
+            job_id,
+            name,
+            StageInfo(state=StageState.RUNNING, started_at=started, finished_at=None, detail=None),
+        )
         t0 = time.monotonic()
         try:
             result = with_retries(
@@ -262,12 +266,16 @@ class Runner:
             raise _Stop(Outcome.INTERRUPTED)
         current = self.repo.get(job_id)
         if current is not None and current.status is JobStatus.CANCELLED:
-            removed = delete_derived(self.store, job_id)
-            log.info("job cancelled; derived artifacts removed", objects=removed)
-            raise _Stop(Outcome.CANCELLED)
+            raise _Stop(self._cancelled(job_id, log))
         if self.draining.is_set():
             log.info("worker draining; job left for another attempt")
             raise _Stop(Outcome.INTERRUPTED)
+
+    def _cancelled(self, job_id: str, log: JobLogger) -> Outcome:
+        """Remove derived media, audio and transcripts of a cancelled job; keep source/."""
+        removed = delete_derived(self.store, job_id)
+        log.info("job cancelled; derived artifacts removed", objects=removed)
+        return Outcome.CANCELLED
 
     def _advance(self, job_id: str, current: JobStatus, target: JobStatus) -> JobStatus:
         """Move status forward one allowed step at a time until `target`."""
@@ -285,7 +293,7 @@ class Runner:
             except InvalidStateTransition:
                 latest = self.repo.get(job_id)
                 if latest is not None and latest.status is JobStatus.CANCELLED:
-                    raise _Stop(Outcome.CANCELLED) from None
+                    raise _Stop(self._cancelled(job_id, JobLogger(job_id))) from None
                 if latest is not None and latest.status is nxt:  # claim already moved it
                     pass
                 else:
@@ -307,7 +315,8 @@ class Runner:
         except InvalidStateTransition:
             latest = self.repo.get(job_id)
             if latest is not None and latest.status is JobStatus.CANCELLED:
-                return Outcome.CANCELLED
+                # cancelled while a stage ran (e.g. M3's StageCancelled): clean up all the same
+                return self._cancelled(job_id, log)
             raise
         log.warning(
             "job failed",

@@ -1,14 +1,18 @@
-"""Load and check ``ingredients.yaml``; look terms up exactly (fuzzy matching lives in speech_normalize).
+"""Load and check ``ingredients.yaml``; look terms up exactly (fuzzy matching lives in
+speech_normalize).
 
 Uses (docs/AI_PIPELINE.md, docs/MODEL_STRATEGY.md §5):
-- ``frames_dense``: ``find_in_text`` gives the utterances that mention an ingredient (keyword match on
+- ``frames_dense``: ``find_in_text`` gives the utterances that mention an ingredient (keyword match
+  on
   ``text_original``, before any model runs).
-- ``speech_normalize`` post-check: ``has_variant`` rejects a correction whose ``to`` term is not a variant of the
+- ``speech_normalize`` post-check: ``has_variant`` rejects a correction whose ``to`` term is not a
+  variant of the
   lexicon ID it names.
 - ``scripts/build_vocabulary.py``: the ``hi_deva`` terms become the Transcribe custom vocabulary.
 
-Matching is exact on a *match key*: NFC, case-folded, zero-width joiners removed, nukta dropped, chandrabindu
-folded to anusvara, whitespace collapsed. So "प्याज" matches "प्याज़" and "पाँच" matches "पांच". The stored
+Matching is exact on a *match key*: NFC, case-folded, zero-width joiners removed, nukta dropped,
+chandrabindu folded to anusvara, whitespace collapsed. So "प्याज" matches "प्याज़" and "पाँच"
+matches "पांच". The stored
 terms keep their spelling.
 """
 
@@ -22,24 +26,51 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import yaml
+import yaml  # type: ignore[import-untyped, unused-ignore]
 
 DEFAULT_PATH = Path(__file__).with_name("ingredients.yaml")
 
-CATEGORIES = frozenset({
-    "vegetable", "fruit", "herb", "spice", "dairy", "grain", "flour", "pulse", "nut_seed", "oil_fat",
-    "sweetener", "condiment", "leavener", "liquid", "protein", "other", "unit",
-})
+CATEGORIES = frozenset(
+    {
+        "vegetable",
+        "fruit",
+        "herb",
+        "spice",
+        "dairy",
+        "grain",
+        "flour",
+        "pulse",
+        "nut_seed",
+        "oil_fat",
+        "sweetener",
+        "condiment",
+        "leavener",
+        "liquid",
+        "protein",
+        "other",
+        "unit",
+    }
+)
 # INTEGRATION_CONTRACT.md §3, vague units.
-VAGUE_UNITS = frozenset({
-    "spoonful", "handful", "pinch", "katori", "glass", "cup_unspecified", "ladle", "as_needed", "thoda_sa",
-})
+VAGUE_UNITS = frozenset(
+    {
+        "spoonful",
+        "handful",
+        "pinch",
+        "katori",
+        "glass",
+        "cup_unspecified",
+        "ladle",
+        "as_needed",
+        "thoda_sa",
+    }
+)
 FIELDS = ("id", "en", "hi_deva", "romanized", "category", "typical_vague_units")
 
 _ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _ROMAN_RE = re.compile(r"^[a-z]+(?: [a-z]+)*$")
 _EN_RE = re.compile(r"^[a-z][a-z ()-]*[a-z)]$")
-_DEVA_WORD = "\u0900-\u0963\u0970-\u097f"        # Devanagari without danda and digits
+_DEVA_WORD = "\u0900-\u0963\u0970-\u097f"  # Devanagari without danda and digits
 _DEVA_RE = re.compile(rf"^[{_DEVA_WORD}]+(?: [{_DEVA_WORD}]+)*$")
 _TOKEN_RE = re.compile(rf"[{_DEVA_WORD}\u200c\u200d]+|[A-Za-z]+")
 
@@ -65,7 +96,7 @@ class LexiconEntry:
 
 @dataclass(frozen=True)
 class LexiconMatch:
-    span: str          # exact substring of the input text
+    span: str  # exact substring of the input text
     start: int
     end: int
     entry: LexiconEntry
@@ -74,7 +105,12 @@ class LexiconMatch:
 def match_key(term: str) -> str:
     """The form two spellings are compared in (see the module docstring)."""
     s = unicodedata.normalize("NFC", term).casefold()
-    s = s.replace("\u200c", "").replace("\u200d", "").replace("\u093c", "").replace("\u0901", "\u0902")
+    s = (
+        s.replace("\u200c", "")
+        .replace("\u200d", "")
+        .replace("\u093c", "")
+        .replace("\u0901", "\u0902")
+    )
     return " ".join(s.split())
 
 
@@ -108,7 +144,8 @@ class Lexicon:
         return self._by_key.get(match_key(term))
 
     def has_variant(self, lexicon_id: str, term: str) -> bool:
-        """True when ``term`` is one of the forms of ``lexicon_id``. A correction that fails this is rejected."""
+        """True when ``term`` is one of the forms of ``lexicon_id``. A correction that fails this is
+        rejected."""
         entry = self.lookup(term)
         return entry is not None and entry.id == lexicon_id
 
@@ -119,7 +156,7 @@ class Lexicon:
         i = 0
         while i < len(tokens):
             for n in range(min(self._max_tokens, len(tokens) - i), 0, -1):
-                entry = self._by_key.get(" ".join(t[2] for t in tokens[i:i + n]))
+                entry = self._by_key.get(" ".join(t[2] for t in tokens[i : i + n]))
                 if entry is not None:
                     start, end = tokens[i][0], tokens[i + n - 1][1]
                     out.append(LexiconMatch(text[start:end], start, end, entry))
@@ -159,14 +196,23 @@ def _entry(raw: object, index: int, problems: list[str]) -> LexiconEntry | None:
     vague = _str_list(raw["typical_vague_units"], f"{where}.typical_vague_units", problems)
     if not hi:
         problems.append(f"{where}: hi_deva needs at least one spelling")
-    problems.extend(f"{where}: hi_deva {t!r} is not Devanagari words" for t in hi if not _DEVA_RE.match(t))
-    problems.extend(f"{where}: romanized {t!r} must be lowercase a-z words" for t in roman if not _ROMAN_RE.match(t))
-    problems.extend(f"{where}: {u!r} is not a contract vague unit" for u in vague if u not in VAGUE_UNITS)
+    problems.extend(
+        f"{where}: hi_deva {t!r} is not Devanagari words" for t in hi if not _DEVA_RE.match(t)
+    )
+    problems.extend(
+        f"{where}: romanized {t!r} must be lowercase a-z words"
+        for t in roman
+        if not _ROMAN_RE.match(t)
+    )
+    problems.extend(
+        f"{where}: {u!r} is not a contract vague unit" for u in vague if u not in VAGUE_UNITS
+    )
     return LexiconEntry(str(eid), str(en), hi, roman, str(category), vague)
 
 
 def parse_lexicon(data: Any) -> Lexicon:
-    """Check a parsed YAML document and build the lexicon. Raises LexiconError listing every problem."""
+    """Check a parsed YAML document and build the lexicon. Raises LexiconError listing every
+    problem."""
     problems: list[str] = []
     if not isinstance(data, Mapping) or set(data) != {"version", "entries"}:
         raise LexiconError("top level must have exactly: version, entries")
@@ -175,7 +221,9 @@ def parse_lexicon(data: Any) -> Lexicon:
     raw_entries = data["entries"]
     if not isinstance(raw_entries, list) or not raw_entries:
         raise LexiconError("entries must be a non-empty list")
-    entries = [e for i, raw in enumerate(raw_entries) if (e := _entry(raw, i, problems)) is not None]
+    entries = [
+        e for i, raw in enumerate(raw_entries) if (e := _entry(raw, i, problems)) is not None
+    ]
 
     seen_ids: set[str] = set()
     owner: dict[str, str] = {}

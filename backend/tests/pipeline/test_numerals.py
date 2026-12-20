@@ -1,4 +1,5 @@
-"""speech/numerals.py: table-driven Hindi / Hinglish numeral and unit tests. docs/AI_PIPELINE.md §5, handoff M3.4."""
+"""speech/numerals.py: table-driven Hindi / Hinglish numeral and unit tests. docs/AI_PIPELINE.md §5,
+handoff M3.4."""
 
 from __future__ import annotations
 
@@ -7,13 +8,23 @@ from pathlib import Path
 
 import pytest
 
-from app.pipeline.speech.numerals import find_quantities, parse_number
+from backend.app.pipeline.speech.numerals import find_quantities, parse_number
 
 FIXTURES = Path(__file__).resolve().parents[3] / "contracts" / "fixtures" / "gajar_ka_halwa"
 
 # Copied from INTEGRATION_CONTRACT.md §3 (StandardUnit, vague units).
 STANDARD_UNITS = {"g", "kg", "ml", "l", "tsp", "tbsp", "cup", "piece"}
-VAGUE_UNITS = {"spoonful", "handful", "pinch", "katori", "glass", "cup_unspecified", "ladle", "as_needed", "thoda_sa"}
+VAGUE_UNITS = {
+    "spoonful",
+    "handful",
+    "pinch",
+    "katori",
+    "glass",
+    "cup_unspecified",
+    "ladle",
+    "as_needed",
+    "thoda_sa",
+}
 TIME_UNITS = {"minute", "second", "hour"}
 
 # (text, [(span, amount, amount_max, unit)])
@@ -80,8 +91,10 @@ CASES: list[tuple[str, list[tuple[str, float | None, float | None, str | None]]]
     ("do pyaaz kaat lo", [("do", 2, None, None)]),
     ("teen tamatar", [("teen", 3, None, None)]),
     # several mentions
-    ("500 gram gajar aur ek katori doodh",
-     [("500 gram", 500, None, "g"), ("ek katori", 1, None, "katori")]),
+    (
+        "500 gram gajar aur ek katori doodh",
+        [("500 gram", 500, None, "g"), ("ek katori", 1, None, "katori")],
+    ),
     # not quantities
     ("अब चीनी डालो", []),
     ("daal do", []),
@@ -97,7 +110,9 @@ CASES: list[tuple[str, list[tuple[str, float | None, float | None, str | None]]]
 
 
 @pytest.mark.parametrize(("text", "expected"), CASES, ids=[c[0] for c in CASES])
-def test_numeral_table(text: str, expected: list[tuple[str, float | None, float | None, str | None]]) -> None:
+def test_numeral_table(
+    text: str, expected: list[tuple[str, float | None, float | None, str | None]]
+) -> None:
     got = [(m.span, m.amount, m.amount_max, m.unit) for m in find_quantities(text)]
     assert got == expected
 
@@ -105,7 +120,7 @@ def test_numeral_table(text: str, expected: list[tuple[str, float | None, float 
 @pytest.mark.parametrize("text", [c[0] for c in CASES])
 def test_spans_are_exact_substrings_and_units_are_known(text: str) -> None:
     for m in find_quantities(text):
-        assert text[m.start:m.end] == m.span
+        assert text[m.start : m.end] == m.span
         assert m.amount is None or isinstance(m.amount, float)
         assert m.amount_max is None or (m.amount is not None and m.amount_max > m.amount)
         if m.unit is None:
@@ -118,31 +133,64 @@ def test_spans_are_exact_substrings_and_units_are_known(text: str) -> None:
             assert m.unit in TIME_UNITS and m.kind == "time"
 
 
-@pytest.mark.parametrize("word", ["chammach", "चम्मच", "cup", "कप", "katori", "glass", "chutki", "mutthi", "spoon"])
+@pytest.mark.parametrize(
+    "word", ["chammach", "चम्मच", "cup", "कप", "katori", "glass", "chutki", "mutthi", "spoon"]
+)
 def test_household_units_are_never_standard(word: str) -> None:
     (m,) = find_quantities(f"ek {word}")
     assert m.unit_kind == "vague"
 
 
-@pytest.mark.parametrize(("phrase", "value"), [
-    ("ek", 1), ("do", 2), ("teen", 3), ("char", 4), ("paanch", 5), ("das", 10), ("bees", 20),
-    ("dhai", 2.5), ("ढाई", 2.5), ("dedh", 1.5), ("डेढ़", 1.5), ("aadha", 0.5), ("आधा", 0.5),
-    ("sawa", 1.25), ("सवा", 1.25), ("paune", 0.75), ("paav", 0.25), ("पाव", 0.25),
-    ("sawa do", 2.25), ("paune teen", 2.75), ("saadhe chaar", 4.5), ("साढ़े तीन", 3.5),
-    ("dhai sau", 250), ("dedh hazaar", 1500), ("paune sau", 75), ("teen sau", 300),
-    ("250", 250), ("२५०", 250), ("2.5", 2.5), ("1/4", 0.25), ("½", 0.5),
-])
+@pytest.mark.parametrize(
+    ("phrase", "value"),
+    [
+        ("ek", 1),
+        ("do", 2),
+        ("teen", 3),
+        ("char", 4),
+        ("paanch", 5),
+        ("das", 10),
+        ("bees", 20),
+        ("dhai", 2.5),
+        ("ढाई", 2.5),
+        ("dedh", 1.5),
+        ("डेढ़", 1.5),
+        ("aadha", 0.5),
+        ("आधा", 0.5),
+        ("sawa", 1.25),
+        ("सवा", 1.25),
+        ("paune", 0.75),
+        ("paav", 0.25),
+        ("पाव", 0.25),
+        ("sawa do", 2.25),
+        ("paune teen", 2.75),
+        ("saadhe chaar", 4.5),
+        ("साढ़े तीन", 3.5),
+        ("dhai sau", 250),
+        ("dedh hazaar", 1500),
+        ("paune sau", 75),
+        ("teen sau", 300),
+        ("250", 250),
+        ("२५०", 250),
+        ("2.5", 2.5),
+        ("1/4", 0.25),
+        ("½", 0.5),
+    ],
+)
 def test_parse_number(phrase: str, value: float) -> None:
     assert parse_number(phrase) == value
 
 
-@pytest.mark.parametrize("phrase", ["", "gram", "do teen", "5 gram", "250gm", "saadhe", "thoda", "1/0", "0"])
+@pytest.mark.parametrize(
+    "phrase", ["", "gram", "do teen", "5 gram", "250gm", "saadhe", "thoda", "1/0", "0"]
+)
 def test_parse_number_rejects_non_numbers(phrase: str) -> None:
     assert parse_number(phrase) is None
 
 
 def test_fixture_observed_quantities_are_spoken() -> None:
-    """INTEGRATION_CONTRACT §5.4: an observed amount must appear in a cited speech evidence (rule-based parser)."""
+    """INTEGRATION_CONTRACT §5.4: an observed amount must appear in a cited speech evidence
+    (rule-based parser)."""
     bundle = json.loads((FIXTURES / "evidence_bundle.json").read_text(encoding="utf-8"))
     recipe = json.loads((FIXTURES / "recipe_v1.json").read_text(encoding="utf-8"))
     evidence = {e["id"]: e for e in bundle["evidence"]}
@@ -150,13 +198,20 @@ def test_fixture_observed_quantities_are_spoken() -> None:
     assert observed
     for ing in observed:
         q = ing["quantity"]
-        spoken = [find_quantities(evidence[e]["textOriginal"]) for e in q["evidenceIds"]
-                  if evidence[e]["kind"] == "speech"]
-        assert any(m.amount == q["amount"] and m.unit == q["unit"] for ms in spoken for m in ms), ing["id"]
+        spoken = [
+            find_quantities(evidence[e]["textOriginal"])
+            for e in q["evidenceIds"]
+            if evidence[e]["kind"] == "speech"
+        ]
+        assert any(m.amount == q["amount"] and m.unit == q["unit"] for ms in spoken for m in ms), (
+            ing["id"]
+        )
 
 
 def test_fixture_utterances_with_mentions() -> None:
     """The mentions frames_dense uses to choose sampling windows (AI_PIPELINE §2.4)."""
     transcript = json.loads((FIXTURES / "transcript.json").read_text(encoding="utf-8"))
-    with_mentions = {u["id"] for u in transcript["utterances"] if find_quantities(u["textOriginal"])}
+    with_mentions = {
+        u["id"] for u in transcript["utterances"] if find_quantities(u["textOriginal"])
+    }
     assert with_mentions == {"u-0002", "u-0004", "u-0007", "u-0011"}

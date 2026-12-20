@@ -1,14 +1,16 @@
-"""A stand-in for ffmpeg / ffprobe, for tests and machines without them (``Runner`` in media/ffmpeg.py).
+"""A stand-in for ffmpeg / ffprobe, for tests and machines without them (``Runner`` in
+media/ffmpeg.py).
 
-A ``FakeVideo`` is a list of frames, each with its own timestamp (so variable frame rate is easy), an image and a
-scene score. ``FakeFFmpeg`` answers the exact commands the media stages build:
+A ``FakeVideo`` is a list of frames, each with its own timestamp (so variable frame rate is easy),
+an image and a scene score. ``FakeFFmpeg`` answers the exact commands the media stages build:
 
 - ffprobe prints JSON for the source or for the normalized file.
-- ffmpeg with ``select='…'`` evaluates the select expression frame by frame (``t``, ``prev_selected_t``,
-  ``scene``; ``+ - * /``, ``isnan gte gt lt abs between if min trunc``), writes each selected frame as a JPEG
-  scaled like the real filter (768 px long edge), and logs ``showinfo`` lines like ffmpeg's: the input time base first, then per
-  frame an integer ``pts`` on that time base and ``pts_time`` printed with ``%.6g``. When no frame is selected it
-  fails, as ffmpeg does.
+- ffmpeg with ``select='…'`` evaluates the select expression frame by frame (``t``,
+  ``prev_selected_t``, ``scene``; ``+ - * /``, ``isnan gte gt lt abs between if min trunc``), writes
+  each selected frame as a JPEG scaled like the real filter (768 px long edge), and logs
+  ``showinfo`` lines like ffmpeg's: the input time base first, then per frame an integer ``pts`` on
+  that time base and ``pts_time`` printed with ``%.6g``. When no frame
+  is selected it fails, as ffmpeg does.
 - ffmpeg to ``.mp4`` (normalize) or ``.flac`` writes a placeholder file.
 
 It is a test double: it checks the commands' shape, not ffmpeg's behaviour. The real-media tests in
@@ -27,11 +29,11 @@ from typing import Any
 
 from PIL import Image, ImageFilter
 
-from app.pipeline.config import FRAME_LONG_EDGE, VIDEO_LONG_EDGE
-from app.pipeline.media.ffmpeg import ToolResult
+from backend.app.pipeline.config import FRAME_LONG_EDGE, VIDEO_LONG_EDGE
+from backend.app.pipeline.media.ffmpeg import ToolResult
 
 MP4_FORMAT = "mov,mp4,m4a,3gp,3g2,mj2"
-TIME_BASE = 15360           # what libx264 in MP4 uses at 30 fps: timestamps are whole multiples of 1/15360 s
+TIME_BASE = 15360  # what libx264 in MP4 uses at 30 fps: timestamps are whole multiples of 1/15360 s
 
 # The end of ffmpeg 9.1's log when ``select`` passes no frame to an image output.
 NO_FRAMES_STDERR = """\
@@ -42,14 +44,19 @@ Conversion failed!"""
 
 
 def decoded_time(t: float) -> float:
-    """The time a decoder reports for a frame shown at about ``t``: on the 1/15360 s grid, to 6 decimals."""
+    """The time a decoder reports for a frame shown at about ``t``: on the 1/15360 s grid, to 6
+    decimals."""
     return round(round(t * TIME_BASE) / TIME_BASE, 6)
 
 
-def block_image(seed: int, size: tuple[int, int] = (1280, 720), grid: tuple[int, int] = (16, 9),
-                blur: float = 0.0) -> Image.Image:
+def block_image(
+    seed: int,
+    size: tuple[int, int] = (1280, 720),
+    grid: tuple[int, int] = (16, 9),
+    blur: float = 0.0,
+) -> Image.Image:
     """A grid of random gray blocks: sharp edges, and a perceptual hash that differs per seed."""
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - seeded test data, not security
     small = Image.new("RGB", grid)
     small.putdata([(v, v, v) for v in (rng.randrange(256) for _ in range(grid[0] * grid[1]))])
     img = small.resize(size, Image.Resampling.NEAREST)
@@ -84,29 +91,61 @@ class FakeVideo:
 
     def probe_json(self) -> dict[str, Any]:
         video: dict[str, Any] = {
-            "index": 0, "codec_type": "video", "codec_name": self.video_codec, "width": self.width,
-            "height": self.height, "avg_frame_rate": "30/1", "start_time": f"{self.video_start_s:.6f}",
-            "duration": f"{self.duration:.6f}", "disposition": {"attached_pic": 0},
+            "index": 0,
+            "codec_type": "video",
+            "codec_name": self.video_codec,
+            "width": self.width,
+            "height": self.height,
+            "avg_frame_rate": "30/1",
+            "start_time": f"{self.video_start_s:.6f}",
+            "duration": f"{self.duration:.6f}",
+            "disposition": {"attached_pic": 0},
         }
         if self.rotation:
-            video["side_data_list"] = [{"side_data_type": "Display Matrix", "rotation": self.rotation}]
+            video["side_data_list"] = [
+                {"side_data_type": "Display Matrix", "rotation": self.rotation}
+            ]
         streams = [video]
         if self.audio_codec:
-            streams.append({"index": 1, "codec_type": "audio", "codec_name": self.audio_codec,
-                            "start_time": "0.000000", "duration": f"{self.duration:.6f}"})
-        return {"streams": streams, "format": {"format_name": self.container, "duration": f"{self.duration:.6f}",
-                                               "start_time": f"{self.format_start_s:.6f}"}}
+            streams.append(
+                {
+                    "index": 1,
+                    "codec_type": "audio",
+                    "codec_name": self.audio_codec,
+                    "start_time": "0.000000",
+                    "duration": f"{self.duration:.6f}",
+                }
+            )
+        return {
+            "streams": streams,
+            "format": {
+                "format_name": self.container,
+                "duration": f"{self.duration:.6f}",
+                "start_time": f"{self.format_start_s:.6f}",
+            },
+        }
 
     def normalized(self) -> FakeVideo:
-        w, h = (self.height, self.width) if abs(self.rotation) % 180 == 90 else (self.width, self.height)
+        w, h = (
+            (self.height, self.width)
+            if abs(self.rotation) % 180 == 90
+            else (self.width, self.height)
+        )
         scale = min(1.0, VIDEO_LONG_EDGE / max(w, h))
-        return FakeVideo(self.frames, width=round(w * scale / 2) * 2, height=round(h * scale / 2) * 2,
-                         video_codec="h264", audio_codec="aac" if self.audio_codec else None,
-                         video_start_s=self.video_start_s, format_start_s=self.format_start_s,
-                         duration_s=self.duration_s)
+        return FakeVideo(
+            self.frames,
+            width=round(w * scale / 2) * 2,
+            height=round(h * scale / 2) * 2,
+            video_codec="h264",
+            audio_codec="aac" if self.audio_codec else None,
+            video_start_s=self.video_start_s,
+            format_start_s=self.format_start_s,
+            duration_s=self.duration_s,
+        )
 
 
-# --- the select-expression evaluator ---------------------------------------------------------------
+# --- the select-expression evaluator
+# ---------------------------------------------------------------
 
 _TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d*)?(?:e[-+]?\d+)?)|([A-Za-z_]\w*)|(.))")
 _FUNCS: dict[str, Callable[..., float]] = {
@@ -175,7 +214,9 @@ def evaluate(expr: str, env: dict[str, float]) -> float:
     return out
 
 
-# --- the runner -------------------------------------------------------------------------------------
+# --- the runner
+# -------------------------------------------------------------------------------------
+
 
 @dataclass
 class FakeFFmpeg:
@@ -204,25 +245,36 @@ class FakeFFmpeg:
         match = re.match(r"select='([^']*)',", graph)
         if match is None or not graph.endswith(",showinfo"):
             return ToolResult(1, "", "Error parsing filtergraph")
-        lines = ["Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'in.mp4':",
-                 f"[Parsed_showinfo_2 @ 000001d2c4f0a1c0] config in time_base: 1/{TIME_BASE}, frame_rate: 30/1",
-                 f"[Parsed_showinfo_2 @ 000001d2c4f0a1c0] config out time_base: 1/{TIME_BASE}, frame_rate: 30/1"]
+        lines = [
+            "Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'in.mp4':",
+            f"[Parsed_showinfo_2 @ 000001d2c4f0a1c0] config in time_base: 1/{TIME_BASE}, "
+            "frame_rate: 30/1",
+            f"[Parsed_showinfo_2 @ 000001d2c4f0a1c0] config out time_base: 1/{TIME_BASE}, "
+            "frame_rate: 30/1",
+        ]
         prev = float("nan")
         n = 0
         for frame in video.frames:
             pts = round(frame.t * TIME_BASE)
             t = pts / TIME_BASE
-            if not evaluate(match.group(1), {"t": t, "prev_selected_t": prev, "scene": frame.scene}):
+            if not evaluate(
+                match.group(1), {"t": t, "prev_selected_t": prev, "scene": frame.scene}
+            ):
                 continue
             prev = t
             img = frame.image
             scale = FRAME_LONG_EDGE / max(img.size)
             img.resize((round(img.width * scale / 2) * 2, round(img.height * scale / 2) * 2)).save(
-                pattern.replace("%05d", f"{n + 1:05d}"), "JPEG", quality=90)
-            lines.append(f"[Parsed_showinfo_2 @ 000001d2c4f0a1c0] n:{n:4d} pts:{pts:7d} pts_time:{t:<8.6g}"
-                         f" duration:    512 duration_time:0.0333333 fmt:yuvj420p cl:left sar:1/1 s:768x432"
-                         f" i:P iskey:0 type:P checksum:5E1A0C2B plane_checksum:[1 2 3] mean:[90 128 128]")
-            lines.append("[Parsed_showinfo_2 @ 000001d2c4f0a1c0]   color_range:pc color_space:bt470bg")
+                pattern.replace("%05d", f"{n + 1:05d}"), "JPEG", quality=90
+            )
+            lines.append(
+                f"[Parsed_showinfo_2 @ 000001d2c4f0a1c0] n:{n:4d} pts:{pts:7d} pts_time:{t:<8.6g}"
+                f" duration:    512 duration_time:0.0333333 fmt:yuvj420p cl:left sar:1/1 s:768x432"
+                f" i:P iskey:0 type:P checksum:5E1A0C2B plane_checksum:[1 2 3] mean:[90 128 128]"
+            )
+            lines.append(
+                "[Parsed_showinfo_2 @ 000001d2c4f0a1c0]   color_range:pc color_space:bt470bg"
+            )
             n += 1
         if n == 0:
             return ToolResult(1, "", "\n".join(lines + [NO_FRAMES_STDERR]))

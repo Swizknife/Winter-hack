@@ -33,6 +33,7 @@ class ModelClient(StrEnum):
     STRANDS = "strands"
     MANTLE = "mantle"
     CONVERSE = "converse"
+    OLLAMA = "ollama"  # local models through Strands + Ollama, Whisper for speech (no AWS calls)
 
 
 class Effort(StrEnum):
@@ -67,7 +68,9 @@ class Settings(BaseSettings):
     escalation_model_id: str | None = None
     escalation_enabled: bool = False
     embedding_model_id: str | None = None
-    model_client: ModelClient = ModelClient.STRANDS
+    model_client: ModelClient = ModelClient.CONVERSE
+    ollama_host: str = "http://127.0.0.1:11434"
+    whisper_model: str = "small"
     model_effort_speech: Effort = Effort.MEDIUM
     model_effort_vision: Effort = Effort.HIGH
     model_effort_synthesis: Effort = Effort.HIGH

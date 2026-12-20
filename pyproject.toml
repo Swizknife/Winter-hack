@@ -10,6 +10,14 @@ dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
   "python-ulid>=2.7",
+  "numpy>=2.5.5",
+  "scipy>=1.18.1",
+  "pyyaml>=6.0.5",
+  "pillow>=13.0.0",
+  "opencv-python-headless>=5.1.0.95",
+  "strands-agents[ollama]>=1.70",
+  "faster-whisper>=1.2.1",
+  "av<18",
 ]
 
 [dependency-groups]

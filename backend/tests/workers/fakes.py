@@ -9,6 +9,7 @@ from typing import Any
 
 from botocore.exceptions import ClientError
 
+from backend.app.contracts.models import Consent, MediaInfo
 from backend.app.workers.deps import (
     ALLOWED,
     InvalidStateTransition,
@@ -20,6 +21,7 @@ from backend.app.workers.deps import (
     StageName,
     StageResult,
     Stages,
+    StageState,
 )
 
 
@@ -30,6 +32,38 @@ class Row:
     lease_expires_at: float = 0.0
 
 
+NOW = "2026-12-19T00:00:00Z"
+
+
+def make_job(job_id: str, status: JobStatus = JobStatus.QUEUED, **kw: Any) -> Job:
+    """A complete contract Job (every required field), as M2's repository returns it."""
+    fields: dict[str, Any] = {
+        "id": job_id,
+        "status": status,
+        "stage_progress": {},
+        "error": None,
+        "attempts": 1,
+        "created_at": NOW,
+        "updated_at": NOW,
+        "current_recipe_version": None,
+        "consent": Consent(given=True, at=NOW, version="2026-12-v1"),
+        "media": MediaInfo(
+            filename="halwa.mp4",
+            content_type="video/mp4",
+            size_bytes=1000,
+            duration_s=None,
+            video_codec=None,
+            audio_codec=None,
+        ),
+    }
+    fields.update(kw)
+    return Job(**fields)
+
+
+def done_info() -> StageInfo:
+    return StageInfo(state=StageState.DONE, started_at=NOW, finished_at=NOW, detail="ok")
+
+
 class FakeRepo:
     def __init__(self) -> None:
         self.rows: dict[str, Row] = {}
@@ -37,7 +71,7 @@ class FakeRepo:
         self.history: list[tuple[str, str]] = []
 
     def add(self, job_id: str, status: JobStatus = JobStatus.QUEUED, **kw: Any) -> None:
-        self.rows[job_id] = Row(Job(id=job_id, status=status, **kw))
+        self.rows[job_id] = Row(make_job(job_id, status, **kw))
 
     def get(self, job_id: str) -> Job | None:
         row = self.rows.get(job_id)
@@ -46,9 +80,13 @@ class FakeRepo:
     def claim(self, job_id: str, worker_id: str, lease_s: int) -> Job | None:
         with self.lock:
             row = self.rows[job_id]
-            if row.lease_owner not in (None, worker_id) and row.lease_expires_at > time.time():
+            # Same as M2's repository (DATABASE.md A6): nobody, not even the holder,
+            # re-claims a live lease; claim moves QUEUED to TRANSCRIBING with the lease.
+            if row.lease_owner is not None and row.lease_expires_at > time.time():
                 return None
             row.lease_owner, row.lease_expires_at = worker_id, time.time() + lease_s
+            if row.job.status is JobStatus.QUEUED:
+                row.job = row.job.model_copy(update={"status": JobStatus.TRANSCRIBING})
             return row.job.model_copy(deep=True)
 
     def renew_lease(self, job_id: str, worker_id: str, lease_s: int) -> bool:
@@ -65,7 +103,7 @@ class FakeRepo:
         with self.lock:
             row = self.rows[job_id]
             if row.job.status is not expected or new not in ALLOWED[expected]:
-                raise InvalidStateTransition(f"{row.job.status}->{new}")
+                raise InvalidStateTransition(row.job.status, new)
             row.job = row.job.model_copy(update={"status": new, "error": error})
             self.history.append((expected.value, new.value))
             return row.job
