@@ -17,6 +17,14 @@ MAX_TOKENS = {
     "judge": 16000,  # the evaluation only
 }
 
+# local models (MODEL_CLIENT=ollama). One context size for every call: Ollama loads the model anew
+# when it changes. It holds the question and the answer.
+LOCAL_CONTEXT = 12288
+LOCAL_MIN_ANSWER = 1024  # a question that leaves less room than this is not asked
+LOCAL_TEMPERATURE = 0.1
+LOCAL_KEEP_ALIVE = "15m"
+WHISPER_BEAM = 5
+
 # speech_normalize (AI_PIPELINE §2.5)
 FUZZY_MIN_RATIO = (
     80.0  # rapidfuzz-style ratio for lexicon candidates, and for accepting a correction

@@ -40,6 +40,8 @@ from backend.app.pipeline.services import (
     aws_models,
     embedding_space,
     fixture_models,
+    is_local,
+    local_models,
 )
 from backend.app.pipeline.speech.normalize_llm import normalize_job_speech
 from backend.app.pipeline.speech.transcribe import transcribe_job_audio
@@ -263,6 +265,7 @@ def run_align(ctx: PipelineContext) -> StageResult:
             embedding_model_id=embedding_space(ctx.settings, replaying=ctx.replay is not None),
             workdir=ctx.workdir,
             mode=_align_mode(ctx.settings),
+            pictures=ctx.replay is not None or not is_local(ctx.settings),
             cancelled=ctx.cancelled,
         ),
         sends=True,
@@ -389,7 +392,9 @@ def build_context(
         models = models or fixture_models
         settings = settings.model_copy(update=RECORDED_WITH)
     objects = store if store is not None else make_object_store(settings)
-    make_models = models or aws_models(settings, objects)
+    if models is None:
+        models = (local_models if is_local(settings) else aws_models)(settings, objects)
+    make_models = models
     recipes = repository if repository is not None else _make_repository(settings)
 
     def for_job(
