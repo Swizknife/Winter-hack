@@ -4,7 +4,7 @@ import { ArrowRight, Play, Sparkles } from "lucide-react";
 import { PageHeader } from "../components/PageHeader";
 import { RecipeJobCard } from "../components/RecipeJobCard";
 import { useDemoQuery } from "../hooks/useDemoQuery";
-import { mockApi } from "../mocks/mockApi";
+import { api as mockApi } from "../api";
 import { DEMO_NOTICE } from "../mocks/demoData";
 
 export function CookbookPage() {

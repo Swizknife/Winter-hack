@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { Upload, FileVideo2, X, ShieldCheck, Clock, Languages, AlertTriangle, ArrowRight } from "lucide-react";
 import { PageHeader } from "../components/PageHeader";
-import { mockApi } from "../mocks/mockApi";
+import { api as mockApi } from "../api";
 import { formatBytes } from "../mocks/demoStore";
 import { useLocale } from "../app/locale";
 

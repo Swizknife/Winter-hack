@@ -1,7 +1,7 @@
 ﻿import { Link, useParams } from "react-router-dom";
 import { Printer, ArrowLeft } from "lucide-react";
 import { useDemoQuery } from "../hooks/useDemoQuery";
-import { mockApi } from "../mocks/mockApi";
+import { api as mockApi } from "../api";
 import { formatTime } from "../lib/time";
 import { DEMO_NOTICE } from "../mocks/demoData";
 import { useLocale } from "../app/locale";

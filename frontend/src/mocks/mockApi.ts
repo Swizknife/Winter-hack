@@ -6,6 +6,8 @@ import type { DemoVideoSource } from "./demoData";
 const delay = (ms = 250) => new Promise((r) => setTimeout(r, ms));
 const listeners = new Set<() => void>();
 function emit() { listeners.forEach((l) => l()); }
+/** Tell every page to re-query (used by liveApi after the backend changes). */
+export function notifyDemo() { emit(); }
 export function subscribeDemo(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
 
 export const mockApi = {

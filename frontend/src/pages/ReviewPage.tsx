@@ -6,7 +6,7 @@ import { PageHeader } from "../components/PageHeader";
 import { StatusLabel } from "../components/StatusLabel";
 import { TimeChip } from "../components/TimeChip";
 import { useDemoQuery } from "../hooks/useDemoQuery";
-import { mockApi } from "../mocks/mockApi";
+import { api as mockApi } from "../api";
 import { formatTime } from "../lib/time";
 import { useLocale } from "../app/locale";
 import { cn } from "../lib/cn";

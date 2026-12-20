@@ -7,7 +7,7 @@ import { StatusLabel } from "../components/StatusLabel";
 import { TimeChip } from "../components/TimeChip";
 import { formatTime } from "../lib/time";
 import { useDemoQuery } from "../hooks/useDemoQuery";
-import { mockApi } from "../mocks/mockApi";
+import { api as mockApi } from "../api";
 import { useLocale } from "../app/locale";
 import { DEMO_NOTICE } from "../mocks/demoData";
 import { demoStore } from "../mocks/demoStore";

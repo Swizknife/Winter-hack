@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Clock, Loader2, XCircle, RotateCcw, Ban } from "lucide-react";
 import { PageHeader } from "../components/PageHeader";
 import { useDemoQuery } from "../hooks/useDemoQuery";
-import { mockApi } from "../mocks/mockApi";
+import { api as mockApi } from "../api";
 import { STAGE_ORDER, STAGE_LABELS } from "../mocks/demoData";
 import type { StageState } from "../api/types";
 import { cn } from "../lib/cn";

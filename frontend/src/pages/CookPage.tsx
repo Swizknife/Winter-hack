@@ -2,7 +2,7 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Pause, Play, RotateCcw, Timer, CheckCircle2, Volume2, X } from "lucide-react";
 import { useDemoQuery } from "../hooks/useDemoQuery";
-import { mockApi } from "../mocks/mockApi";
+import { api as mockApi } from "../api";
 import { formatTime } from "../lib/time";
 import { StatusLabel } from "../components/StatusLabel";
 import { useLocale } from "../app/locale";
