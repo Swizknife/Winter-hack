@@ -32,6 +32,7 @@ from backend.app.contracts.models import (
     Job,
     JobError,
     JobList,
+    MediaInfo,
     Recipe,
     RecipeVersionSummary,
     StageInfo,
@@ -233,6 +234,55 @@ class DynamoJobRepository:
                 raise _not_found() from None
             raise InvalidStateTransition(JobStatus(old["status"]["S"]), new) from None
         return _job_from_item(resp["Attributes"])
+
+    def mark_uploaded(self, job_id: str, media: MediaInfo) -> Job:
+        """A5 for POST /start: CREATED -> UPLOADED and the probed media fields, in one write."""
+        check_transition(JobStatus.CREATED, JobStatus.UPLOADED)
+        try:
+            resp = self._ddb.update_item(
+                TableName=self._table,
+                Key=self._key(job_id),
+                UpdateExpression="SET #s = :new, updatedAt = :now, media = :media",
+                ConditionExpression="#s = :expected",
+                ExpressionAttributeNames={"#s": "status"},
+                ExpressionAttributeValues=_vals(
+                    new=JobStatus.UPLOADED.value,
+                    now=now_iso(),
+                    media=media.model_dump(by_alias=True, mode="json"),
+                    expected=JobStatus.CREATED.value,
+                ),
+                ReturnValues="ALL_NEW",
+                ReturnValuesOnConditionCheckFailure="ALL_OLD",
+            )
+        except ClientError as exc:
+            if _code(exc) != "ConditionalCheckFailedException":
+                raise
+            old: dict[str, Any] | None = exc.response.get("Item")  # type: ignore[assignment]
+            if not old:
+                raise _not_found() from None
+            raise InvalidStateTransition(
+                JobStatus(old["status"]["S"]), JobStatus.UPLOADED
+            ) from None
+        return _job_from_item(resp["Attributes"])
+
+    def revert_enqueue(self, job_id: str) -> None:
+        """Compensation for a failed enqueue (API.md §2.3): QUEUED -> UPLOADED, only if still
+        QUEUED. Deliberately outside ALLOWED: no message exists, so no worker can own the job.
+        Proposed for the state machine on a contract branch (see backend/m2-work.md)."""
+        try:
+            self._ddb.update_item(
+                TableName=self._table,
+                Key=self._key(job_id),
+                UpdateExpression="SET #s = :up, updatedAt = :now",
+                ConditionExpression="#s = :queued",
+                ExpressionAttributeNames={"#s": "status"},
+                ExpressionAttributeValues=_vals(
+                    up=JobStatus.UPLOADED.value, now=now_iso(), queued=JobStatus.QUEUED.value
+                ),
+            )
+        except ClientError as exc:
+            if _code(exc) != "ConditionalCheckFailedException":
+                raise
 
     # ------------------------------------------------------------------ A6 / A7
     def claim(self, job_id: str, worker_id: str, lease_s: int) -> Job | None:

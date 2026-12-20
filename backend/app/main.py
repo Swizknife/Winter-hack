@@ -16,7 +16,7 @@ from backend.app.api.middleware import (
     OriginCheckMiddleware,
     RequestContextMiddleware,
 )
-from backend.app.api.routers import health, sessions
+from backend.app.api.routers import health, jobs, sessions
 from backend.app.core.logging import configure_logging
 from backend.app.core.settings import Env, Settings, get_settings
 
@@ -44,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(sessions.router, prefix=API_PREFIX)
+    app.include_router(jobs.router, prefix=API_PREFIX)
     return app
 
 
