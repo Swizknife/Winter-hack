@@ -29,6 +29,7 @@ from backend.app.services.recipes import RecipeService
 _build_lock = threading.Lock()
 
 SESSIONS_PER_IP_PER_MIN = 10
+REQUESTS_PER_OWNER_PER_MIN = 120
 
 
 def get_settings(request: Request) -> Settings:
@@ -60,6 +61,15 @@ def get_session_limiter(request: Request) -> TokenBucket:
         if getattr(state, "session_limiter", None) is None:
             state.session_limiter = TokenBucket(SESSIONS_PER_IP_PER_MIN, 60.0)
     limiter: TokenBucket = state.session_limiter
+    return limiter
+
+
+def get_owner_limiter(request: Request) -> TokenBucket:
+    state = request.app.state
+    with _build_lock:
+        if getattr(state, "owner_limiter", None) is None:
+            state.owner_limiter = TokenBucket(REQUESTS_PER_OWNER_PER_MIN, 60.0)
+    limiter: TokenBucket = state.owner_limiter
     return limiter
 
 

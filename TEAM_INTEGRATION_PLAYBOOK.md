@@ -68,7 +68,7 @@ Each member edits **only their own row**. Update it at least whenever you open o
 | Member | Branch(es) in flight | Last commit (hash) | Current milestone | Gate status | Blockers | Contract changes requested | Updated |
 |---|---|---|---|---|---|---|---|
 | M1 | | | | G0 ☐ G1 ☐ G2 ☐ G3 ☐ G4 ☐ G5 ☐ G6 ☐ | | | |
-| M2 | | | | G0 ☐ G1 ☐ G2 ☐ G3 ☐ G4 ☐ G5 ☐ G6 ☐ | | | |
+| M2 | `feature/backend-versioning`, `feature/backend-export-delete`, `contract/openapi`, `feature/backend-hardening` | see PRs | M2.1–M2.9 code complete; hand-over in handoff §J | G0 ☐ G1 ☐ G2 ☐ G3 ☐ G4 ☐ G5 ☐ G6 ☐ (M4 checks gates) | Real-AWS run (G3) | C-8 (O16–O19) | 2026-12-20 |
 | M3 | | | | G0 ☐ G1 ☐ G2 ☐ G3 ☐ G4 ☐ G5 ☐ G6 ☐ | | | |
 | M4 | | | | G0 ☐ G1 ☐ G2 ☐ G3 ☐ G4 ☐ G5 ☐ G6 ☐ | | | |
 

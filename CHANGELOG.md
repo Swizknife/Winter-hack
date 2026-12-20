@@ -58,6 +58,17 @@ Newest entries go at the top. Each entry author adds their own entry, and M4 rev
 - **Impact:** higher cost per video (about $2.45 estimated, see `docs/COST_MODEL.md`), capped by budgets. Smaller models can be A/B tested after the baseline.
 - **Approval required:** M3, M4. Status: approved by the user. Model IDs to be recorded at G1.
 
+### C-8. Contract follow-ups found while building the API (proposed by M2, 2026-12-20)
+- **Original:** INTEGRATION_CONTRACT §4/§5 and API.md §2.2, §2.3, §2.11 as written.
+- **Limitation:** four places where the contract and API.md disagree or cannot both hold (details: `backend/m2-work.md` O16–O19):
+  1. A user-entered confirmed quantity needs a clarification record, but `Clarification.evidenceIds` requires ≥ 1 id, and a user-added ingredient has no evidence.
+  2. `reorder_steps` necessarily breaks invariant 3 ("startS does not decrease").
+  3. API.md §2.3 reverts QUEUED → UPLOADED after a failed enqueue; `ALLOWED` has no such pair.
+  4. `CreateJobRequest.contentType` is a `Literal`, so an unsupported type is 400, while API.md §2.2 says 422 `unsupported_codec`.
+- **Alternative (proposed):** (1) allow `evidenceIds: []` for user-created clarifications; (2) apply invariant 3's time order only to pipeline versions; (3) add `QUEUED → UPLOADED` to `ALLOWED`, documented as enqueue compensation; (4) change API.md §2.2 to 400.
+- **Impact:** until approved the API refuses (1) with 422, skips the time-order check after (2), uses a narrow repository method for (3), and returns 400 for (4). No shared model changed.
+- **Approval required:** M1, M3, M4 (contract process §11). Status: proposed.
+
 ### C-7. No model-level `strict=True` on contract models (proposed by M2, 2026-12-18)
 - **Original (INTEGRATION_CONTRACT 1.0.0-draft §1, §5; M2 prompt §7.1):** `ContractModel` sets `strict=True`.
 - **Limitation:** in Pydantic v2, strict mode rejects enum strings in `model_validate(dict)` (`Input should be an instance of ...`). Only `model_validate_json` accepts them. That breaks FastAPI request bodies, loading M3's JSON fixtures with `json.load`, and reading DynamoDB items. Verified on pydantic installed by `uv sync` (2026-12-18).

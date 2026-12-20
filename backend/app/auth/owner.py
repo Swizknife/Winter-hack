@@ -17,12 +17,13 @@ from typing import Annotated
 
 from fastapi import Depends, Request, Response
 
-from backend.app.api.deps import get_job_repository, get_owner_repository
+from backend.app.api.deps import get_job_repository, get_owner_limiter, get_owner_repository
 from backend.app.contracts.errors import ApiError, ErrorCode
 from backend.app.contracts.models import Job
 from backend.app.core.settings import Settings
 from backend.app.repositories.jobs import DynamoJobRepository
 from backend.app.repositories.owners import DynamoOwnerRepository
+from backend.app.services.rate_limit import TokenBucket
 
 COOKIE_NAME = "andaaz_owner"
 COOKIE_PATH = "/api"
@@ -62,10 +63,19 @@ def set_owner_cookie(response: Response, token: str, settings: Settings) -> None
 def get_owner_hash(
     request: Request,
     owners: Annotated[DynamoOwnerRepository, Depends(get_owner_repository)],
+    limiter: Annotated[TokenBucket, Depends(get_owner_limiter)],
 ) -> str:
+    """The caller's owner hash. Also applies the per-owner request limit (API.md §1)."""
     owner_hash = token_hash_from(request)
     if owner_hash is None or not owners.exists(owner_hash):
         raise ApiError(ErrorCode.UNAUTHORIZED, "Your session is missing or has expired.")
+    wait = limiter.take(owner_hash)
+    if wait:
+        raise ApiError(
+            ErrorCode.RATE_LIMITED,
+            "Too many requests. Slow down a little.",
+            details={"retryAfterS": wait, "reason": "requests_per_minute"},
+        )
     return owner_hash
 
 
