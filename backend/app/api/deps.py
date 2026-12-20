@@ -19,6 +19,7 @@ from backend.app.repositories.owners import DynamoOwnerRepository, make_owner_re
 from backend.app.services.jobs import JobService
 from backend.app.services.media_validation import Prober, ffprobe
 from backend.app.services.rate_limit import TokenBucket
+from backend.app.services.recipes import RecipeService
 
 _build_lock = threading.Lock()
 
@@ -96,3 +97,10 @@ def get_job_service(
         queue=queue,
         prober=prober,
     )
+
+
+def get_recipe_service(
+    jobs: Annotated[DynamoJobRepository, Depends(get_job_repository)],
+    store: Annotated[ObjectStore, Depends(get_object_store)],
+) -> RecipeService:
+    return RecipeService(jobs=jobs, store=store)
