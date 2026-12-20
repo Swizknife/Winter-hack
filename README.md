@@ -43,11 +43,11 @@ Needs Docker Desktop and Node 20+. It costs nothing and needs no AWS account.
 
 ```bash
 git clone https://github.com/Swizknife/Winter-hack.git && cd Winter-hack
-cd frontend && npm ci && npm run build && cd ..
+cd frontend && npm ci && VITE_USE_MOCKS=false npm run build && cd ..
 docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d --build
 ```
 
-Open <http://localhost:8080>. This starts LocalStack and creates the bucket, queues and table. It also starts the API, the worker and the web app. The AI stages replay a recorded sample run (`PIPELINE_MODE=fixture`), so a job finishes in seconds. Upload a gajar ka halwa clip of 2 min 17 s to 5 min: the sample run is timed to a 136 s video.
+Open <http://localhost:8080>. `VITE_USE_MOCKS=false` makes the web app talk to the real API (without it, it shows built-in demo data). This starts LocalStack and creates the bucket, queues and table. It also starts the API, the worker and the web app. The AI stages replay a recorded sample run (`PIPELINE_MODE=fixture`), so a job finishes in seconds. Upload a gajar ka halwa clip of 2 min 17 s to 5 min: the sample run is timed to a 136 s video.
 
 | Mode | How to run it | AI |
 |---|---|---|
