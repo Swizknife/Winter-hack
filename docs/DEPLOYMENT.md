@@ -44,7 +44,7 @@ open http://localhost:8080    # (Windows: start http://localhost:8080)
 **LocalStack mode** (the demo setup: $0, no AWS account or card). LocalStack, an AWS open-source emulator allowed by the Winter Hacks rules, runs S3, SQS and DynamoDB on the laptop:
 
 ```bash
-cd frontend && npm ci && npm run build && cd ..
+cd frontend && npm ci && VITE_USE_MOCKS=false npm run build && cd ..
 docker compose -f docker-compose.yml -f docker-compose.localstack.yml up -d --build
 open http://localhost:8080
 ```
