@@ -1,4 +1,4 @@
-"""Jobs routes: create, start, list, get, media, retry, cancel (API.md §2.2-§2.8). Owner: M2."""
+"""Jobs routes: create, start, list, get, media, retry, cancel, delete (API.md §2). Owner: M2."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi.responses import JSONResponse
 
-from backend.app.api.deps import get_job_service
+from backend.app.api.deps import get_deletion_service, get_job_service
 from backend.app.auth.owner import get_owner_hash, load_owned_job
 from backend.app.contracts.models import (
     CreateJobRequest,
@@ -17,6 +17,7 @@ from backend.app.contracts.models import (
     JobList,
     MediaUrls,
 )
+from backend.app.services.deletion import DeletionService
 from backend.app.services.jobs import JobService
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -113,3 +114,17 @@ def retry_job(job: OwnedJob, svc: Service) -> Job:
 )
 def cancel_job(job: OwnedJob, svc: Service) -> Job:
     return svc.cancel(job)
+
+
+@router.delete(
+    "/{job_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete the job and everything derived from it",
+    response_class=Response,
+    responses=_errors(401, 403, 404, 503),
+)
+def delete_job(
+    job: OwnedJob, deleter: Annotated[DeletionService, Depends(get_deletion_service)]
+) -> Response:
+    deleter.delete(job)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
