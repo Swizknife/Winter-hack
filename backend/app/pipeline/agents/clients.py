@@ -23,7 +23,7 @@ import base64
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol, TypeVar
+from typing import TYPE_CHECKING, Any, Protocol, TypeVar, cast
 
 import urllib3.exceptions
 from botocore.exceptions import ClientError
@@ -32,6 +32,9 @@ from pydantic import BaseModel
 from backend.app.pipeline.agents.ports import AnswerCutOff, ModelRefused
 from backend.app.pipeline.agents.structured import first_object, read_answer, request_schema
 from backend.app.pipeline.usage import Usage, UsageMeter
+
+if TYPE_CHECKING:
+    from strands.types.content import ContentBlock  # type: ignore[import-not-found,unused-ignore]
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -321,7 +324,7 @@ class StrandsClient:
         output: Any = None
         try:
             result = agent(
-                converse_content(question.parts),
+                cast("list[ContentBlock]", converse_content(question.parts)),
                 structured_output_model=question.schema,
                 limits={"turns": 1},
             )
