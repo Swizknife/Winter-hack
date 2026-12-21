@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250">
+<rect width="1000" height="250" fill="#FFFFFF"/>
+<rect x="10" y="6" width="980" height="34" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<rect x="10" y="6" width="120" height="34" rx="6" ry="6" fill="#1A9C8C"/>
+<text x="70" y="27.5" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Experience</text>
+<rect x="142" y="13" width="146.1" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="215.05" y="27" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">React 18 + TypeScript</text>
+<rect x="296.1" y="13" width="54.599999999999994" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="323.40000000000003" y="27" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Vite 6</text>
+<rect x="358.70000000000005" y="13" width="91.19999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="404.30000000000007" y="27" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Tailwind CSS</text>
+<rect x="457.90000000000003" y="13" width="97.3" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="506.55" y="27" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Framer Motion</text>
+<rect x="563.2" y="13" width="103.39999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="614.9000000000001" y="27" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">EN / HI locale</text>
+<rect x="674.6" y="13" width="152.2" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="750.7" y="27" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">live / mock API switch</text>
+<rect x="10" y="46" width="980" height="34" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<rect x="10" y="46" width="120" height="34" rx="6" ry="6" fill="#1A9C8C"/>
+<text x="70" y="67.5" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">API</text>
+<rect x="142" y="53" width="60.699999999999996" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="172.35" y="67" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">FastAPI</text>
+<rect x="210.7" y="53" width="146.1" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="283.75" y="67" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Pydantic v2 contracts</text>
+<rect x="364.79999999999995" y="53" width="103.39999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="416.49999999999994" y="67" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">owner sessions</text>
+<rect x="476.19999999999993" y="53" width="85.1" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="518.7499999999999" y="67" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">rate limits</text>
+<rect x="569.3" y="53" width="121.69999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.1"/>
+<text x="630.15" y="67" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">OpenAPI generated</text>
+<rect x="10" y="86" width="980" height="34" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<rect x="10" y="86" width="120" height="34" rx="6" ry="6" fill="#7D4CDB"/>
+<text x="70" y="107.5" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Processing</text>
+<rect x="142" y="93" width="79.0" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="181.5" y="107" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">SQS worker</text>
+<rect x="229.0" y="93" width="109.5" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="283.75" y="107" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">DynamoDB leases</text>
+<rect x="346.5" y="93" width="103.39999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="398.2" y="107" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">60 s heartbeat</text>
+<rect x="457.9" y="93" width="85.1" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="500.45" y="107" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">checkpoints</text>
+<rect x="551.0" y="93" width="115.6" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="608.8" y="107" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">retry classifier</text>
+<rect x="674.6" y="93" width="97.3" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="723.25" y="107" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">SIGTERM drain</text>
+<rect x="10" y="126" width="980" height="34" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<rect x="10" y="126" width="120" height="34" rx="6" ry="6" fill="#7D4CDB"/>
+<text x="70" y="147.5" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Intelligence</text>
+<rect x="142" y="133" width="103.39999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="193.7" y="147" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Amazon Bedrock</text>
+<rect x="253.39999999999998" y="133" width="121.69999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="314.25" y="147" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Amazon Transcribe</text>
+<rect x="383.09999999999997" y="133" width="109.5" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="437.84999999999997" y="147" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Nova embeddings</text>
+<rect x="500.59999999999997" y="133" width="103.39999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="552.3" y="147" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Strands Agents</text>
+<rect x="612.0" y="133" width="109.5" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="666.75" y="147" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">OpenCV + ffmpeg</text>
+<rect x="729.5" y="133" width="109.5" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.1"/>
+<text x="784.25" y="147" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">SciPy Hungarian</text>
+<rect x="10" y="166" width="980" height="34" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<rect x="10" y="166" width="120" height="34" rx="6" ry="6" fill="#FF9900"/>
+<text x="70" y="187.5" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Data</text>
+<rect x="142" y="173" width="72.9" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#FF9900" stroke-width="1.1"/>
+<text x="178.45" y="187" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Amazon S3</text>
+<rect x="222.9" y="173" width="109.5" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#FF9900" stroke-width="1.1"/>
+<text x="277.65" y="187" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Amazon DynamoDB</text>
+<rect x="340.4" y="173" width="115.6" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#FF9900" stroke-width="1.1"/>
+<text x="398.2" y="187" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Amazon SQS + DLQ</text>
+<rect x="10" y="206" width="980" height="34" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<rect x="10" y="206" width="120" height="34" rx="6" ry="6" fill="#37475A"/>
+<text x="70" y="227.5" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Platform</text>
+<rect x="142" y="213" width="72.9" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#37475A" stroke-width="1.1"/>
+<text x="178.45" y="227" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Terraform</text>
+<rect x="222.9" y="213" width="60.699999999999996" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#37475A" stroke-width="1.1"/>
+<text x="253.25" y="227" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">AWS IAM</text>
+<rect x="291.6" y="213" width="85.1" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#37475A" stroke-width="1.1"/>
+<text x="334.15000000000003" y="227" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">AWS Budgets</text>
+<rect x="384.70000000000005" y="213" width="103.39999999999999" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#37475A" stroke-width="1.1"/>
+<text x="436.40000000000003" y="227" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">Docker + Caddy</text>
+<rect x="496.1" y="213" width="79.0" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#37475A" stroke-width="1.1"/>
+<text x="535.6" y="227" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">LocalStack</text>
+<rect x="583.1" y="213" width="158.29999999999998" height="20" rx="10" ry="10" fill="#FFFFFF" stroke="#37475A" stroke-width="1.1"/>
+<text x="662.25" y="227" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="normal" text-anchor="middle">GitHub Actions (7 jobs)</text>
+</svg>

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610">
+<rect width="1000" height="610" fill="#FFFFFF"/>
+<text x="500" y="26" font-family="Helvetica" font-size="17" fill="#232F3E" font-weight="bold" text-anchor="middle">ANDAAZ SE - AWS architecture</text>
+<text x="500" y="44" font-family="Helvetica" font-size="9.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">Implemented in code and Terraform. The demo runs the same code against LocalStack (S3, SQS, DynamoDB) with recorded AI answers.</text>
+<rect x="15" y="100" width="160" height="64" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="15" y="100" width="5" height="64" fill="#1A9C8C"/>
+<text x="97.0" y="117" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Browser</text>
+<text x="97.0" y="131" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">React 18 + Vite SPA</text>
+<text x="97.0" y="143" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">bilingual EN / HI</text>
+<rect x="200" y="72" width="205" height="420" rx="10" ry="10" fill="#F2F3F3" stroke="#5F6B7A" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="302" y="88" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="bold" text-anchor="middle">Containers (Docker Compose)</text>
+<rect x="215" y="100" width="175" height="64" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="215" y="100" width="5" height="64" fill="#1A9C8C"/>
+<text x="304.5" y="117" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Caddy edge</text>
+<text x="304.5" y="131" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">static app + /api proxy</text>
+<text x="304.5" y="143" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">CSP + security headers</text>
+<rect x="215" y="205" width="175" height="92" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="215" y="205" width="5" height="92" fill="#1A9C8C"/>
+<text x="304.5" y="222" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">FastAPI API</text>
+<text x="304.5" y="236" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">owner sessions, rate limits</text>
+<text x="304.5" y="248" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">ffprobe media check</text>
+<text x="304.5" y="260" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">versioned recipe edits</text>
+<rect x="215" y="385" width="175" height="92" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="215" y="385" width="5" height="92" fill="#1A9C8C"/>
+<text x="304.5" y="402" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Queue worker</text>
+<text x="304.5" y="416" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">DynamoDB lease, 60 s heartbeat</text>
+<text x="304.5" y="428" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">checkpointed stages</text>
+<text x="304.5" y="440" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">bounded retries, SIGTERM drain</text>
+<rect x="425" y="72" width="562" height="525" rx="12" ry="12" fill="#FFF8EE" stroke="#FF9900" stroke-width="2" stroke-dasharray="7,4"/>
+<rect x="440" y="80" width="320" height="16" rx="8" ry="8" fill="#FF9900" stroke="#FF9900" stroke-width="0.5"/>
+<text x="600.0" y="91.5" font-family="Helvetica" font-size="8.5" fill="#232F3E" font-weight="bold" text-anchor="middle">AWS Cloud  -  us-east-1  -  all resources in Terraform</text>
+<rect x="445" y="108" width="225" height="80" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="445" y="108" width="5" height="80" fill="#FF9900"/>
+<text x="559.5" y="125" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Amazon S3</text>
+<text x="559.5" y="139" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">private, SSE-S3, TLS-only policy</text>
+<text x="559.5" y="151" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">presigned PUT / GET, 600 s</text>
+<text x="559.5" y="163" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">lifecycle: jobs/ expire after 30 days</text>
+<rect x="445" y="212" width="225" height="80" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="445" y="212" width="5" height="80" fill="#FF9900"/>
+<text x="559.5" y="229" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Amazon DynamoDB</text>
+<text x="559.5" y="243" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">single table PK/SK + GSI1</text>
+<text x="559.5" y="255" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">on-demand, TTL, point-in-time recovery</text>
+<text x="559.5" y="267" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">conditional writes for leases</text>
+<rect x="445" y="316" width="225" height="80" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="445" y="316" width="5" height="80" fill="#FF9900"/>
+<text x="559.5" y="333" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Amazon SQS</text>
+<text x="559.5" y="347" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">jobs queue, visibility 900 s</text>
+<text x="559.5" y="359" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">SQS-managed encryption</text>
+<text x="559.5" y="371" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">redrive policy: 3 receives</text>
+<rect x="445" y="420" width="225" height="58" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="445" y="420" width="5" height="58" fill="#C7362B"/>
+<text x="559.5" y="437" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">SQS dead-letter queue</text>
+<text x="559.5" y="451" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">14-day retention for inspection</text>
+<rect x="745" y="108" width="228" height="80" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="745" y="108" width="5" height="80" fill="#7D4CDB"/>
+<text x="861.0" y="125" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Amazon Bedrock</text>
+<text x="861.0" y="139" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">Claude Opus 5.5 via Converse API</text>
+<text x="861.0" y="151" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">speech, vision, synthesis, verifier</text>
+<text x="861.0" y="163" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">Claude Fable 5.2 escalation (opt-in)</text>
+<rect x="745" y="212" width="228" height="80" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="745" y="212" width="5" height="80" fill="#7D4CDB"/>
+<text x="861.0" y="229" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Amazon Transcribe</text>
+<text x="861.0" y="243" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">hi-IN + en-IN language identification</text>
+<text x="861.0" y="255" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">custom cooking vocabulary</text>
+<text x="861.0" y="267" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">word-level timestamps</text>
+<rect x="745" y="316" width="228" height="80" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="745" y="316" width="5" height="80" fill="#7D4CDB"/>
+<text x="861.0" y="333" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Nova Multimodal Embeddings</text>
+<text x="861.0" y="347" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">text and frames in one space</text>
+<text x="861.0" y="359" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">speech &lt;-> frame alignment</text>
+<rect x="745" y="420" width="228" height="58" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="745" y="420" width="5" height="58" fill="#7D4CDB"/>
+<text x="861.0" y="437" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Strands Agents SDK</text>
+<text x="861.0" y="451" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">AWS open-source agent client</text>
+<rect x="445" y="510" width="160" height="72" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="445" y="510" width="5" height="72" fill="#37475A"/>
+<text x="527.0" y="527" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">AWS IAM</text>
+<text x="527.0" y="541" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">3 least-privilege roles</text>
+<text x="527.0" y="553" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">api / worker / eval</text>
+<rect x="620" y="510" width="140" height="72" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="620" y="510" width="5" height="72" fill="#37475A"/>
+<text x="692.0" y="527" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">AWS Budgets</text>
+<text x="692.0" y="541" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">monthly cost guard</text>
+<text x="692.0" y="553" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">email alerts</text>
+<rect x="775" y="510" width="198" height="72" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="775" y="510" width="5" height="72" fill="#37475A"/>
+<text x="876.0" y="527" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Terraform</text>
+<text x="876.0" y="541" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">the stack as code; same stack</text>
+<text x="876.0" y="553" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">on LocalStack for CI + demo</text>
+<polyline points="175,132 215,132" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="215,132 207.0,127.5 207.0,136.5" fill="#232F3E"/>
+<polyline points="95,100 95,62 557,62 557,108" fill="none" stroke="#FF9900" stroke-width="1.6"/>
+<polygon points="557,108 561.5,100.0 552.5,100.0" fill="#FF9900"/>
+<text x="381.44" y="57.0" font-family="Helvetica" font-size="8.5" fill="#FF9900" font-weight="bold" text-anchor="middle">1  video uploaded straight to S3 (presigned PUT)</text>
+<polyline points="302,164 302,205" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="302,205 306.5,197.0 297.5,197.0" fill="#232F3E"/>
+<text x="316.0" y="188.5" font-family="Helvetica" font-size="8.5" fill="#232F3E" font-weight="bold" text-anchor="middle">/api</text>
+<polyline points="390,225 415,225 415,150 445,150" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="445,150 437.0,145.5 437.0,154.5" fill="#232F3E"/>
+<text x="407.0" y="187.5" font-family="Helvetica" font-size="8.5" fill="#232F3E" font-weight="bold" text-anchor="middle">2</text>
+<polyline points="390,252 445,252" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="445,252 437.0,247.5 437.0,256.5" fill="#232F3E"/>
+<polyline points="390,280 415,280 415,345 445,345" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="445,345 437.0,340.5 437.0,349.5" fill="#232F3E"/>
+<text x="407.0" y="312.5" font-family="Helvetica" font-size="8.5" fill="#232F3E" font-weight="bold" text-anchor="middle">3</text>
+<polyline points="445,370 420,370 420,410 390,410" fill="none" stroke="#FF9900" stroke-width="1.6"/>
+<polygon points="390,410 398.0,414.5 398.0,405.5" fill="#FF9900"/>
+<text x="412.0" y="390.0" font-family="Helvetica" font-size="8.5" fill="#FF9900" font-weight="bold" text-anchor="middle">4</text>
+<polyline points="557,396 557,420" fill="none" stroke="#C7362B" stroke-width="1.6"/>
+<polygon points="557,420 561.5,412.0 552.5,412.0" fill="#C7362B"/>
+<polyline points="390,445 432,445 432,270 445,270" fill="none" stroke="#232F3E" stroke-width="1.6" stroke-dasharray="4,3"/>
+<polygon points="445,270 437.0,265.5 437.0,274.5" fill="#232F3E"/>
+<polyline points="302,477 302,494 705,494 705,150 745,150" fill="none" stroke="#7D4CDB" stroke-width="1.6"/>
+<polygon points="745,150 737.0,145.5 737.0,154.5" fill="#7D4CDB"/>
+<text x="584.0999999999999" y="489.0" font-family="Helvetica" font-size="8.5" fill="#7D4CDB" font-weight="bold" text-anchor="middle">5  model + speech calls</text>
+<polyline points="705,252 745,252" fill="none" stroke="#7D4CDB" stroke-width="1.6"/>
+<polygon points="745,252 737.0,247.5 737.0,256.5" fill="#7D4CDB"/>
+<polyline points="705,356 745,356" fill="none" stroke="#7D4CDB" stroke-width="1.6"/>
+<polygon points="745,356 737.0,351.5 737.0,360.5" fill="#7D4CDB"/>
+<polyline points="705,449 745,449" fill="none" stroke="#7D4CDB" stroke-width="1.6"/>
+<polygon points="745,449 737.0,444.5 737.0,453.5" fill="#7D4CDB"/>
+<rect x="10" y="505" width="405" height="92" rx="6" ry="6" fill="#FFFFFF" stroke="#5F6B7A" stroke-width="0.8"/>
+<text x="20" y="522" font-family="Helvetica" font-size="9" fill="#FF9900" font-weight="bold" text-anchor="start">1</text>
+<text x="32" y="522" font-family="Helvetica" font-size="8.2" fill="#16191F" font-weight="normal" text-anchor="start">The browser uploads the clip straight to S3; video never passes through the API.</text>
+<text x="20" y="538" font-family="Helvetica" font-size="9" fill="#FF9900" font-weight="bold" text-anchor="start">2</text>
+<text x="32" y="538" font-family="Helvetica" font-size="8.2" fill="#16191F" font-weight="normal" text-anchor="start">The API presigns S3 URLs, probes the upload and stores the job in DynamoDB.</text>
+<text x="20" y="554" font-family="Helvetica" font-size="9" fill="#FF9900" font-weight="bold" text-anchor="start">3</text>
+<text x="32" y="554" font-family="Helvetica" font-size="8.2" fill="#16191F" font-weight="normal" text-anchor="start">It enqueues exactly one SQS message per job start.</text>
+<text x="20" y="570" font-family="Helvetica" font-size="9" fill="#FF9900" font-weight="bold" text-anchor="start">4</text>
+<text x="32" y="570" font-family="Helvetica" font-size="8.2" fill="#16191F" font-weight="normal" text-anchor="start">The worker receives it, takes a lease, writes artifacts (S3) and state (DynamoDB).</text>
+<text x="20" y="586" font-family="Helvetica" font-size="9" fill="#FF9900" font-weight="bold" text-anchor="start">5</text>
+<text x="32" y="586" font-family="Helvetica" font-size="8.2" fill="#16191F" font-weight="normal" text-anchor="start">Stages call Bedrock, Transcribe and Nova embeddings within a fixed call budget.</text>
+</svg>

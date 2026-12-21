@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="170" viewBox="0 0 1000 170">
+<rect width="1000" height="170" fill="#FFFFFF"/>
+<rect x="14" y="10" width="236" height="150" rx="8" ry="8" fill="#FFFFFF" stroke="#2E8540" stroke-width="1.6"/>
+<rect x="14" y="10" width="236" height="26" rx="8" ry="8" fill="#2E8540"/>
+<text x="132.0" y="28" font-family="Helvetica" font-size="10.5" fill="#FFFFFF" font-weight="bold" text-anchor="middle">NOW - implemented</text>
+<circle cx="28" cy="56" r="3.2" fill="#2E8540"/>
+<text x="38" y="60" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Evidence-first pipeline, 9 stages</text>
+<circle cx="28" cy="82" r="3.2" fill="#2E8540"/>
+<text x="38" y="86" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">S3 / SQS / DynamoDB / IAM / Budgets</text>
+<circle cx="28" cy="108" r="3.2" fill="#2E8540"/>
+<text x="38" y="112" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Bedrock + Transcribe adapters</text>
+<circle cx="28" cy="134" r="3.2" fill="#2E8540"/>
+<text x="38" y="138" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">LocalStack demo, ~1,575 tests</text>
+<polyline points="251,85 259,85" fill="none" stroke="#5F6B7A" stroke-width="1.2"/>
+<polygon points="259,85 251.0,80.5 251.0,89.5" fill="#5F6B7A"/>
+<rect x="260" y="10" width="236" height="150" rx="8" ry="8" fill="#FFFFFF" stroke="#FF9900" stroke-width="1.6"/>
+<rect x="260" y="10" width="236" height="26" rx="8" ry="8" fill="#FF9900"/>
+<text x="378.0" y="28" font-family="Helvetica" font-size="10.5" fill="#FFFFFF" font-weight="bold" text-anchor="middle">SHORT TERM (0-3 months)</text>
+<circle cx="274" cy="56" r="3.2" fill="#FF9900"/>
+<text x="284" y="60" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Activate AWS account, terraform apply</text>
+<circle cx="274" cy="82" r="3.2" fill="#FF9900"/>
+<text x="284" y="86" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">ECS Fargate api + worker, CloudFront</text>
+<circle cx="274" cy="108" r="3.2" fill="#FF9900"/>
+<text x="284" y="112" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">CloudWatch dashboards + alarms</text>
+<circle cx="274" cy="134" r="3.2" fill="#FF9900"/>
+<text x="284" y="138" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Recorded Transcribe vocabulary eval</text>
+<polyline points="497,85 505,85" fill="none" stroke="#5F6B7A" stroke-width="1.2"/>
+<polygon points="505,85 497.0,80.5 497.0,89.5" fill="#5F6B7A"/>
+<rect x="506" y="10" width="236" height="150" rx="8" ry="8" fill="#FFFFFF" stroke="#7D4CDB" stroke-width="1.6"/>
+<rect x="506" y="10" width="236" height="26" rx="8" ry="8" fill="#7D4CDB"/>
+<text x="624.0" y="28" font-family="Helvetica" font-size="10.5" fill="#FFFFFF" font-weight="bold" text-anchor="middle">MEDIUM (3-9 months)</text>
+<circle cx="520" cy="56" r="3.2" fill="#7D4CDB"/>
+<text x="530" y="60" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Cognito accounts + family sharing</text>
+<circle cx="520" cy="82" r="3.2" fill="#7D4CDB"/>
+<text x="530" y="86" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Step Functions for stage fan-out</text>
+<circle cx="520" cy="108" r="3.2" fill="#7D4CDB"/>
+<text x="530" y="112" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Polly read-aloud cook mode</text>
+<circle cx="520" cy="134" r="3.2" fill="#7D4CDB"/>
+<text x="530" y="138" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">More languages and dishes</text>
+<polyline points="743,85 751,85" fill="none" stroke="#5F6B7A" stroke-width="1.2"/>
+<polygon points="751,85 743.0,80.5 743.0,89.5" fill="#5F6B7A"/>
+<rect x="752" y="10" width="236" height="150" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.6"/>
+<rect x="752" y="10" width="236" height="26" rx="8" ry="8" fill="#232F3E"/>
+<text x="870.0" y="28" font-family="Helvetica" font-size="10.5" fill="#FFFFFF" font-weight="bold" text-anchor="middle">LONG TERM (9-24 months)</text>
+<circle cx="766" cy="56" r="3.2" fill="#232F3E"/>
+<text x="776" y="60" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Bedrock Knowledge Bases over cookbooks</text>
+<circle cx="766" cy="82" r="3.2" fill="#232F3E"/>
+<text x="776" y="86" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Fine-tuned cooking vision model</text>
+<circle cx="766" cy="108" r="3.2" fill="#232F3E"/>
+<text x="776" y="112" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Creator and cloud-kitchen API</text>
+<circle cx="766" cy="134" r="3.2" fill="#232F3E"/>
+<text x="776" y="138" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="start">Multi-region, data residency</text>
+</svg>

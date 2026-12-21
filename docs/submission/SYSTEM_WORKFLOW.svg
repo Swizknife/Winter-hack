@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430">
+<rect width="1000" height="430" fill="#FFFFFF"/>
+<text x="500" y="22" font-family="Helvetica" font-size="16" fill="#232F3E" font-weight="bold" text-anchor="middle">End-to-end workflow - from cooking clip to trusted recipe</text>
+<rect x="8" y="36" width="984" height="76" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<text x="18" y="49" font-family="Helvetica" font-size="8.5" fill="#1A9C8C" font-weight="bold" text-anchor="start">COOK (BROWSER)</text>
+<rect x="8" y="118" width="984" height="76" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<text x="18" y="131" font-family="Helvetica" font-size="8.5" fill="#1A9C8C" font-weight="bold" text-anchor="start">API</text>
+<rect x="8" y="200" width="984" height="104" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<text x="18" y="213" font-family="Helvetica" font-size="8.5" fill="#7D4CDB" font-weight="bold" text-anchor="start">WORKER + AI PIPELINE  (Bedrock, Transcribe, Nova)</text>
+<rect x="8" y="310" width="984" height="92" rx="6" ry="6" fill="#F2F3F3" stroke="#F2F3F3" stroke-width="1.4"/>
+<text x="18" y="323" font-family="Helvetica" font-size="8.5" fill="#FF9900" font-weight="bold" text-anchor="start">REVIEW</text>
+<rect x="30" y="56" width="160" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="30" y="56" width="5" height="42" fill="#1A9C8C"/>
+<text x="112.0" y="81.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Choose clip + consent</text>
+<rect x="215" y="56" width="160" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="215" y="56" width="5" height="42" fill="#1A9C8C"/>
+<text x="297.0" y="81.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Direct upload to S3</text>
+<rect x="400" y="56" width="160" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="400" y="56" width="5" height="42" fill="#1A9C8C"/>
+<text x="482.0" y="81.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Live stage progress</text>
+<polyline points="190,77 215,77" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="215,77 207.0,72.5 207.0,81.5" fill="#232F3E"/>
+<polyline points="375,77 400,77" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="400,77 392.0,72.5 392.0,81.5" fill="#232F3E"/>
+<rect x="30" y="138" width="160" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="30" y="138" width="5" height="42" fill="#1A9C8C"/>
+<text x="112.0" y="163.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">POST /jobs: presign</text>
+<rect x="215" y="138" width="160" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="215" y="138" width="5" height="42" fill="#1A9C8C"/>
+<text x="297.0" y="163.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">POST /start: ffprobe</text>
+<rect x="400" y="138" width="160" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="400" y="138" width="5" height="42" fill="#1A9C8C"/>
+<text x="482.0" y="163.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Enqueue once: SQS</text>
+<polyline points="110,98 110,138" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="110,138 114.5,130.0 105.5,130.0" fill="#232F3E"/>
+<polyline points="295,98 295,138" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="295,138 299.5,130.0 290.5,130.0" fill="#232F3E"/>
+<polyline points="375,159 400,159" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="400,159 392.0,154.5 392.0,163.5" fill="#232F3E"/>
+<text x="580" y="155" font-family="Helvetica" font-size="8.8" fill="#5F6B7A" font-weight="normal" text-anchor="start">CREATED > UPLOADED > QUEUED > TRANSCRIBING > EXTRACTING</text>
+<text x="580" y="168" font-family="Helvetica" font-size="8.8" fill="#5F6B7A" font-weight="normal" text-anchor="start">> ANALYZING > VALIDATING > NEEDS_REVIEW or READY</text>
+<rect x="22" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="22" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="74.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">normalize</text>
+<text x="74.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">ffmpeg</text>
+<rect x="131" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="131" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="183.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">transcribe</text>
+<text x="183.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">Transcribe</text>
+<polyline points="122,247 131,247" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<polygon points="131,247 123.0,242.5 123.0,251.5" fill="#232F3E"/>
+<rect x="240" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="240" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="292.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">frames_coarse</text>
+<text x="292.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">2 s + scene</text>
+<polyline points="231,247 240,247" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<polygon points="240,247 232.0,242.5 232.0,251.5" fill="#232F3E"/>
+<rect x="349" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="349" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="401.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">frames_dense</text>
+<text x="401.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">motion, events</text>
+<polyline points="340,247 349,247" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<polygon points="349,247 341.0,242.5 341.0,251.5" fill="#232F3E"/>
+<rect x="458" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="458" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="510.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">speech_norm.</text>
+<text x="510.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">LLM, batched</text>
+<polyline points="449,247 458,247" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<polygon points="458,247 450.0,242.5 450.0,251.5" fill="#232F3E"/>
+<rect x="567" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="567" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="619.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">vision</text>
+<text x="619.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">describe + vote</text>
+<polyline points="558,247 567,247" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<polygon points="567,247 559.0,242.5 559.0,251.5" fill="#232F3E"/>
+<rect x="676" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="676" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="728.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">align</text>
+<text x="728.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">Hungarian</text>
+<polyline points="667,247 676,247" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<polygon points="676,247 668.0,242.5 668.0,251.5" fill="#232F3E"/>
+<rect x="785" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="785" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="837.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">synthesize</text>
+<text x="837.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">cited draft</text>
+<polyline points="776,247 785,247" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<polygon points="785,247 777.0,242.5 777.0,251.5" fill="#232F3E"/>
+<rect x="894" y="222" width="100" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="894" y="222" width="5" height="50" fill="#7D4CDB"/>
+<text x="946.0" y="239" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">validate</text>
+<text x="946.0" y="253" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">rules + verifier</text>
+<polyline points="885,247 894,247" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<polygon points="894,247 886.0,242.5 886.0,251.5" fill="#232F3E"/>
+<polyline points="480,180 480,196 72,196 72,222" fill="none" stroke="#FF9900" stroke-width="1.6"/>
+<polygon points="72,222 76.5,214.0 67.5,214.0" fill="#FF9900"/>
+<text x="276.0" y="193.0" font-family="Helvetica" font-size="8.5" fill="#FF9900" font-weight="bold" text-anchor="middle">lease + heartbeat</text>
+<text x="500" y="293" font-family="Helvetica" font-size="8.8" fill="#5F6B7A" font-weight="normal" text-anchor="middle">checkpoint after every stage  -  bounded model calls  -  retries reuse saved artifacts  -  3 failures > dead-letter queue</text>
+<rect x="30" y="332" width="170" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="30" y="332" width="5" height="50" fill="#FF9900"/>
+<text x="117.0" y="349" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Recipe v1 + evidence</text>
+<text x="117.0" y="363" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">NEEDS_REVIEW or READY</text>
+<rect x="225" y="332" width="170" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="225" y="332" width="5" height="50" fill="#FF9900"/>
+<text x="312.0" y="349" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Answer clarifications</text>
+<text x="312.0" y="363" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">tsp or tbsp? keep approx?</text>
+<rect x="420" y="332" width="170" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="420" y="332" width="5" height="50" fill="#FF9900"/>
+<text x="507.0" y="349" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Edit + save</text>
+<text x="507.0" y="363" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">optimistic version check</text>
+<rect x="615" y="332" width="170" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="615" y="332" width="5" height="50" fill="#FF9900"/>
+<text x="702.0" y="349" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Recipe v2 (by user)</text>
+<text x="702.0" y="363" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">every save versioned</text>
+<rect x="810" y="332" width="170" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="810" y="332" width="5" height="50" fill="#C7362B"/>
+<text x="897.0" y="349" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Export or delete</text>
+<text x="897.0" y="363" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">delete removes all data</text>
+<polyline points="939,272 939,304 115,304 115,332" fill="none" stroke="#FF9900" stroke-width="1.6"/>
+<polygon points="115,332 119.5,324.0 110.5,324.0" fill="#FF9900"/>
+<polyline points="200,357 225,357" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="225,357 217.0,352.5 217.0,361.5" fill="#232F3E"/>
+<polyline points="395,357 420,357" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="420,357 412.0,352.5 412.0,361.5" fill="#232F3E"/>
+<polyline points="590,357 615,357" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="615,357 607.0,352.5 607.0,361.5" fill="#232F3E"/>
+<polyline points="785,357 810,357" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="810,357 802.0,352.5 802.0,361.5" fill="#232F3E"/>
+<text x="500" y="420" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Click any ingredient or step to jump the video to the exact spoken line or frame that supports it.</text>
+</svg>

@@ -2,6 +2,8 @@
 
 **Turn a Hindi or Hinglish home-cooking video into an editable recipe where every fact links back to the moment in the video it came from.**
 
+📄 **[Project write-up (PDF, 5 pages)](docs/submission/PROJECT_WRITEUP.pdf)** · [Markdown version](docs/submission/PROJECT_WRITEUP.md) · [AWS architecture](docs/submission/AWS_ARCHITECTURE.svg) · [Workflow diagram](docs/submission/SYSTEM_WORKFLOW.svg)
+
 A family cook says *"thoda sa ghee, andaaz se namak"* ("a little ghee, salt by estimate") and moves on. ANDAAZ SE watches the clip, listens to the speech, and writes a recipe with ingredients, quantities and steps. Each item carries **evidence**: the spoken line or video frame it came from. When the video doesn't settle a quantity, the app asks the user instead of guessing.
 
 ## How it works
@@ -25,6 +27,8 @@ flowchart LR
 4. **Review:** the user sees the recipe with evidence, answers open questions, and edits it. Every edit is a new version. The recipe exports to Markdown or JSON. **Delete** removes the video, every derived file and every record.
 
 ## Where AWS is used
+
+![AWS architecture of ANDAAZ SE](docs/submission/AWS_ARCHITECTURE.svg)
 
 | Part | AWS | In this repo |
 |---|---|---|

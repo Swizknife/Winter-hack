@@ -95,6 +95,7 @@ OWNERS: dict[str, list[str]] = {
         "docs/SECURITY.md",
         "docs/COST_MODEL.md",
         "docs/REPOSITORY_AUDIT.md",
+        "docs/submission/**",
         "handoffs/HANDOFF_MEMBER_4_INFRASTRUCTURE.md",
         "handoffs/HANDOFF_TEMPLATE.md",
         "prompts/AGENT_PROMPT_MEMBER_4_INFRASTRUCTURE.md",

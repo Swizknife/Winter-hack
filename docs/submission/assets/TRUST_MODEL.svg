@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="205" viewBox="0 0 1000 205">
+<rect width="1000" height="205" fill="#FFFFFF"/>
+<text x="500" y="18" font-family="Helvetica" font-size="14" fill="#232F3E" font-weight="bold" text-anchor="middle">The quantity trust model: an exact unit must be earned</text>
+<rect x="20" y="32" width="225" height="112" rx="8" ry="8" fill="#FFFFFF" stroke="#2E8540" stroke-width="1.8"/>
+<rect x="20" y="32" width="225" height="24" rx="8" ry="8" fill="#2E8540"/>
+<text x="132" y="49" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">OBSERVED</text>
+<text x="132" y="76" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">number said or shown</text>
+<text x="132" y="96" font-family="Helvetica" font-size="9.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">'500 gram gajar lo'</text>
+<text x="132" y="124" font-family="Helvetica" font-size="9.2" fill="#2E8540" font-weight="bold" text-anchor="middle">exact unit allowed: 500 g</text>
+<rect x="265" y="32" width="225" height="112" rx="8" ry="8" fill="#FFFFFF" stroke="#FF9900" stroke-width="1.8"/>
+<rect x="265" y="32" width="225" height="24" rx="8" ry="8" fill="#FF9900"/>
+<text x="377" y="49" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">ESTIMATED</text>
+<text x="377" y="76" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">vague amount said or seen</text>
+<text x="377" y="96" font-family="Helvetica" font-size="9.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">'thoda sa ghee'</text>
+<text x="377" y="124" font-family="Helvetica" font-size="9.2" fill="#FF9900" font-weight="bold" text-anchor="middle">kept as '1 spoonful' + question</text>
+<rect x="510" y="32" width="225" height="112" rx="8" ry="8" fill="#FFFFFF" stroke="#C7362B" stroke-width="1.8"/>
+<rect x="510" y="32" width="225" height="24" rx="8" ry="8" fill="#C7362B"/>
+<text x="622" y="49" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">UNKNOWN</text>
+<text x="622" y="76" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">seen, never measured</text>
+<text x="622" y="96" font-family="Helvetica" font-size="9.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">milk poured at 01:11</text>
+<text x="622" y="124" font-family="Helvetica" font-size="9.2" fill="#C7362B" font-weight="bold" text-anchor="middle">no amount + question</text>
+<rect x="755" y="32" width="225" height="112" rx="8" ry="8" fill="#FFFFFF" stroke="#1A9C8C" stroke-width="1.8"/>
+<rect x="755" y="32" width="225" height="24" rx="8" ry="8" fill="#1A9C8C"/>
+<text x="867" y="49" font-family="Helvetica" font-size="11" fill="#FFFFFF" font-weight="bold" text-anchor="middle">CONFIRMED</text>
+<text x="867" y="76" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="middle">answered by the cook</text>
+<text x="867" y="96" font-family="Helvetica" font-size="9.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">'tablespoon'</text>
+<text x="867" y="124" font-family="Helvetica" font-size="9.2" fill="#1A9C8C" font-weight="bold" text-anchor="middle">exact unit allowed: 1 tbsp</text>
+<polyline points="377,144 377,168 867,168 867,144" fill="none" stroke="#1A9C8C" stroke-width="1.6"/>
+<polygon points="867,144 862.5,152.0 871.5,152.0" fill="#1A9C8C"/>
+<text x="764.1" y="164.0" font-family="Helvetica" font-size="8.5" fill="#1A9C8C" font-weight="bold" text-anchor="middle">the cook answers the generated question</text>
+<polyline points="622,144 622,168" fill="none" stroke="#1A9C8C" stroke-width="1.6"/>
+<polygon points="622,168 626.5,160.0 617.5,160.0" fill="#1A9C8C"/>
+<rect x="20" y="178" width="960" height="22" rx="6" ry="6" fill="#FDECEA" stroke="#FDECEA" stroke-width="1.4"/>
+<text x="500" y="193" font-family="Helvetica" font-size="9" fill="#C7362B" font-weight="bold" text-anchor="middle">Guard (validate stage): an exact unit with no supporting number in its cited evidence is downgraded and becomes a clarification</text>
+</svg>

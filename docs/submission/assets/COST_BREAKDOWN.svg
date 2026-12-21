@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="232" viewBox="0 0 1000 232">
+<rect width="1000" height="232" fill="#FFFFFF"/>
+<text x="10" y="18" font-family="Helvetica" font-size="12.5" fill="#232F3E" font-weight="bold" text-anchor="start">Estimated cost per 3-minute video:  about $2.45  (list prices; planning range $1.50 - $4.00)</text>
+<text x="240" y="44" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="end">Bedrock vision calls (~36)</text>
+<rect x="250" y="32" width="640.0" height="15" rx="3" ry="3" fill="#7D4CDB"/>
+<text x="898.0" y="44" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="start">$1.43</text>
+<text x="240" y="66" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="end">Thinking tokens on vision</text>
+<rect x="250" y="54" width="143.2" height="15" rx="3" ry="3" fill="#7D4CDB"/>
+<text x="401.21678321678326" y="66" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="start">$0.32</text>
+<text x="240" y="88" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="end">Bedrock synthesis + repair</text>
+<rect x="250" y="76" width="138.7" height="15" rx="3" ry="3" fill="#7D4CDB"/>
+<text x="396.7412587412588" y="88" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="start">$0.31</text>
+<text x="240" y="110" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="end">Bedrock blind verifier</text>
+<rect x="250" y="98" width="80.6" height="15" rx="3" ry="3" fill="#7D4CDB"/>
+<text x="338.55944055944053" y="110" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="start">$0.18</text>
+<text x="240" y="132" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="end">Bedrock speech normalisation</text>
+<rect x="250" y="120" width="49.2" height="15" rx="3" ry="3" fill="#7D4CDB"/>
+<text x="307.2307692307692" y="132" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="start">$0.11</text>
+<text x="240" y="154" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="end">Amazon Transcribe (3 min)</text>
+<rect x="250" y="142" width="32.2" height="15" rx="3" ry="3" fill="#FF9900"/>
+<text x="290.2237762237762" y="154" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="start">$0.072</text>
+<text x="240" y="176" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="end">Nova embeddings</text>
+<rect x="250" y="164" width="9.0" height="15" rx="3" ry="3" fill="#FF9900"/>
+<text x="266.95104895104896" y="176" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="start">$0.020</text>
+<text x="240" y="198" font-family="Helvetica" font-size="9.5" fill="#16191F" font-weight="normal" text-anchor="end">S3, SQS, DynamoDB</text>
+<rect x="250" y="186" width="3.1" height="15" rx="3" ry="3" fill="#37475A"/>
+<text x="261.13286713286715" y="198" font-family="Helvetica" font-size="9.5" fill="#232F3E" font-weight="bold" text-anchor="start">$0.007</text>
+<text x="10" y="226" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="start">Source: docs/COST_MODEL.md (estimates at list prices, not measured). Levers: coarse sampling, call caps, embedding cache, checkpoint reuse.</text>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250">
+<rect width="1000" height="250" fill="#FFFFFF"/>
+<rect x="4" y="4" width="992" height="242" rx="12" ry="12" fill="#F7F3FF" stroke="#7D4CDB" stroke-width="1.6" stroke-dasharray="7,4"/>
+<rect x="16" y="12" width="330" height="16" rx="8" ry="8" fill="#7D4CDB" stroke="#7D4CDB" stroke-width="0.5"/>
+<text x="181.0" y="23.5" font-family="Helvetica" font-size="8.5" fill="#FFFFFF" font-weight="bold" text-anchor="middle">PROPOSED production architecture (not yet deployed)</text>
+<rect x="20" y="52" width="120" height="56" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="20" y="52" width="5" height="56" fill="#1A9C8C"/>
+<text x="82.0" y="69" font-family="Helvetica" font-size="11.5" fill="#232F3E" font-weight="bold" text-anchor="middle">Users</text>
+<text x="82.0" y="83" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="middle">web + mobile</text>
+<rect x="170" y="40" width="150" height="40" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="170" y="40" width="5" height="40" fill="#37475A"/>
+<text x="247.0" y="64.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">CloudFront + WAF</text>
+<rect x="170" y="92" width="150" height="40" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="170" y="92" width="5" height="40" fill="#37475A"/>
+<text x="247.0" y="116.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Amazon Cognito</text>
+<rect x="350" y="40" width="150" height="40" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="350" y="40" width="5" height="40" fill="#37475A"/>
+<text x="427.0" y="64.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">ALB</text>
+<rect x="350" y="92" width="150" height="40" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="350" y="92" width="5" height="40" fill="#FF9900"/>
+<text x="427.0" y="116.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">S3 static web app</text>
+<rect x="530" y="40" width="175" height="44" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="530" y="40" width="5" height="44" fill="#1A9C8C"/>
+<text x="619.5" y="57" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">ECS Fargate: API</text>
+<text x="619.5" y="71" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">auto scaling</text>
+<rect x="530" y="100" width="175" height="44" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="530" y="100" width="5" height="44" fill="#FF9900"/>
+<text x="619.5" y="126.0" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Amazon SQS + DLQ</text>
+<rect x="530" y="160" width="175" height="60" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="530" y="160" width="5" height="60" fill="#1A9C8C"/>
+<text x="619.5" y="177" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">ECS Fargate: workers</text>
+<text x="619.5" y="191" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">scale on queue depth</text>
+<text x="619.5" y="203" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">or AWS Step Functions</text>
+<rect x="740" y="40" width="240" height="44" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="740" y="40" width="5" height="44" fill="#7D4CDB"/>
+<text x="862.0" y="57" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">Bedrock + Transcribe + Nova</text>
+<text x="862.0" y="71" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">Bedrock Guardrails, prompt caching</text>
+<rect x="740" y="100" width="240" height="44" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="740" y="100" width="5" height="44" fill="#FF9900"/>
+<text x="862.0" y="117" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">S3 + DynamoDB (KMS CMK)</text>
+<text x="862.0" y="131" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">cross-region backup</text>
+<rect x="740" y="160" width="240" height="60" rx="8" ry="8" fill="#FFFFFF" stroke="#232F3E" stroke-width="1.4"/>
+<rect x="740" y="160" width="5" height="60" fill="#37475A"/>
+<text x="862.0" y="177" font-family="Helvetica" font-size="10" fill="#232F3E" font-weight="bold" text-anchor="middle">CloudWatch + X-Ray</text>
+<text x="862.0" y="191" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">dashboards, alarms, traces</text>
+<text x="862.0" y="203" font-family="Helvetica" font-size="8.5" fill="#5F6B7A" font-weight="normal" text-anchor="middle">AWS Budgets + Cost Explorer</text>
+<polyline points="140,70 170,60" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="170,60 161.0,58.3 163.8,66.8" fill="#232F3E"/>
+<polyline points="140,90 170,112" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="170,112 166.2,103.6 160.9,110.9" fill="#232F3E"/>
+<polyline points="320,60 350,60" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="350,60 342.0,55.5 342.0,64.5" fill="#232F3E"/>
+<polyline points="320,75 350,105" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="350,105 347.5,96.2 341.2,102.5" fill="#232F3E"/>
+<polyline points="500,60 530,60" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="530,60 522.0,55.5 522.0,64.5" fill="#232F3E"/>
+<polyline points="617,84 617,100" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="617,100 621.5,92.0 612.5,92.0" fill="#232F3E"/>
+<polyline points="617,144 617,160" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="617,160 621.5,152.0 612.5,152.0" fill="#232F3E"/>
+<polyline points="705,62 740,62" fill="none" stroke="#232F3E" stroke-width="1.6"/>
+<polygon points="740,62 732.0,57.5 732.0,66.5" fill="#232F3E"/>
+<polyline points="705,190 725,190 725,70 740,70" fill="none" stroke="#7D4CDB" stroke-width="1.6"/>
+<polygon points="740,70 732.0,65.5 732.0,74.5" fill="#7D4CDB"/>
+<polyline points="705,180 722,180 722,122 740,122" fill="none" stroke="#232F3E" stroke-width="1.6" stroke-dasharray="4,3"/>
+<polygon points="740,122 732.0,117.5 732.0,126.5" fill="#232F3E"/>
+<text x="20" y="160" font-family="Helvetica" font-size="9" fill="#232F3E" font-weight="bold" text-anchor="start">Same code, same Terraform modules:</text>
+<text x="20" y="175" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="start">add ECS services, CloudFront, Cognito</text>
+<text x="20" y="190" font-family="Helvetica" font-size="9" fill="#5F6B7A" font-weight="normal" text-anchor="start">and KMS on top of today's stack.</text>
+</svg>
